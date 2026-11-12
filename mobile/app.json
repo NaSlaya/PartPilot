@@ -10,6 +10,11 @@
       "package": "com.partpilot.app",
       "versionCode": 1,
       "adaptiveIcon": { "backgroundColor": "#090d16" }
+    },
+    "extra": {
+      "eas": {
+        "projectId": "ff0536a0-607a-4fd6-8e9c-6944373e06c9"
+      }
     }
   }
 }
