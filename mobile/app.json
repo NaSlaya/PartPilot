@@ -1,0 +1,15 @@
+{
+  "expo": {
+    "name": "PartPilot",
+    "slug": "partpilot",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "assetBundlePatterns": ["**/*"],
+    "android": {
+      "package": "com.partpilot.app",
+      "versionCode": 1,
+      "adaptiveIcon": { "backgroundColor": "#090d16" }
+    }
+  }
+}
