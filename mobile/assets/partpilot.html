@@ -48,7 +48,21 @@ footer{color:#70829d;font-size:11px;text-align:center;padding:25px 10px}
 .ad-slot{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:76px;margin:20px 0 12px;padding:13px;border:1px dashed #385678;border-radius:12px;background:#101c2e;color:#9aabc4;text-align:center;font-size:12px}
 .ad-slot-label{color:#66e0d0;font-size:10px;font-weight:800;letter-spacing:1px}
 .ad-slot strong{color:#edf3ff}
+
+/* PartPilot research-first visual refresh */
+:root{--bg:#070b13;--panel:#101a2b;--panel2:#14243a;--line:#263b58;--text:#f2f7ff;--muted:#9eafc8;--blue:#54b7ff;--cyan:#55e2d0;--purple:#a78bfa;--lime:#a3e635}
+body{background:radial-gradient(ellipse at 8% 0%,#143451 0,transparent 36%),radial-gradient(ellipse at 95% 18%,#17264b 0,transparent 30%),var(--bg)}
+header{max-width:1180px;padding-top:18px}.brand{font-size:23px}.logo{border-radius:12px;box-shadow:0 0 24px #54b7ff38}
+main{max-width:1180px;padding-top:8px}.hero{position:relative;overflow:hidden;padding:28px 26px 26px;margin:12px 0 22px;border:1px solid #2d5273;border-radius:24px;background:linear-gradient(115deg,#10253a 0%,#101a2b 60%,#17213c 100%);box-shadow:0 18px 50px #0003}.hero:after{content:'P';position:absolute;right:34px;top:-48px;font-size:240px;line-height:1;font-weight:950;color:#ffffff08;pointer-events:none}.hero h1{max-width:680px;font-size:clamp(32px,6vw,48px);margin:9px 0}.hero p{max-width:610px}.hero-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}.hero-actions .btn{margin:0}.dashboard-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:18px 0}.metric-card{background:linear-gradient(145deg,#13243a,#0e1929);border:1px solid var(--line);border-radius:16px;padding:15px}.metric-card .stat{font-size:27px;color:var(--cyan)}.metric-card small{display:block;color:var(--muted);margin-top:3px}.section-heading{display:flex;align-items:end;justify-content:space-between;gap:12px;margin:25px 0 12px}.section-heading h2{margin:0;font-size:20px}.section-heading p{margin:3px 0 0;color:var(--muted);font-size:12px}.home-feature-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.home-feature{position:relative;overflow:hidden;min-height:155px;background:linear-gradient(145deg,#142943,#101a2a);border:1px solid #2a4565;border-radius:18px;padding:19px}.home-feature .feature-icon{font-size:25px;margin-bottom:8px}.home-feature h3{font-size:17px;margin:0 0 5px}.home-feature p{font-size:13px;color:var(--muted);margin:0;max-width:430px}.home-feature .btn{margin-top:13px}.card{background:linear-gradient(145deg,rgba(18,31,50,.98),rgba(12,21,35,.98));border-color:#263b58;border-radius:18px}.card h2{font-size:19px}.eyebrow{color:var(--cyan)}
+#pc .card:first-child{padding:20px}.field-heading{grid-column:1/-1;margin:16px 0 1px;padding:8px 0 6px;border-bottom:1px solid #2a405e;color:#66e0d0;font-size:12px;font-weight:850;letter-spacing:1px;text-transform:uppercase}.fields#pcFields{gap:2px 14px}.fields#pcFields>div:not(.field-heading){min-width:0}.fields#pcFields input{min-height:45px}.compatibility{grid-template-columns:repeat(2,minmax(0,1fr))}.check-row{border-radius:13px;background:#0b1626}.checks{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.checks label{min-height:52px;padding:12px;border-radius:13px;background:linear-gradient(140deg,#14243a,#0d1828);border-color:#2c4260;font-weight:650}.checks label:has(input:checked){border-color:#56cfc4;background:#123039;box-shadow:inset 0 0 0 1px #56cfc455}.checks input{width:17px;height:17px}.upgrade-recommendations{display:grid;gap:16px}.upgrade-category{padding:15px;border:1px solid #2d4564;border-radius:18px;background:linear-gradient(145deg,#13243a,#0d1828)}.upgrade-category>summary{font-size:17px;color:#f1f7ff;list-style:none}.upgrade-category>summary::-webkit-details-marker{display:none}.upgrade-category>summary:after{content:'Component upgrade options';display:block;font-size:11px;font-weight:500;color:var(--muted);margin-top:3px}.upgrade-category .check-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:8px 12px;margin-top:10px!important;padding:14px!important;background:#0a1422;border-color:#2b405b}.upgrade-category .role-tag{grid-column:1/-1;width:max-content;margin:0}.upgrade-category .check-row>strong{font-size:14px}.upgrade-category .check-row>div{grid-column:1/-1}.upgrade-category .check-row .btn{grid-column:1/-1;width:max-content;margin:0}.role-tag{background:#16334b;border-color:#39759b;color:#a8e4ff}.upgrade-category .check-row:has(.role-tag[id*="role"]){box-shadow:inset 3px 0 #54b7ff}.upgrade-category .check-row p{grid-column:1/-1;margin:0}.price-card{border-radius:14px}.retailer-links{grid-template-columns:repeat(2,minmax(0,1fr))}.retailer-links a{border-radius:12px;background:#0b1727}.panel.active{animation:panelIn .18s ease-out}@keyframes panelIn{from{opacity:.65;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+#prices>.card{padding:21px}#prices .price-search-intro{display:flex;align-items:flex-start;gap:14px}#prices .search-mark{width:44px;height:44px;display:grid;place-items:center;flex:none;border-radius:14px;background:#173a50;color:#6de4d5;font-size:22px}#prices .price-results{grid-template-columns:repeat(2,minmax(0,1fr))}#prices .price-card{padding:15px}#prices .retailer-links a{min-height:48px}
+@media(max-width:760px){.dashboard-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.home-feature-grid{grid-template-columns:1fr}.hero{padding:22px 18px}.hero:after{right:10px;font-size:160px}.compatibility{grid-template-columns:1fr}#prices .price-results{grid-template-columns:1fr}}
+@media(max-width:390px){.dashboard-grid{gap:8px}.metric-card{padding:11px}.metric-card .stat{font-size:23px}.checks,.fields#pcFields{grid-template-columns:1fr}.field-heading{grid-column:1}.retailer-links{grid-template-columns:1fr}}
+
 </style>
+
+
+
 
 
 
@@ -462,7 +476,7 @@ window.PARTPILOT_HARDWARE_DB = {
 <body>
 <header><div class="brand"><div class="logo">P</div>PartPilot</div><div class="tag">AUSTRALIA · PC BUILDER</div></header>
 <main>
-<section class="hero"><div class="eyebrow">Build smarter. Upgrade confidently.</div><h1>Your next PC upgrade,<br><span>figured out.</span></h1><p>Check your components, plan compatible upgrades and compare options from Australian PC retailers — all in one place.</p></section>
+<section class="hero"><div class="eyebrow">PARTPILOT · PC RESEARCH & UPGRADE LAB</div><h1>Know your PC.<br><span>Find your next upgrade.</span></h1><p>Compare every major component, check what fits, explore upgrade choices and search Australian retailers before you spend.</p><div class="hero-actions"><button class="btn" onclick="showTab('pc')">＋ Build my PC profile</button><button class="btn secondary" onclick="showTab('upgrade')">Explore upgrades ↗</button></div></section>
 <nav aria-label="Main navigation">
 <button class="active" data-tab="home"><span class="nav-icon">⌂</span><span class="nav-label">Home</span></button>
 <button data-tab="pc"><span class="nav-icon">▣</span><span class="nav-label">My PC</span></button>
@@ -475,26 +489,38 @@ window.PARTPILOT_HARDWARE_DB = {
 
 
 <section id="home" class="panel active">
-<div class="grid">
-<div class="card"><div class="eyebrow">Your workspace</div><h2>Start with your current PC</h2><p class="muted">Add the parts you know. Leave anything unknown blank — you can fill it in later.</p><button class="btn" onclick="showTab('pc')">Add my components</button></div>
-<div class="card"><div class="eyebrow">Upgrade planning</div><h2>Know what fits before you buy</h2><p class="muted">Plan upgrades around compatibility, performance and your budget.</p><button class="btn secondary" onclick="showTab('upgrade')">Plan an upgrade</button></div>
-<div class="card"><div class="stat">360</div><h2>Hardware catalogue entries</h2><p class="muted">CPU, GPU, motherboards, 124 RAM kits, 94 storage options, PSUs, cooling, cases, monitors, networking and peripherals.</p><span class="pill">Expanded catalogue</span><span class="pill">More categories</span></div>
-<div class="card"><h2>Retailers we're targeting</h2><p class="muted">Australian specialist PC stores</p><span class="pill">Scorptec</span><span class="pill">Centre Com</span><span class="pill">PCCaseGear</span><span class="pill">Mwave</span><span class="pill">Umart</span><span class="pill">JW Computers</span><span class="pill">Computer Alliance</span><span class="pill">PLE</span><span class="pill">MSY</span><span class="pill">PCByte</span><span class="pill">Amazon AU</span></div>
+<div class="dashboard-grid">
+<div class="metric-card"><div class="stat" id="catalogueCount">393</div><small>Hardware catalogue entries</small></div>
+<div class="metric-card"><div class="stat">16</div><small>Component categories</small></div>
+<div class="metric-card"><div class="stat">11+</div><small>Australian retailer searches</small></div>
+<div class="metric-card"><div class="stat">3</div><small>Upgrade choices per category</small></div>
 </div>
-<div class="notice">PartPilot now includes local component suggestions and basic compatibility checks. Price results come from a free cached Australian product catalogue and may not reflect checkout prices.</div>
+<div class="section-heading"><div><h2>Your PC workspace</h2><p>Start with your current setup, then research upgrades across your whole PC</p></div></div>
+<div class="home-feature-grid">
+<article class="home-feature"><div class="feature-icon">🖥️</div><h3>Build your PC profile</h3><p>Record your processor, graphics card, motherboard, memory, storage, power, cooling, display and accessories.</p><button class="btn" onclick="showTab('pc')">Open my PC</button></article>
+<article class="home-feature"><div class="feature-icon">⚡</div><h3>Compare upgrade options</h3><p>Review up to three upgrade directions for each selected component, with performance, value and compatibility notes.</p><button class="btn secondary" onclick="showTab('upgrade')">Open upgrade planner</button></article>
+<article class="home-feature"><div class="feature-icon">🔎</div><h3>Search Australian prices</h3><p>Search cached listings, filter marketplaces, sort prices and open the same product across Australian stores.</p><button class="btn secondary" onclick="showTab('prices')">Find PC parts</button></article>
+<article class="home-feature"><div class="feature-icon">📦</div><h3>Check delivery before buying</h3><p>Use your postcode when searching retailers and confirm delivery charges and arrival estimates at checkout.</p><button class="btn secondary" onclick="showTab('prices')">Set delivery postcode</button></article>
+</div>
+<div class="section-heading"><div><h2>What PartPilot can compare</h2><p>More than just your CPU and graphics card</p></div></div>
+<div class="card"><div class="checks"><label>CPU / processor</label><label>Graphics cards</label><label>Motherboards</label><label>RAM / memory</label><label>SSD and HDD storage</label><label>Power supplies</label><label>CPU cooling / AIO</label><label>Cases and airflow</label><label>Case fans</label><label>Monitors</label><label>Wi-Fi / networking</label><label>Keyboards and mice</label><label>Audio / headsets</label><label>Webcams</label><label>UPS battery backup</label><label>Capture cards</label></div></div>
+<div class="notice">Price listings are cached marketplace data, not guaranteed live checkout quotes. Always confirm stock, condition, delivery and final price with the seller.</div>
 <div class="ad-slot" aria-label="Advertisement space"><span class="ad-slot-label">ADVERTISEMENT</span><strong>PartPilot ad space</strong><span>Reserved for future sponsored content</span></div></section>
 <section id="pc" class="panel">
 <div class="card"><div class="eyebrow">Your hardware</div><h2>My PC components</h2><p class="muted">Start typing a model name and choose a suggestion, or enter a model manually. Compatibility checks use known specifications where available.</p>
 <div class="fields" id="pcFields">
+<div class="field-heading">Core performance</div>
 <div><label for="cpu">CPU / processor</label><input id="cpu" placeholder="e.g. Ryzen 5 5600"></div>
 <div><label for="gpu">Graphics card</label><input id="gpu" placeholder="e.g. RTX 3060"></div>
 <div><label for="motherboard">Motherboard</label><input id="motherboard" placeholder="e.g. B550 Tomahawk"></div>
 <div><label for="ram">RAM</label><input id="ram" placeholder="e.g. 32GB DDR4"></div>
+<div class="field-heading">Power, cooling & storage</div>
 <div><label for="cooler">CPU cooler</label><input id="cooler" placeholder="Optional"></div>
 <div><label for="storage">Storage</label><input id="storage" placeholder="e.g. 1TB NVMe SSD"></div>
 <div><label for="psu">Power supply</label><input id="psu" placeholder="e.g. 650W Gold"></div>
 <div><label for="case">PC case</label><input id="case" placeholder="e.g. Corsair 4000D Airflow"></div>
 <div><label for="fans">Case fans</label><input id="fans" placeholder="e.g. 3x 120mm PWM fans"></div>
+<div class="field-heading">Display, connectivity & accessories</div>
 <div><label for="monitor">Monitor</label><input id="monitor" placeholder="e.g. 1440p 165Hz IPS"></div>
 <div><label for="networking">Wi-Fi / network adapter</label><input id="networking" placeholder="e.g. Wi-Fi 6E PCIe adapter"></div>
 <div><label for="peripherals">Keyboard / mouse / controller</label><input id="peripherals" placeholder="e.g. gaming mouse or keyboard"></div>
@@ -794,7 +820,7 @@ function renderLocalRecommendations(result, selected, budget, mode, missing) {
 
     const category = String(group.component || "Component");
 
-    html += '<details class="price-card upgrade-category">';
+    html += '<details open class="price-card upgrade-category">';
     html += '<summary style="cursor:pointer;font-weight:700;padding:8px">';
     html += esc(category) + ' upgrades (' + options.length + ')';
     html += '</summary>';
