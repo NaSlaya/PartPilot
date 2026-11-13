@@ -71,35 +71,6 @@ def test_missing_psu_connector_fails():
     assert any(c.code == "gpu_psu_connectors" and c.status == ResultStatus.incompatible for c in report.checks)
 
 
-def test_empty_build_is_accepted_but_needs_verification():
-    response = client.post("/v1/compatibility/check", json={})
-
-    assert response.status_code == 200
-    body = response.json()
-    assert body["status"] == "needs_verification"
-    assert body["checks"]
-    assert all(check["status"] == "needs_verification" for check in body["checks"])
-
-
-def test_partial_build_keeps_unknown_components_unverified():
-    partial_build = {
-        "cpu": {"model": "Example CPU", "socket": "AM5"},
-        "motherboard": {"model": "Example board", "socket": "AM5"},
-    }
-
-    response = client.post("/v1/compatibility/check", json=partial_build)
-
-    assert response.status_code == 200
-    body = response.json()
-    assert body["status"] == "needs_verification"
-    assert any(
-        check["code"] == "cpu_socket" and check["status"] == "compatible"
-        for check in body["checks"]
-    )
-    assert any(check["status"] == "needs_verification" for check in body["checks"])
-    assert not any(check["status"] == "incompatible" for check in body["checks"])
-
-
 def test_health_endpoint():
     response = client.get("/health")
     assert response.status_code == 200

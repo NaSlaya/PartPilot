@@ -1,0 +1,238 @@
+import React, { useEffect, useRef, useState } from "react";
+import {
+  ActivityIndicator,
+  BackHandler,
+  Modal,
+  Pressable,
+  StatusBar,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
+import WebView from "react-native-webview/lib/WebView.android";
+import { partPilotHtml } from "./partpilotHtml";
+
+export default function App() {
+  const mainRef = useRef<{ injectJavaScript: (script: string) => void } | null>(null);
+  const browserRef = useRef<{ goBack: () => void } | null>(null);
+  const [browserUrl, setBrowserUrl] = useState<string | null>(null);
+  const [browserCanGoBack, setBrowserCanGoBack] = useState(false);
+  const [currentTab, setCurrentTab] = useState("home");
+
+  const closeBrowser = () => {
+    setBrowserUrl(null);
+    setBrowserCanGoBack(false);
+  };
+
+  const handleMainNavigation = (request: { url: string }) => {
+    const url = request.url;
+
+    if (
+      url.startsWith("https://partpilot.invalid") ||
+      url.startsWith("http://partpilot.invalid") ||
+      url === "about:blank"
+    ) {
+      return true;
+    }
+
+    if (/^https?:\/\//i.test(url)) {
+      setBrowserUrl(url);
+      setBrowserCanGoBack(false);
+    }
+
+    return false;
+  };
+
+  const handleBrowserNavigation = (request: { url: string }) => {
+    return /^https?:\/\//i.test(request.url) || request.url === "about:blank";
+  };
+
+  useEffect(() => {
+    const subscription = BackHandler.addEventListener(
+      "hardwareBackPress",
+      () => {
+        if (browserUrl) {
+          if (browserCanGoBack) {
+            browserRef.current?.goBack();
+          } else {
+            closeBrowser();
+          }
+          return true;
+        }
+
+        if (currentTab !== "home") {
+          mainRef.current?.injectJavaScript(
+            "if(typeof showTab === function){showTab(home);} true;"
+          );
+          setCurrentTab("home");
+          return true;
+        }
+
+        return false;
+      }
+    );
+
+    return () => subscription.remove();
+  }, [browserUrl, browserCanGoBack, currentTab]);
+
+  return (
+    <View style={styles.container}>
+      <StatusBar barStyle="light-content" />
+
+      <WebView
+        ref={mainRef}
+        source={{
+          html: partPilotHtml,
+          baseUrl: "https://partpilot.invalid/",
+        }}
+        style={styles.webview}
+        originWhitelist={["*"]}
+        javaScriptEnabled={true}
+        domStorageEnabled={true}
+        startInLoadingState={true}
+        renderLoading={() => (
+          <View style={styles.loading}>
+            <ActivityIndicator size="large" color="#69a7ff" />
+          </View>
+        )}
+        onShouldStartLoadWithRequest={handleMainNavigation}
+        onOpenWindow={(event) => {
+          const url = event.nativeEvent.targetUrl;
+          if (/^https?:\/\//i.test(url)) {
+            setBrowserUrl(url);
+            setBrowserCanGoBack(false);
+          }
+        }}
+        onMessage={(event) => {
+          try {
+            const message = JSON.parse(event.nativeEvent.data);
+            if (message.type === "tab" && typeof message.tab === "string") {
+              setCurrentTab(message.tab);
+            }
+          } catch {
+            // Ignore unrelated messages.
+          }
+        }}
+        setSupportMultipleWindows={true}
+      />
+
+      <Modal
+        visible={browserUrl !== null}
+        animationType="slide"
+        onRequestClose={() => {
+          if (browserCanGoBack) {
+            browserRef.current?.goBack();
+          } else {
+            closeBrowser();
+          }
+        }}
+      >
+        <View style={styles.browserContainer}>
+          <StatusBar barStyle="light-content" />
+
+          <View style={styles.browserHeader}>
+            <Pressable
+              style={styles.browserButton}
+              onPress={() => {
+                if (browserCanGoBack) {
+                  browserRef.current?.goBack();
+                } else {
+                  closeBrowser();
+                }
+              }}
+            >
+              <Text style={styles.browserButtonText}>‹ Back</Text>
+            </Pressable>
+
+            <Text style={styles.browserTitle} numberOfLines={1}>
+              In-app browser
+            </Text>
+
+            <Pressable style={styles.browserButton} onPress={closeBrowser}>
+              <Text style={styles.browserButtonText}>Close ✕</Text>
+            </Pressable>
+          </View>
+
+          {browserUrl !== null && (
+            <WebView
+              key={browserUrl}
+              ref={browserRef}
+              source={{ uri: browserUrl }}
+              style={styles.webview}
+              originWhitelist={["*"]}
+              javaScriptEnabled={true}
+              domStorageEnabled={true}
+              startInLoadingState={true}
+              renderLoading={() => (
+                <View style={styles.loading}>
+                  <ActivityIndicator size="large" color="#69a7ff" />
+                </View>
+              )}
+              onShouldStartLoadWithRequest={handleBrowserNavigation}
+              onOpenWindow={(event) => {
+                const url = event.nativeEvent.targetUrl;
+                if (/^https?:\/\//i.test(url)) {
+                  setBrowserUrl(url);
+                  setBrowserCanGoBack(false);
+                }
+              }}
+              onNavigationStateChange={(navigation) => {
+                setBrowserCanGoBack(navigation.canGoBack);
+              }}
+              setSupportMultipleWindows={true}
+            />
+          )}
+        </View>
+      </Modal>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: "#090d16",
+  },
+  webview: {
+    flex: 1,
+    backgroundColor: "#090d16",
+  },
+  loading: {
+    ...StyleSheet.absoluteFill,
+    backgroundColor: "#090d16",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  browserContainer: {
+    flex: 1,
+    backgroundColor: "#090d16",
+    paddingTop: 0,
+  },
+  browserHeader: {
+    minHeight: 56,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    paddingHorizontal: 12,
+    backgroundColor: "#111b2b",
+    borderBottomWidth: 1,
+    borderBottomColor: "#26364d",
+  },
+  browserButton: {
+    paddingVertical: 10,
+    paddingHorizontal: 8,
+  },
+  browserButtonText: {
+    color: "#69a7ff",
+    fontSize: 15,
+    fontWeight: "600",
+  },
+  browserTitle: {
+    color: "#ffffff",
+    fontSize: 14,
+    fontWeight: "600",
+    flex: 1,
+    textAlign: "center",
+    paddingHorizontal: 8,
+  },
+});

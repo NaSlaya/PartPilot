@@ -1,0 +1,57 @@
+import React from "react";
+import {
+  StatusBar,
+  StyleSheet,
+  View,
+  ActivityIndicator,
+} from "react-native";
+import { WebView } from "react-native-webview";
+import { partPilotHtml } from "./partpilotHtml";
+
+export default function App() {
+  return (
+    <View style={styles.container}>
+      <StatusBar barStyle="light-content" />
+
+      <WebView
+        source={{
+          html: partPilotHtml,
+          baseUrl: "https://partpilot.invalid/",
+        }}
+        style={styles.webview}
+        originWhitelist={["*"]}
+        javaScriptEnabled={true}
+        domStorageEnabled={true}
+        sharedCookiesEnabled={true}
+        startInLoadingState={true}
+        renderLoading={() => (
+          <View style={styles.loading}>
+            <ActivityIndicator
+              size="large"
+              color="#69a7ff"
+            />
+          </View>
+        )}
+        setSupportMultipleWindows={false}
+        allowsBackForwardNavigationGestures={false}
+      />
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: "#090d16",
+  },
+  webview: {
+    flex: 1,
+    backgroundColor: "#090d16",
+  },
+  loading: {
+    ...StyleSheet.absoluteFill,
+    backgroundColor: "#090d16",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+});

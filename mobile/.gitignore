@@ -1,0 +1,12 @@
+
+# Private Android signing credentials
+credentials.json
+*.jks
+*.keystore
+node_modules/
+.expo/
+credentials.json
+*.jks
+*.keystore
+*.log
+.DS_Store

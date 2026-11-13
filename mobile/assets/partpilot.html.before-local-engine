@@ -1,0 +1,517 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#090d16">
+<title>PartPilot — PC upgrades, made clear</title>
+<style>
+:root{color-scheme:dark;--bg:#090d16;--panel:#111a2a;--panel2:#172338;--line:#263650;--text:#edf3ff;--muted:#9aabc4;--blue:#69a7ff;--cyan:#66e0d0;--purple:#a78bfa}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% -10%,#1b3154 0,transparent 42%),var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+header{max-width:1100px;margin:auto;padding:24px 20px 10px;display:flex;align-items:center;justify-content:space-between;gap:15px}
+.brand{display:flex;align-items:center;gap:12px;font-weight:800;font-size:22px;letter-spacing:-.6px}.logo{width:40px;height:40px;border-radius:13px;background:linear-gradient(135deg,var(--blue),var(--cyan));display:grid;place-items:center;color:#07111d;font-weight:900}
+.tag{color:var(--muted);font-size:12px;border:1px solid var(--line);border-radius:99px;padding:6px 10px}
+main{max-width:1100px;margin:auto;padding:15px 20px calc(115px + env(safe-area-inset-bottom))}.hero{padding:30px 0 24px}.eyebrow{color:var(--cyan);font-size:12px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase}
+h1{font-size:clamp(32px,6vw,52px);line-height:1.05;letter-spacing:-1.8px;margin:10px 0}h1 span{color:var(--blue)}.hero p{color:var(--muted);max-width:650px;margin:12px 0 0}
+nav{position:fixed;z-index:1000;left:0;right:0;bottom:0;display:flex;justify-content:space-around;gap:2px;padding:8px 4px calc(8px + env(safe-area-inset-bottom));background:#090d16;border-top:1px solid var(--line);overflow-x:auto;scrollbar-width:none}nav button{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;white-space:nowrap;border:1px solid transparent;background:transparent;color:var(--muted);padding:7px 2px;border-radius:12px;font-size:11px;font-weight:650;cursor:pointer}nav button .nav-icon{font-size:21px;line-height:22px}nav button .nav-label{font-size:10px}nav button.active{background:#1c3556;color:white;border-color:#477fc2}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}.card{background:linear-gradient(145deg,rgba(22,34,54,.97),rgba(14,23,38,.97));border:1px solid var(--line);border-radius:18px;padding:20px;min-width:0}.card h2{font-size:18px;margin:0 0 5px}.muted{color:var(--muted)}.small{font-size:12px;color:var(--muted)}
+label{display:block;color:#c8d5e8;font-size:13px;margin:12px 0 5px}input,select,textarea{width:100%;background:#0a1220;border:1px solid #30425f;border-radius:10px;padding:11px 12px;color:var(--text);font:inherit;outline:none}input:focus,select:focus,textarea:focus{border-color:var(--blue)}.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
+.btn{border:0;border-radius:11px;padding:11px 16px;background:linear-gradient(110deg,#579bfa,#5ed9cb);color:#061321;font-weight:800;cursor:pointer;margin-top:15px}.btn.secondary{background:#203653;color:#dceaff;border:1px solid #385678}
+.pill{display:inline-block;padding:5px 9px;border-radius:99px;background:#1b314c;color:#9dc7ff;font-size:11px;font-weight:700;margin:5px 5px 0 0}
+.checks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}.checks label{margin:0;background:#0d1727;border:1px solid var(--line);border-radius:10px;padding:10px;display:flex;gap:8px;align-items:center}.checks input{width:auto;accent-color:#69a7ff}
+.stat{font-size:28px;font-weight:800;letter-spacing:-1px}.feature{display:flex;gap:12px;align-items:flex-start;margin:14px 0}.dot{width:9px;height:9px;border-radius:50%;background:var(--cyan);margin-top:7px;flex:none}
+.panel{display:none}.panel.active{display:block}.notice{border:1px solid #286b50;background:#142d25;color:#a8edc8;padding:12px 14px;border-radius:12px;font-size:12px;margin-top:15px}
+.chat{min-height:180px;background:#0a1220;border:1px solid var(--line);border-radius:12px;padding:14px;color:var(--muted);font-size:13px}
+footer{color:#70829d;font-size:11px;text-align:center;padding:25px 10px}
+@media(max-width:700px){.grid{grid-template-columns:1fr}.fields{grid-template-columns:1fr 1fr}.hero{padding-top:20px}header{padding-top:18px}}
+@media(max-width:390px){.fields,.checks{grid-template-columns:1fr}.tag{display:none}}
+
+.autocomplete{position:relative;min-width:0}.suggestions{position:absolute;z-index:30;left:0;right:0;top:100%;max-height:230px;overflow:auto;background:#101c2e;border:1px solid #477fc2;border-radius:10px;box-shadow:0 12px 30px #0009;margin-top:4px}.suggestion{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid #263650;background:transparent;color:#edf3ff;padding:10px 12px;font:inherit;cursor:pointer}.suggestion:last-child{border-bottom:0}.suggestion:active,.suggestion:hover{background:#203653}.suggestion small{display:block;color:#9aabc4;font-size:11px}.compatibility{margin-top:18px;display:grid;gap:8px}.check-row{border:1px solid #263650;background:#0d1727;border-radius:10px;padding:10px 12px;font-size:13px}.check-row strong{display:block;margin-bottom:2px}.check-ok{color:#72e0b0}.check-warn{color:#f3d99e}.check-bad{color:#ff9292}.price-results{display:grid;gap:10px;margin-top:14px}.price-card{background:#0d1727;border:1px solid #263650;border-radius:12px;padding:13px}.price-card h3{font-size:14px;margin:0 0 6px}.price-meta{font-size:12px;color:#9aabc4}.price-value{font-size:19px;font-weight:800;color:#66e0d0;margin:5px 0}.price-card a{color:#8ebdff;font-size:13px}.empty-state{color:#9aabc4;font-size:13px;padding:12px;border:1px dashed #30425f;border-radius:10px}.status-line{font-size:12px;color:#9aabc4;margin-top:8px}
+
+
+.bank-detail-row{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#0d1727;border:1px solid #263650;border-radius:12px;padding:13px;margin-top:12px}
+.bank-detail-value{font-size:21px;font-weight:800;letter-spacing:1px;color:#edf3ff}
+.bank-detail-row .btn{margin-top:0;flex:none}
+.toggle-row{display:flex;align-items:center;gap:11px;margin-top:15px;padding:13px;background:#0d1727;border:1px solid #263650;border-radius:12px;color:#edf3ff}
+.toggle-row input{width:auto;margin:0;accent-color:#69a7ff}
+.ad-rail{display:none;position:fixed;z-index:5;top:220px;width:132px;min-height:150px;padding:13px;border:1px dashed #385678;border-radius:14px;background:#101c2e;flex-direction:column;justify-content:center;gap:8px;text-align:center;color:#9aabc4;font-size:12px}
+.ad-rail-left{left:max(10px,calc(50% - 700px))}
+.ad-rail-right{right:max(10px,calc(50% - 700px))}
+.ad-label{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:#66e0d0;font-weight:800}
+.mobile-ad{display:none;align-items:center;justify-content:space-between;gap:10px;min-height:55px;margin:0 0 13px;padding:10px 13px;border:1px dashed #385678;border-radius:12px;background:#101c2e;color:#9aabc4;font-size:12px}
+.mobile-ad strong{color:#edf3ff}
+@media(min-width:1450px){body.ads-enabled .ad-rail{display:flex}}
+@media(max-width:1449px){body.ads-enabled .mobile-ad{display:flex}}
+@media(max-width:420px){.bank-detail-row{align-items:flex-start;flex-direction:column}.bank-detail-row .btn{width:100%}}
+
+.donation-options{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin-top:15px}.donation-options .btn{margin:0}@media(max-width:420px){.donation-options{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.ad-slot{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:76px;margin:20px 0 12px;padding:13px;border:1px dashed #385678;border-radius:12px;background:#101c2e;color:#9aabc4;text-align:center;font-size:12px}
+.ad-slot-label{color:#66e0d0;font-size:10px;font-weight:800;letter-spacing:1px}
+.ad-slot strong{color:#edf3ff}
+</style>
+</head>
+<body>
+<header><div class="brand"><div class="logo">P</div>PartPilot</div><div class="tag">AUSTRALIA · PC BUILDER</div></header>
+<main>
+<section class="hero"><div class="eyebrow">Build smarter. Upgrade confidently.</div><h1>Your next PC upgrade,<br><span>figured out.</span></h1><p>Check your components, plan compatible upgrades and compare options from Australian PC retailers — all in one place.</p></section>
+<nav aria-label="Main navigation">
+<button class="active" data-tab="home"><span class="nav-icon">⌂</span><span class="nav-label">Home</span></button>
+<button data-tab="pc"><span class="nav-icon">▣</span><span class="nav-label">My PC</span></button>
+<button data-tab="upgrade"><span class="nav-icon">↗</span><span class="nav-label">Upgrade</span></button>
+<button data-tab="prices"><span class="nav-icon">$</span><span class="nav-label">Prices</span></button>
+<button data-tab="donate"><span class="nav-icon">♡</span><span class="nav-label">Donate</span></button>
+<button data-tab="settings"><span class="nav-icon">⚙</span><span class="nav-label">Settings</span></button>
+</nav>
+
+
+
+<section id="home" class="panel active">
+<div class="grid">
+<div class="card"><div class="eyebrow">Your workspace</div><h2>Start with your current PC</h2><p class="muted">Add the parts you know. Leave anything unknown blank — you can fill it in later.</p><button class="btn" onclick="showTab('pc')">Add my components</button></div>
+<div class="card"><div class="eyebrow">Upgrade planning</div><h2>Know what fits before you buy</h2><p class="muted">Plan upgrades around compatibility, performance and your budget.</p><button class="btn secondary" onclick="showTab('upgrade')">Plan an upgrade</button></div>
+<div class="card"><div class="stat">3</div><h2>Ways to compare</h2><p class="muted">Best value, lowest total price, or maximum performance.</p><span class="pill">Best value</span><span class="pill">Lowest price</span><span class="pill">Maximum performance</span></div>
+<div class="card"><h2>Retailers we're targeting</h2><p class="muted">Australian specialist PC stores</p><span class="pill">Scorptec</span><span class="pill">Centre Com</span><span class="pill">PCCaseGear</span><span class="pill">Mwave</span><span class="pill">Umart</span><span class="pill">JW Computers</span></div>
+</div>
+<div class="notice">PartPilot now includes local component suggestions and basic compatibility checks. Price results come from a free cached Australian product catalogue and may not reflect checkout prices.</div>
+<div class="ad-slot" aria-label="Advertisement space"><span class="ad-slot-label">ADVERTISEMENT</span><strong>PartPilot ad space</strong><span>Reserved for future sponsored content</span></div></section>
+<section id="pc" class="panel">
+<div class="card"><div class="eyebrow">Your hardware</div><h2>My PC components</h2><p class="muted">Start typing a model name and choose a suggestion, or enter a model manually. Compatibility checks use known specifications where available.</p>
+<div class="fields" id="pcFields">
+<div><label for="cpu">CPU / processor</label><input id="cpu" placeholder="e.g. Ryzen 5 5600"></div>
+<div><label for="gpu">Graphics card</label><input id="gpu" placeholder="e.g. RTX 3060"></div>
+<div><label for="motherboard">Motherboard</label><input id="motherboard" placeholder="e.g. B550 Tomahawk"></div>
+<div><label for="ram">RAM</label><input id="ram" placeholder="e.g. 32GB DDR4"></div>
+<div><label for="cooler">CPU cooler</label><input id="cooler" placeholder="Optional"></div>
+<div><label for="storage">Storage</label><input id="storage" placeholder="e.g. 1TB NVMe SSD"></div>
+<div><label for="psu">Power supply</label><input id="psu" placeholder="e.g. 650W Gold"></div>
+<div><label for="case">PC case</label><input id="case" placeholder="Optional"></div>
+</div><div id="compatibility" class="compatibility" aria-live="polite"></div>
+<div class="card">
+<h3>Online hardware research</h3>
+<p class="muted">Research manufacturer specifications and component compatibility online.</p>
+<button class="btn" type="button" id="researchButton" onclick="researchSpecifications()">Research my PC specifications</button>
+<p id="researchStatus" class="muted" aria-live="polite"></p>
+<div id="researchResults" class="price-results"></div>
+<div class="notice">Research is reference information. Always verify critical specifications with the manufacturer.</div>
+</div>
+<button class="btn" onclick="savePC()">Save components on this device</button> <span id="saveStatus" class="small"></span>
+</div><div class="ad-slot" aria-label="Advertisement space"><span class="ad-slot-label">ADVERTISEMENT</span><strong>PartPilot ad space</strong><span>Reserved for future sponsored content</span></div></section>
+<section id="upgrade" class="panel">
+<div class="grid"><div class="card"><div class="eyebrow">Upgrade planner</div><h2>What do you want to replace?</h2><p class="muted">Choose one or more components to target.</p>
+<div class="checks"><label><input type="checkbox" value="CPU"> CPU</label><label><input type="checkbox" value="GPU"> GPU</label><label><input type="checkbox" value="Motherboard"> Motherboard</label><label><input type="checkbox" value="RAM"> RAM</label><label><input type="checkbox" value="Storage"> Storage</label><label><input type="checkbox" value="PSU"> Power supply</label><label><input type="checkbox" value="Cooler"> Cooler</label><label><input type="checkbox" value="Case"> Case</label></div>
+<label for="budget">Approximate total budget (AUD)</label><input id="budget" type="number" min="0" placeholder="e.g. 1000">
+<label for="mode">Recommendation priority</label><select id="mode"><option>Best value / performance per dollar</option><option>Lowest total price</option><option>Maximum performance</option></select>
+<button class="btn" onclick="makePlan()">Review upgrade request</button></div>
+<div class="card"><h2>Your upgrade request</h2><div id="planResult" class="muted">Select the parts you want to upgrade and your priorities. Your request will appear here.</div><div class="notice">Compatibility results are based on known model specifications. Unknown or unrecognised parts are marked as unverified, not assumed compatible.</div></div></div>
+<div class="ad-slot" aria-label="Advertisement space"><span class="ad-slot-label">ADVERTISEMENT</span><strong>PartPilot ad space</strong><span>Reserved for future sponsored content</span></div></section>
+<section id="prices" class="panel"><div class="card"><div class="eyebrow">Australian price comparison</div><h2>Find a component</h2><p class="muted">Search Australian listings using a free product-data source. No account or API key required.</p>
+<label for="product">Component or product</label><input id="product" placeholder="e.g. Radeon RX 7800 XT">
+
+<label for="retailer">Retailer preference</label><select id="retailer"><option>All target retailers</option><option>Scorptec</option><option>Centre Com</option><option>PCCaseGear</option><option>Mwave</option><option>Umart</option><option>JW Computers</option></select>
+<button class="btn" id="priceSearchButton" onclick="priceSearch()">Search Australian prices</button><p id="priceResult" class="muted" aria-live="polite"></p><div id="priceResults" class="price-results"></div>
+<div class="notice">Prices are cached listings, not guaranteed live checkout quotes. Shipping, stock and final price must be confirmed with the retailer.</div></div><div class="ad-slot" aria-label="Advertisement space"><span class="ad-slot-label">ADVERTISEMENT</span><strong>PartPilot ad space</strong><span>Reserved for future sponsored content</span></div></section>
+
+
+<section id="donate" class="panel"><div class="card"><div class="eyebrow">Support PartPilot</div><h2>Support development</h2><p class="muted">PartPilot is independently developed by a solo developer. Every donation helps support development, improvements and the ongoing costs of keeping the app running.</p><div class="donation-options"><button type="button" class="btn secondary donation-choice" onclick="selectDonation(1)">$1</button><button type="button" class="btn secondary donation-choice" onclick="selectDonation(5)">$5</button><button type="button" class="btn secondary donation-choice" onclick="selectDonation(10)">$10</button><button type="button" class="btn secondary donation-choice" onclick="selectDonation(20)">$20</button><button type="button" class="btn secondary donation-choice" onclick="selectDonation(50)">$50</button><button type="button" class="btn secondary donation-choice" onclick="selectDonation(100)">$100</button><button type="button" class="btn secondary donation-choice" onclick="selectDonation(500)">$500</button><button type="button" class="btn secondary donation-choice" onclick="selectDonation(1000)">$1000</button></div><label for="customDonation">Custom amount (AUD)</label><input id="customDonation" type="number" min="1" max="1000" step="1" placeholder="Enter $1 to $1000" oninput="selectCustomDonation()"><p id="donateStatus" class="small">Select a donation amount.</p><button class="btn" id="donateButton" onclick="processDonation()">Continue to secure payment</button><div class="notice">Your payment is processed securely through Stripe.</div></div><div class="ad-slot" aria-label="Advertisement space"><span class="ad-slot-label">ADVERTISEMENT</span><strong>PartPilot ad space</strong><span>Reserved for future sponsored content</span></div></section>
+
+<section id="settings" class="panel">
+<div class="card">
+<div class="eyebrow">App preferences</div>
+<h2>Settings</h2>
+<h3>PartPilot account</h3>
+<div id="partPilotSignedOut">
+<p class="muted">Sign in with Google to access your PartPilot account.</p>
+<button class="btn" type="button" onclick="window.ReactNativeWebView.postMessage(JSON.stringify({type:'accountAction',action:'signin'}))">Sign in with Google</button>
+</div>
+<div id="partPilotSignedIn" hidden>
+<p class="muted">Username</p>
+<strong id="partPilotUsername">—</strong>
+<p class="muted">Account number</p>
+<strong id="partPilotAccountNumber">—</strong>
+<button class="btn secondary" type="button" onclick="window.ReactNativeWebView.postMessage(JSON.stringify({type:'accountAction',action:'signout'}))">Sign out</button>
+</div>
+</div>
+<div class="ad-slot" aria-label="Advertisement space">
+<span class="ad-slot-label">ADVERTISEMENT</span>
+<strong>PartPilot ad space</strong>
+<span>Reserved for future sponsored content</span>
+</div>
+</section>
+
+<footer>PartPilot · Australian PC builder · Free component data and price search</footer>
+</main>
+<script>
+'use strict';
+
+window.partPilotSetAccount = function(account) {
+  const signedOut = document.getElementById("partPilotSignedOut");
+  const signedIn = document.getElementById("partPilotSignedIn");
+  const username = document.getElementById("partPilotUsername");
+  const accountNumber = document.getElementById("partPilotAccountNumber");
+
+  if (!signedOut || !signedIn) return;
+
+  if (account && account.username && account.accountNumber) {
+    signedOut.hidden = true;
+    signedIn.hidden = false;
+    username.textContent = account.username;
+    accountNumber.textContent = account.accountNumber;
+  } else {
+    signedOut.hidden = false;
+    signedIn.hidden = true;
+    username.textContent = "—";
+    accountNumber.textContent = "—";
+  }
+};
+
+const PARTS = [
+ {type:'cpu',name:'AMD Ryzen 5 5600',socket:'AM4',ram:'DDR4',tdp:65},{type:'cpu',name:'AMD Ryzen 5 5600X',socket:'AM4',ram:'DDR4',tdp:65},{type:'cpu',name:'AMD Ryzen 7 5700X',socket:'AM4',ram:'DDR4',tdp:65},{type:'cpu',name:'AMD Ryzen 7 5800X3D',socket:'AM4',ram:'DDR4',tdp:105},{type:'cpu',name:'AMD Ryzen 9 5900X',socket:'AM4',ram:'DDR4',tdp:105},{type:'cpu',name:'AMD Ryzen 9 5950X',socket:'AM4',ram:'DDR4',tdp:105},
+ {type:'cpu',name:'AMD Ryzen 5 7500F',socket:'AM5',ram:'DDR5',tdp:65},{type:'cpu',name:'AMD Ryzen 5 7600',socket:'AM5',ram:'DDR5',tdp:65},{type:'cpu',name:'AMD Ryzen 5 7600X',socket:'AM5',ram:'DDR5',tdp:105},{type:'cpu',name:'AMD Ryzen 7 7700',socket:'AM5',ram:'DDR5',tdp:65},{type:'cpu',name:'AMD Ryzen 7 7700X',socket:'AM5',ram:'DDR5',tdp:105},{type:'cpu',name:'AMD Ryzen 7 7800X3D',socket:'AM5',ram:'DDR5',tdp:120},{type:'cpu',name:'AMD Ryzen 7 9800X3D',socket:'AM5',ram:'DDR5',tdp:120},{type:'cpu',name:'AMD Ryzen 9 7900X',socket:'AM5',ram:'DDR5',tdp:170},{type:'cpu',name:'AMD Ryzen 9 7950X',socket:'AM5',ram:'DDR5',tdp:170},{type:'cpu',name:'AMD Ryzen 9 9950X',socket:'AM5',ram:'DDR5',tdp:170},
+ {type:'cpu',name:'Intel Core i5-12400F',socket:'LGA1700',ram:'DDR4/DDR5',tdp:65},{type:'cpu',name:'Intel Core i5-12600K',socket:'LGA1700',ram:'DDR4/DDR5',tdp:125},{type:'cpu',name:'Intel Core i7-12700K',socket:'LGA1700',ram:'DDR4/DDR5',tdp:125},{type:'cpu',name:'Intel Core i5-13400F',socket:'LGA1700',ram:'DDR4/DDR5',tdp:65},{type:'cpu',name:'Intel Core i5-13600K',socket:'LGA1700',ram:'DDR4/DDR5',tdp:125},{type:'cpu',name:'Intel Core i7-13700K',socket:'LGA1700',ram:'DDR4/DDR5',tdp:125},{type:'cpu',name:'Intel Core i5-14400F',socket:'LGA1700',ram:'DDR4/DDR5',tdp:65},{type:'cpu',name:'Intel Core i5-14600K',socket:'LGA1700',ram:'DDR4/DDR5',tdp:125},{type:'cpu',name:'Intel Core i7-14700K',socket:'LGA1700',ram:'DDR4/DDR5',tdp:125},{type:'cpu',name:'Intel Core Ultra 5 245K',socket:'LGA1851',ram:'DDR5',tdp:125},{type:'cpu',name:'Intel Core Ultra 7 265K',socket:'LGA1851',ram:'DDR5',tdp:125},
+ {type:'gpu',name:'NVIDIA GeForce RTX 3060 12GB',minPsu:550},{type:'gpu',name:'NVIDIA GeForce RTX 3060 Ti',minPsu:600},{type:'gpu',name:'NVIDIA GeForce RTX 3070',minPsu:650},{type:'gpu',name:'NVIDIA GeForce RTX 3080',minPsu:750},{type:'gpu',name:'NVIDIA GeForce RTX 4060',minPsu:550},{type:'gpu',name:'NVIDIA GeForce RTX 4060 Ti',minPsu:550},{type:'gpu',name:'NVIDIA GeForce RTX 4070',minPsu:650},{type:'gpu',name:'NVIDIA GeForce RTX 4070 SUPER',minPsu:650},{type:'gpu',name:'NVIDIA GeForce RTX 4070 Ti SUPER',minPsu:700},{type:'gpu',name:'NVIDIA GeForce RTX 4080 SUPER',minPsu:750},{type:'gpu',name:'NVIDIA GeForce RTX 4090',minPsu:850},{type:'gpu',name:'NVIDIA GeForce RTX 5060',minPsu:550},{type:'gpu',name:'NVIDIA GeForce RTX 5070',minPsu:650},{type:'gpu',name:'NVIDIA GeForce RTX 5070 Ti',minPsu:750},{type:'gpu',name:'NVIDIA GeForce RTX 5080',minPsu:850},{type:'gpu',name:'NVIDIA GeForce RTX 5090',minPsu:1000},
+ {type:'gpu',name:'AMD Radeon RX 6600',minPsu:500},{type:'gpu',name:'AMD Radeon RX 6650 XT',minPsu:550},{type:'gpu',name:'AMD Radeon RX 6700 XT',minPsu:650},{type:'gpu',name:'AMD Radeon RX 6800 XT',minPsu:750},{type:'gpu',name:'AMD Radeon RX 7600',minPsu:550},{type:'gpu',name:'AMD Radeon RX 7700 XT',minPsu:700},{type:'gpu',name:'AMD Radeon RX 7800 XT',minPsu:700},{type:'gpu',name:'AMD Radeon RX 7900 GRE',minPsu:750},{type:'gpu',name:'AMD Radeon RX 7900 XT',minPsu:750},{type:'gpu',name:'AMD Radeon RX 7900 XTX',minPsu:800},{type:'gpu',name:'AMD Radeon RX 9060 XT',minPsu:650},{type:'gpu',name:'AMD Radeon RX 9070',minPsu:700},{type:'gpu',name:'AMD Radeon RX 9070 XT',minPsu:750},
+ {type:'motherboard',name:'MSI B550 Tomahawk',socket:'AM4',ram:'DDR4'},{type:'motherboard',name:'MSI MAG B550M Mortar',socket:'AM4',ram:'DDR4'},{type:'motherboard',name:'ASUS TUF Gaming B550-Plus',socket:'AM4',ram:'DDR4'},{type:'motherboard',name:'Gigabyte B550 AORUS Elite V2',socket:'AM4',ram:'DDR4'},{type:'motherboard',name:'MSI X570 Tomahawk WiFi',socket:'AM4',ram:'DDR4'},{type:'motherboard',name:'MSI B650 Tomahawk WiFi',socket:'AM5',ram:'DDR5'},{type:'motherboard',name:'ASUS TUF Gaming B650-Plus',socket:'AM5',ram:'DDR5'},{type:'motherboard',name:'Gigabyte B650 AORUS Elite AX',socket:'AM5',ram:'DDR5'},{type:'motherboard',name:'ASRock B650M Pro RS',socket:'AM5',ram:'DDR5'},{type:'motherboard',name:'MSI B850 Gaming Plus WiFi',socket:'AM5',ram:'DDR5'},{type:'motherboard',name:'ASUS ROG Strix X670E-E',socket:'AM5',ram:'DDR5'},{type:'motherboard',name:'MSI X870 Tomahawk WiFi',socket:'AM5',ram:'DDR5'},
+ {type:'motherboard',name:'MSI PRO B660M-A DDR4',socket:'LGA1700',ram:'DDR4'},{type:'motherboard',name:'MSI PRO B760M-A DDR4',socket:'LGA1700',ram:'DDR4'},{type:'motherboard',name:'MSI PRO B760-P WiFi DDR5',socket:'LGA1700',ram:'DDR5'},{type:'motherboard',name:'ASUS TUF Gaming Z790-Plus WiFi',socket:'LGA1700',ram:'DDR5'},{type:'motherboard',name:'Gigabyte Z790 AORUS Elite AX',socket:'LGA1700',ram:'DDR5'},{type:'motherboard',name:'ASUS Prime B860-Plus WiFi',socket:'LGA1851',ram:'DDR5'},{type:'motherboard',name:'MSI MAG Z890 Tomahawk WiFi',socket:'LGA1851',ram:'DDR5'},
+ {type:'ram',name:'Corsair Vengeance LPX 16GB DDR4'},{type:'ram',name:'Corsair Vengeance LPX 32GB DDR4'},{type:'ram',name:'Corsair Vengeance 32GB DDR5'},{type:'ram',name:'Corsair Vengeance 64GB DDR5'},{type:'ram',name:'G.Skill Trident Z Neo 32GB DDR4'},{type:'ram',name:'G.Skill Trident Z5 32GB DDR5'},{type:'ram',name:'Kingston Fury Beast 16GB DDR4'},{type:'ram',name:'Kingston Fury Beast 32GB DDR5'},{type:'ram',name:'Crucial Pro 32GB DDR5'},
+ {type:'cooler',name:'Thermalright Peerless Assassin 120 SE'},{type:'cooler',name:'Thermalright Phantom Spirit 120 SE'},{type:'cooler',name:'DeepCool AK400'},{type:'cooler',name:'DeepCool AK620'},{type:'cooler',name:'Noctua NH-D15'},{type:'cooler',name:'Corsair H100i 240mm AIO'},{type:'cooler',name:'Arctic Liquid Freezer III 360'},
+ {type:'storage',name:'Samsung 990 PRO 1TB NVMe SSD'},{type:'storage',name:'Samsung 990 PRO 2TB NVMe SSD'},{type:'storage',name:'WD Black SN850X 1TB NVMe SSD'},{type:'storage',name:'WD Black SN850X 2TB NVMe SSD'},{type:'storage',name:'Crucial P3 Plus 1TB NVMe SSD'},{type:'storage',name:'Crucial P3 Plus 2TB NVMe SSD'},{type:'storage',name:'Kingston NV2 1TB NVMe SSD'},{type:'storage',name:'Seagate Barracuda 2TB HDD'},
+ {type:'psu',name:'Corsair RM650e 650W',watts:650},{type:'psu',name:'Corsair RM750e 750W',watts:750},{type:'psu',name:'Corsair RM850e 850W',watts:850},{type:'psu',name:'Corsair RM1000e 1000W',watts:1000},{type:'psu',name:'MSI MAG A650BN 650W',watts:650},{type:'psu',name:'MSI MAG A750GL 750W',watts:750},{type:'psu',name:'be quiet! Pure Power 12 M 850W',watts:850},{type:'psu',name:'Seasonic Focus GX-750 750W',watts:750},{type:'psu',name:'Thermaltake Toughpower GF A3 850W',watts:850},
+ {type:'case',name:'Corsair 4000D Airflow'},{type:'case',name:'Corsair 5000D Airflow'},{type:'case',name:'NZXT H5 Flow'},{type:'case',name:'NZXT H7 Flow'},{type:'case',name:'Lian Li Lancool 216'},{type:'case',name:'Lian Li Lancool III'},{type:'case',name:'Fractal Design Pop Air'},{type:'case',name:'Fractal Design North'},{type:'case',name:'Montech Air 903 Max'}
+];
+const FIELD_TYPES={cpu:'cpu',gpu:'gpu',motherboard:'motherboard',ram:'ram',cooler:'cooler',storage:'storage',psu:'psu',case:'case'};
+const API_BASE='https://partpilot-api.wrightmax119.workers.dev';
+function showTab(id){document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id===id));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===id));if(window.ReactNativeWebView){window.ReactNativeWebView.postMessage(JSON.stringify({type:"tab",tab:id}));}}
+document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
+function escapeHTML(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function setupAutocomplete(){Object.entries(FIELD_TYPES).forEach(([id,type])=>{const input=document.getElementById(id);if(!input)return;const wrap=document.createElement('div');wrap.className='autocomplete';input.parentNode.insertBefore(wrap,input);wrap.appendChild(input);const menu=document.createElement('div');menu.className='suggestions';menu.hidden=true;wrap.appendChild(menu);function close(){menu.hidden=true;menu.innerHTML='';}function render(){const q=input.value.trim().toLowerCase();if(q.length<1){close();return;}const matches=PARTS.filter(p=>p.type===type&&p.name.toLowerCase().includes(q)).slice(0,8);if(!matches.length){close();return;}menu.innerHTML=matches.map((p,i)=>`<button type="button" class="suggestion" data-index="${i}">${escapeHTML(p.name)}<small>${[p.socket,p.ram,p.watts?p.watts+'W':null].filter(Boolean).join(' · ')||'Component suggestion'}</small></button>`).join('');menu.hidden=false;menu.querySelectorAll('button').forEach((b,i)=>b.addEventListener('pointerdown',e=>{e.preventDefault();input.value=matches[i].name;close();updateCompatibility();}));}input.addEventListener('input',()=>{render();updateCompatibility();});input.addEventListener('focus',render);input.addEventListener('blur',()=>setTimeout(close,150));input.addEventListener('keydown',e=>{if(e.key==='Escape')close();if(e.key==='Enter'&&!menu.hidden){const first=menu.querySelector('button');if(first){e.preventDefault();first.dispatchEvent(new Event('pointerdown'));}}});});}
+function findPart(id){const value=(document.getElementById(id)?.value||'').trim().toLowerCase();if(!value)return null;return PARTS.find(p=>p.type===id&&p.name.toLowerCase()===value)||PARTS.find(p=>p.type===id&&p.name.toLowerCase().includes(value))||null;}
+function parseSocket(text){const s=(text||'').toLowerCase();if(/am5|ryzen\s*[579]\s*(7|8|9)|ryzen\s*9\s*9/.test(s))return 'AM5';if(/am4|ryzen\s*[3579]\s*(1|2|3|4|5)\d{3}/.test(s))return 'AM4';if(/lga\s*1851|ultra\s*[579]/.test(s))return 'LGA1851';if(/lga\s*1700|i[3579]-?1[234]\d{3}/.test(s))return 'LGA1700';return null;}
+function parseRam(text){const s=(text||'').toLowerCase();if(/ddr5/.test(s))return 'DDR5';if(/ddr4/.test(s))return 'DDR4';return null;}
+function updateCompatibility(){const box=document.getElementById('compatibility');if(!box)return;const cpuText=document.getElementById('cpu').value,mbText=document.getElementById('motherboard').value,ramText=document.getElementById('ram').value,gpuText=document.getElementById('gpu').value,psuText=document.getElementById('psu').value;const cpu=findPart('cpu'),mb=findPart('motherboard'),ram=findPart('ram'),gpu=findPart('gpu'),psu=findPart('psu');const rows=[];function add(title,msg,status){rows.push(`<div class="check-row"><strong class="${status}">${title}</strong>${escapeHTML(msg)}</div>`);}if(cpuText||mbText){const cs=cpu?.socket||parseSocket(cpuText),ms=mb?.socket||parseSocket(mbText);if(cs&&ms)add('CPU and motherboard',cs===ms?`Socket match: ${cs}`:`Socket mismatch: CPU ${cs}, motherboard ${ms}`,cs===ms?'check-ok':'check-bad');else add('CPU and motherboard','Could not verify both sockets from the entered model names.','check-warn');}if(ramText||mbText){const rt=ram?.ram||parseRam(ramText),mt=mb?.ram||parseRam(mbText);if(rt&&mt){const compatible=mt==='DDR4/DDR5'||rt===mt;add('RAM and motherboard',compatible?`Memory generation matches: ${rt}`:`Memory mismatch: RAM ${rt}, motherboard requires ${mt}`,compatible?'check-ok':'check-bad');}else if(ramText||mbText)add('RAM and motherboard','Enter a model that identifies DDR4 or DDR5 to check the memory generation.','check-warn');}if(gpuText||psuText){const watts=psu?.watts||Number((psuText.match(/(\d{3,4})\s*w/i)||[])[1]||0),minimum=gpu?.minPsu;if(watts&&minimum)add('GPU and power supply',watts>=minimum?`${watts}W PSU, suggested minimum for this GPU is ${minimum}W`:`${watts}W PSU is below the ${minimum}W suggested minimum for this GPU`,watts>=minimum?'check-ok':'check-bad');else if(gpuText||psuText)add('GPU and power supply','Could not verify the GPU recommendation and PSU wattage from these entries.','check-warn');}if(!rows.length){box.innerHTML='<div class="empty-state">Add your CPU, motherboard and RAM to see compatibility checks here.</div>';return;}box.innerHTML='<div class="eyebrow">Compatibility overview</div>'+rows.join('');}
+
+async function researchSpecifications(){
+const fields=["cpu","gpu","motherboard","ram","cooler","storage","psu","case"];
+const parts=fields.map(type=>({type,model:document.getElementById(type).value.trim()})).filter(x=>x.model);
+const status=document.getElementById("researchStatus");
+const output=document.getElementById("researchResults");
+const button=document.getElementById("researchButton");
+if(!parts.length){status.textContent="Enter at least one component first.";return;}
+button.disabled=true;
+button.textContent="Researching your PC...";
+status.textContent="Searching online and analysing compatibility...";
+output.innerHTML="";
+const errors=[];
+try{
+let research=null;
+let compatibility=null;
+try{
+const r=await fetch(API_BASE+"/research?q="+encodeURIComponent(parts.map(x=>x.type+": "+x.model).join(", ")));
+const data=await r.json();
+if(!r.ok)throw Error(data.error||data.message||"Online research failed");
+research=data;
+}catch(e){errors.push("Online research: "+e.message);}
+try{
+const r=await fetch(API_BASE+"/compatibility",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({build:Object.fromEntries(parts.map(({type,model})=>[type,model]))})});
+const data=await r.json();
+if(!r.ok)throw Error(data.error||data.message||"Compatibility analysis failed");
+let d=data.result||data.answer||data.analysis||data;
+if(typeof d==="string")d=JSON.parse(d.replace(/```(?:json)?/i,"").replace(/```$/,"").trim());
+compatibility=d;
+}catch(e){errors.push("Compatibility analysis: "+e.message);}
+let html="";
+    if(compatibility){
+      const d=compatibility;
+      const bottlenecks=Array.isArray(d.possibleBottlenecks)?d.possibleBottlenecks:[];
+      const upgrades=Array.isArray(d.recommendedUpgrades)?d.recommendedUpgrades:[];
+      const recommendations=Array.isArray(d.componentRecommendations)?d.componentRecommendations:[];
+      const warnings=Array.isArray(d.compatibilityWarnings)?d.compatibilityWarnings:[];
+
+      html+='<h3>PC upgrade analysis</h3>';
+      html+='<p class="muted">Recommendations are based on your entered hardware specifications.</p>';
+
+      html+='<h3>Possible bottlenecks</h3>';
+      if(bottlenecks.length){
+        bottlenecks.forEach(item=>{
+          html+='<article class="price-card"><h3>'+escapeHTML(item.component||'Component')+'</h3>';
+          if(item.severity)html+='<p><b>Severity:</b> '+escapeHTML(item.severity)+'</p>';
+          if(item.reason)html+='<p>'+escapeHTML(item.reason)+'</p>';
+          if(item.upgrade)html+='<p><b>Possible upgrade:</b> '+escapeHTML(item.upgrade)+'</p>';
+          html+='</article>';
+        });
+      }else{
+        html+='<p>No specific bottlenecks identified.</p>';
+      }
+
+      html+='<h3>Recommended component upgrades</h3>';
+      if(recommendations.length){
+        recommendations.forEach(group=>{
+          html+='<article class="price-card"><h3>'+escapeHTML(group.component||'Component')+'</h3>';
+          const options=Array.isArray(group.options)?group.options:[];
+          options.forEach(option=>{
+            const model=String(option.model||'Recommended model');
+            const score=Math.max(1,Math.min(10,Math.round(Number(option.score)||1)));
+            const hue=120-((score-1)*13.333);
+            const roles={
+              maximum_performance:'Maximum performance',
+              best_value:'Best price/performance',
+              alternative:'Alternative option'
+            };
+            html+='<div class="check-row" style="margin-top:10px">';
+            html+='<strong>'+escapeHTML(roles[option.role]||'Recommended option')+'</strong>';
+            html+='<h3>'+escapeHTML(model)+'</h3>';
+            html+='<div style="display:flex;align-items:center;gap:9px;margin:8px 0">';
+            html+='<span style="font-size:12px">Upgrade priority</span>';
+            html+='<b style="color:hsl('+hue+',75%,65%)">'+score+'/10</b>';
+            html+='<div style="height:8px;flex:1;background:#263650;border-radius:8px;overflow:hidden">';
+            html+='<div style="height:100%;width:'+(score*10)+'%;background:hsl('+hue+',75%,45%)"></div>';
+            html+='</div></div>';
+            if(option.reason)html+='<p>'+escapeHTML(option.reason)+'</p>';
+            if(option.compatibility)html+='<p><b>Compatibility:</b> '+escapeHTML(option.compatibility)+'</p>';
+            html+='<a href="https://www.google.com/search?q='+encodeURIComponent(model)+'" target="_blank" rel="noopener noreferrer">Search for this upgrade ↗</a>';
+            html+='</div>';
+          });
+          html+='</article>';
+        });
+      }else if(upgrades.length){
+        upgrades.forEach(item=>{
+          html+='<article class="price-card"><h3>'+escapeHTML(item.component||'Component')+'</h3>';
+          if(item.suggestion)html+='<p><b>Suggestion:</b> '+escapeHTML(item.suggestion)+'</p>';
+          if(item.reason)html+='<p>'+escapeHTML(item.reason)+'</p>';
+          if(item.compatibility)html+='<p><b>Compatibility:</b> '+escapeHTML(item.compatibility)+'</p>';
+          html+='</article>';
+        });
+      }else{
+        html+='<p>No specific upgrade recommendations returned.</p>';
+      }
+
+      html+='<h3>Compatibility warnings</h3>';
+      html+=warnings.length
+        ?warnings.map(item=>'<p>'+escapeHTML(typeof item==='string'?item:item.message||item.warning||'Review this warning')+'</p>').join('')
+        :'<p>No additional warnings.</p>';
+    }else{
+      html+='<p>PC analysis could not be completed. Please try again.</p>';
+    }
+    output.innerHTML=html;
+status.textContent=errors.length?errors.join(" | "):"Online research and PC analysis complete.";
+}catch(e){
+status.textContent="Research failed: "+e.message;
+}finally{
+button.disabled=false;
+button.textContent="Research my PC specifications";
+}
+}
+function savePC(){const data={};Object.keys(FIELD_TYPES).forEach(k=>data[k]=document.getElementById(k).value);const status=document.getElementById('saveStatus');try{const serialised=JSON.stringify(data);localStorage.setItem('partpilot-pc',serialised);if(localStorage.getItem('partpilot-pc')!==serialised)throw new Error('Storage verification failed');status.textContent='Saved on this device';}catch(e){status.textContent='Save failed: '+(e&&e.message?e.message:'browser storage is unavailable');}updateCompatibility();}
+(function(){try{const d=JSON.parse(localStorage.getItem('partpilot-pc')||'{}');Object.keys(d).forEach(k=>{if(document.getElementById(k))document.getElementById(k).value=d[k]||'';});}catch(e){}setupAutocomplete();updateCompatibility();setupPriceAutocomplete();initAds();})();
+
+function setupPriceAutocomplete(){
+  const input=document.getElementById('product');
+  if(!input)return;
+
+  const wrap=document.createElement('div');
+  wrap.className='autocomplete';
+  input.parentNode.insertBefore(wrap,input);
+  wrap.appendChild(input);
+
+  const menu=document.createElement('div');
+  menu.className='suggestions';
+  menu.hidden=true;
+  wrap.appendChild(menu);
+
+  function close(){
+    menu.hidden=true;
+    menu.innerHTML='';
+  }
+
+  function render(){
+    const q=input.value.trim().toLowerCase();
+    if(!q){close();return;}
+
+    const matches=PARTS.filter(p=>p.name.toLowerCase().includes(q)).slice(0,10);
+    if(!matches.length){close();return;}
+
+    menu.innerHTML=matches.map((p,i)=>
+      '<button type="button" class="suggestion" data-index="'+i+'">'+
+      escapeHTML(p.name)+
+      '<small>'+escapeHTML(p.type.toUpperCase())+'</small></button>'
+    ).join('');
+
+    menu.hidden=false;
+
+    menu.querySelectorAll('button').forEach((button,i)=>{
+      button.addEventListener('pointerdown',event=>{
+        event.preventDefault();
+        input.value=matches[i].name;
+        close();
+      });
+    });
+  }
+
+  input.addEventListener('input',render);
+  input.addEventListener('focus',render);
+  input.addEventListener('blur',()=>setTimeout(close,150));
+
+  input.addEventListener('keydown',event=>{
+    if(event.key==='Escape')close();
+    if(event.key==='Enter'&&!menu.hidden){
+      const first=menu.querySelector('button');
+      if(first){
+        event.preventDefault();
+        first.dispatchEvent(new Event('pointerdown'));
+      }
+    }
+  });
+}
+
+let selectedDonationAmount=0;
+function selectDonation(amount){selectedDonationAmount=Number(amount);document.getElementById("customDonation").value="";document.getElementById("donateStatus").textContent="Selected donation: $"+selectedDonationAmount+" AUD";}
+function selectCustomDonation(){selectedDonationAmount=Number(document.getElementById("customDonation").value);document.getElementById("donateStatus").textContent=Number.isInteger(selectedDonationAmount)&&selectedDonationAmount>=1&&selectedDonationAmount<=1000?"Selected donation: $"+selectedDonationAmount+" AUD":"Enter an amount between $1 and $1000.";}
+async function processDonation(){const amount=Number(selectedDonationAmount);const status=document.getElementById("donateStatus");const button=document.getElementById("donateButton");if(!Number.isInteger(amount)||amount<1||amount>1000){status.textContent="Please select or enter an amount between $1 and $1000.";return;}button.disabled=true;button.textContent="Connecting to Stripe...";status.textContent="Preparing secure checkout...";try{const response=await fetch(API_BASE+"/donate",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({amountCents:amount*100})});const data=await response.json();if(!response.ok)throw new Error(data.error||data.message||"Could not create payment session");if(!data.checkoutUrl||!data.checkoutUrl.startsWith("https://"))throw new Error("Stripe did not return a valid checkout link");status.textContent="Opening secure Stripe checkout...";window.location.href=data.checkoutUrl;}catch(error){status.textContent=error.message||"Payment could not be started. Please try again.";button.disabled=false;button.textContent="Continue to secure payment";}}
+
+async function makePlan(){
+  const chosen=[...document.querySelectorAll('.checks input:checked')].map(x=>x.value);
+  const budget=document.getElementById('budget').value;
+  const mode=document.getElementById('mode').value;
+  const el=document.getElementById('planResult');
+
+  if(!chosen.length){
+    el.textContent='Choose at least one component to upgrade.';
+    return;
+  }
+
+  const fieldMap={
+    CPU:'cpu',
+    GPU:'gpu',
+    Motherboard:'motherboard',
+    RAM:'ram',
+    Storage:'storage',
+    PSU:'psu',
+    Cooler:'cooler',
+    Case:'case'
+  };
+
+  const build={};
+  const missing=[];
+
+  chosen.forEach(name=>{
+    const field=fieldMap[name];
+    const value=field?document.getElementById(field)?.value.trim():'';
+    if(value)build[field]=value;
+    else missing.push(name);
+  });
+
+  if(!Object.keys(build).length){
+    el.textContent='Enter your current component models in My PC before requesting upgrades.';
+    return;
+  }
+
+  build.upgradeBudgetAUD=budget?Number(budget):null;
+  build.recommendationPriority=mode;
+  build.requestedUpgradeComponents=chosen;
+
+  el.innerHTML='<p>Analysing your selected components and checking compatibility...</p>';
+
+  try{
+    const response=await fetch(API_BASE+'/compatibility',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({build})
+    });
+
+    const data=await response.json();
+
+    if(!response.ok){
+      throw new Error(data.error||data.message||'AI analysis failed');
+    }
+
+    let result=data.result||data.answer||data.analysis||data;
+
+    if(typeof result==='string'){
+      result=JSON.parse(result.replace(/```(?:json)?/i,'').replace(/```$/,'').trim());
+    }
+
+    const esc=value=>escapeHTML(String(value??''));
+    let html='<h3>AI upgrade recommendations</h3>';
+
+    html+='<p><b>Selected components:</b> '+chosen.map(esc).join(', ')+'</p>';
+    html+='<p><b>Budget:</b> '+(budget?'$'+Number(budget).toLocaleString('en-AU')+' AUD':'Not specified')+'</p>';
+    html+='<p><b>Priority:</b> '+esc(mode)+'</p>';
+
+    if(missing.length){
+      html+='<div class="notice">Current models not entered for: '+missing.map(esc).join(', ')+'. Add these in My PC for more accurate recommendations.</div>';
+    }
+
+    const bottlenecks=Array.isArray(result.possibleBottlenecks)?result.possibleBottlenecks:[];
+    const upgrades=Array.isArray(result.recommendedUpgrades)?result.recommendedUpgrades:[];
+    const recommendations=Array.isArray(result.componentRecommendations)?result.componentRecommendations:[];
+    const warnings=Array.isArray(result.compatibilityWarnings)?result.compatibilityWarnings:[];
+    html+='<h3>Possible bottlenecks</h3>';
+    if(bottlenecks.length){
+      bottlenecks.forEach(item=>{
+        html+='<article class="price-card"><h3>'+esc(item.component||'Component')+'</h3>';
+        if(item.severity)html+='<p><b>Severity:</b> '+esc(item.severity)+'</p>';
+        if(item.reason)html+='<p>'+esc(item.reason)+'</p>';
+        if(item.upgrade)html+='<p><b>Possible upgrade:</b> '+esc(item.upgrade)+'</p>';
+        html+='</article>';
+      });
+    }else{
+      html+='<p>No specific bottlenecks identified.</p>';
+    }
+
+    html+='<h3>Upgrade recommendations</h3>';
+    if(recommendations.length){
+      recommendations.forEach(group=>{
+        html+='<article class="price-card"><h3>'+esc(group.component||'Component')+'</h3>';
+        const options=Array.isArray(group.options)?group.options:[];
+        if(!options.length){
+          html+='<p>No suitable options returned for this component.</p>';
+        }
+        options.forEach(option=>{
+          const model=String(option.model||'Recommended model');
+          const score=Math.max(1,Math.min(10,Math.round(Number(option.score)||1)));
+          const hue=120-((score-1)*13.333);
+          const roleLabels={
+            maximum_performance:'Maximum performance',
+            best_value:'Best price/performance',
+            alternative:'Alternative option'
+          };
+          const role=roleLabels[option.role]||'Recommended option';
+          html+='<div class="check-row" style="margin-top:10px">';
+          html+='<strong>'+esc(role)+'</strong>';
+          html+='<h3>'+esc(model)+'</h3>';
+          html+='<div style="display:flex;align-items:center;gap:9px;margin:8px 0">';
+          html+='<span style="font-size:12px">Upgrade priority</span>';
+          html+='<span style="font-weight:800;color:hsl('+hue+',75%,65%)">'+score+'/10</span>';
+          html+='<div style="height:8px;flex:1;background:#263650;border-radius:8px;overflow:hidden">';
+          html+='<div style="height:100%;width:'+(score*10)+'%;background:hsl('+hue+',75%,45%);border-radius:8px"></div>';
+          html+='</div></div>';
+          if(option.reason)html+='<p>'+esc(option.reason)+'</p>';
+          if(option.compatibility)html+='<p><b>Compatibility:</b> '+esc(option.compatibility)+'</p>';
+          html+='<a href="https://www.google.com/search?q='+encodeURIComponent(model)+'" target="_blank" rel="noopener">Search for this upgrade ↗</a>';
+          html+='</div>';
+        });
+        html+='</article>';
+      });
+    }else if(upgrades.length){
+      upgrades.forEach(item=>{
+        html+='<article class="price-card"><h3>'+esc(item.component||'Component')+'</h3>';
+        if(item.suggestion)html+='<p><b>Suggestion:</b> '+esc(item.suggestion)+'</p>';
+        if(item.reason)html+='<p>'+esc(item.reason)+'</p>';
+        if(item.compatibility)html+='<p><b>Compatibility:</b> '+esc(item.compatibility)+'</p>';
+        html+='</article>';
+      });
+    }else{
+      html+='<p>No specific upgrade recommendations returned.</p>';
+    }
+
+    html+='<h3>Compatibility warnings</h3>';
+    html+=warnings.length
+      ?warnings.map(item=>'<p>'+esc(typeof item==='string'?item:item.message||item.warning||'Review this warning')+'</p>').join('')
+      :'<p>No additional warnings.</p>';
+    el.innerHTML=html;
+
+  }catch(error){
+    el.textContent='Upgrade analysis failed: '+error.message;
+  }
+}function priceSearch(){const q=document.getElementById('product').value.trim(),retailer=document.getElementById('retailer').value;const status=document.getElementById('priceResult'),out=document.getElementById('priceResults'),btn=document.getElementById('priceSearchButton');if(!q){status.textContent='Enter a component or product first.';return;}btn.disabled=true;btn.textContent='Searching…';status.textContent='Searching the free Australian product catalogue…';out.innerHTML='';const url=API_BASE+'/prices?q='+encodeURIComponent(q);fetch(url,{headers:{'Accept':'application/json'}}).then(r=>{if(!r.ok)throw new Error('Price source returned HTTP '+r.status);return r.json();}).then(data=>{const products=Array.isArray(data.products)?data.products:[];const filtered=retailer==='All target retailers'?products:products.filter(p=>String(p.merchant||p.retailer||p.store||'').toLowerCase().includes(retailer.toLowerCase()));if(!filtered.length){status.textContent=products.length?'No results matched that retailer filter. Try All target retailers.':'No cached Australian listings matched this search. Try a shorter model name.';out.innerHTML='<div class="empty-state">You can also search the free PC price trackers directly: <a href="https://www.drophawk.net/" target="_blank" rel="noopener">DropHawk</a> · <a href="https://pricedrift.com.au/" target="_blank" rel="noopener">PriceDrift</a></div>';return;}out.innerHTML=filtered.slice(0,15).map(p=>{const title=p.title||p.name||p.product_title||'Product listing';const merchant=p.merchant||p.retailer||p.store||p.provider||'Retailer not supplied';const price=p.price??p.displayed_price??p.amount??p.current_price;const currency=p.currency||'AUD';const priceText=price==null?'Price unavailable':(typeof price==='number'?new Intl.NumberFormat('en-AU',{style:'currency',currency}).format(price):(Number(String(price).replace(/[^0-9.]/g,''))?new Intl.NumberFormat('en-AU',{style:'currency',currency}).format(Number(String(price).replace(/[^0-9.]/g,''))):String(price)));const link=p.url||p.product_url||p.link||(p.permalink?(p.permalink.startsWith('http')?p.permalink:'https://lianex.ai'+p.permalink):null)||(p.id?'https://lianex.ai/p/'+encodeURIComponent(p.id):'https://lianex.ai/');const shipping=p.shipping?.price!=null?' · Shipping '+escapeHTML(p.shipping.price):'';return `<article class="price-card"><h3>${escapeHTML(title)}</h3><div class="price-value">${escapeHTML(priceText)}</div><div class="price-meta">${escapeHTML(merchant)}${shipping}</div><a href="${escapeHTML(link)}" target="_blank" rel="noopener">View listing / retailer details ↗</a></article>`;}).join('');status.textContent=`${filtered.length} cached result(s) · retrieved ${new Date().toLocaleString('en-AU')}. Check the retailer page for current price and stock.`;}).catch(err=>{status.textContent='The free price service could not be reached from this connection. You can still use these free trackers:';out.innerHTML='<div class="empty-state"><a href="https://www.drophawk.net/" target="_blank" rel="noopener">Search DropHawk</a> · <a href="https://pricedrift.com.au/" target="_blank" rel="noopener">Search PriceDrift</a> · <a href="https://snipeit.com.au/" target="_blank" rel="noopener">Search Snipe</a><br><small>'+escapeHTML(err.message)+'</small></div>';}).finally(()=>{btn.disabled=false;btn.textContent='Search Australian prices';});}
+</script>
+</body></html>
