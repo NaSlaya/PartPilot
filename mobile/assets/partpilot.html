@@ -86,6 +86,9 @@ footer{color:#70829d;font-size:11px;text-align:center;padding:25px 10px}
 
 
 
+
+
+
 <script>
 window.PARTPILOT_HARDWARE_DB = {
   version: 2,
@@ -1200,14 +1203,21 @@ async function makePlan() {
 const PARTPILOT_RETAILERS=[
   ['Scorptec','scorptec.com.au'],['Centre Com','centrecom.com.au'],['PCCaseGear','pccasegear.com'],['Mwave','mwave.com.au'],['Umart','umart.com.au'],['JW Computers','jw.com.au'],['Computer Alliance','computeralliance.com.au'],['PLE Computers','ple.com.au'],['MSY','msy.com.au'],['PCByte','pcbyte.com.au'],['Amazon Australia','amazon.com.au']
 ];
-const PARTPILOT_PRICE_TRACKERS=[['StaticICE','staticice.com.au'],['DropHawk','drophawk.net'],['PriceDrift','pricedrift.com.au'],['Snipe','snipeit.com.au']];
+const PARTPILOT_PRICE_TRACKERS=[['StaticICE','staticice.com.au'],['DropHawk','drophawk.net'],['PriceDrift','pricedrift.com.au']];
 function retailerSearchUrl(domain,query){return 'https://www.google.com/search?q='+encodeURIComponent('site:'+domain+' '+query);}
 function renderRetailerSearchLinks(query,focus,postcode){
   const root=document.getElementById('retailerSearchLinks');if(!root)return;
   const stores=[...PARTPILOT_RETAILERS];
   if(focus&&focus!=='All stores'){stores.sort((a,b)=>a[0]===focus?-1:b[0]===focus?1:0);}
   const storeQuery=query+(postcode?' delivery shipping to '+postcode:'');
-  const links=[`<a href="https://www.pcpartscout.net/" target="_blank" rel="noopener"><b>PCPartScout</b> · 7-store PC parts price matrix ↗</a>`,...stores.map(([name,domain])=>`<a href="${escapeHTML(retailerSearchUrl(domain,storeQuery))}" target="_blank" rel="noopener">${escapeHTML(name)} product / delivery search ↗</a>`),...PARTPILOT_PRICE_TRACKERS.map(([name,domain])=>`<a href="${escapeHTML(retailerSearchUrl(domain,query))}" target="_blank" rel="noopener">${escapeHTML(name)} comparison search ↗</a>`)];
+  const links=[
+    `<a href="https://www.pcpartscout.net/" target="_blank" rel="noopener"><b>PCPartScout</b> · compare 7 Australian PC retailers ↗</a>`,
+    `<a href="https://drophawk.net/" target="_blank" rel="noopener"><b>DropHawk</b> · PC component price tracking ↗</a>`,
+    `<a href="https://pricedrift.com.au/" target="_blank" rel="noopener"><b>PriceDrift</b> · Australian PC price history ↗</a>`,
+    `<a href="https://www.staticice.com.au/" target="_blank" rel="noopener"><b>StaticICE</b> · Australian price search ↗</a>`,
+    ...stores.map(([name,domain])=>`<a href="${escapeHTML(retailerSearchUrl(domain,storeQuery))}" target="_blank" rel="noopener">${escapeHTML(name)} product / delivery search ↗</a>`),
+    ...PARTPILOT_PRICE_TRACKERS.map(([name,domain])=>`<a href="${escapeHTML(retailerSearchUrl(domain,query))}" target="_blank" rel="noopener">${escapeHTML(name)} exact-product search ↗</a>`)
+  ];
   root.innerHTML=links.join('');
 }
 function money(value,currency='AUD'){
