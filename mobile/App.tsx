@@ -7,6 +7,7 @@ import WebView from "react-native-webview/lib/WebView.android";
 import { GoogleSignin } from "@react-native-google-signin/google-signin";
 import * as SecureStore from "expo-secure-store";
 import { partPilotHtml } from "./partpilotHtml";
+import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 
 const API = "https://partpilot-api.wrightmax119.workers.dev";
 const KEY = "partpilot_session";
@@ -240,7 +241,8 @@ export default function App() {
   }, [browserUrl, browserCanGoBack, currentTab]);
 
   return (
-    <View style={styles.container}>
+    <SafeAreaProvider>
+    <SafeAreaView style={styles.container} edges={["top", "bottom"]}>
       <StatusBar barStyle="light-content" />
 
       <WebView
@@ -454,7 +456,8 @@ export default function App() {
           </KeyboardAvoidingView>
         </View>
       </Modal>
-    </View>
+    </SafeAreaView>
+    </SafeAreaProvider>
   );
 }
 
@@ -462,8 +465,6 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: "#090d16",
-    paddingTop: 35,
-    paddingBottom: 35,
   },
   webview: {
     flex: 1,

@@ -115,14 +115,7 @@
       item.score < fastest.score
     );
 
-    const alternative = middleCandidates.length
-      ? middleCandidates[
-          Math.floor((middleCandidates.length - 1) / 2)
-        ]
-      : upgrades.find(item =>
-          item.name !== balanced.name &&
-          item.name !== fastest.name
-        );
+    const budgetOption = upgrades[0];
 
     const selected = [];
 
@@ -157,12 +150,189 @@
     );
 
     add(
-      alternative,
-      "alternative",
-      "Another performance upgrade between the balanced and maximum-performance options where available."
+      budgetOption,
+      "budget_option",
+      "Lowest-tier compatible performance upgrade in the local catalogue. Compare current retailer pricing before choosing."
     );
 
     return selected;
+  }
+
+  function parseCapacity(value) {
+    const match = String(value || "").match(/(\d+)\s*gb/i);
+    return match ? Number(match[1]) : null;
+  }
+
+  function parseWatts(value) {
+    const match = String(value || "").match(/(\d{3,4})\s*w/i);
+    return match ? Number(match[1]) : null;
+  }
+
+  function chooseThree(items, currentName, scoreOf) {
+    const filtered = (items || []).filter(item =>
+      item && item.name &&
+      normalise(item.name) !== normalise(currentName)
+    );
+    if (!filtered.length) return [];
+
+    const ranked = filtered.map((item, index) => ({
+      item,
+      score: Number(scoreOf(item, index)) || index + 1
+    })).sort((a, b) => a.score - b.score);
+
+    const budget = ranked[0];
+    const maximum = ranked[ranked.length - 1];
+    const middle = ranked[Math.floor((ranked.length - 1) / 2)];
+    const chosen = [];
+    [maximum, middle, budget].forEach(entry => {
+      if (entry && !chosen.some(x => normalise(x.item.name) === normalise(entry.item.name))) {
+        chosen.push(entry);
+      }
+    });
+    return chosen;
+  }
+
+  function genericRecommendations(build, requestedNames, result) {
+    const parts = Array.isArray(window.PARTPILOT_PARTS)
+      ? window.PARTPILOT_PARTS
+      : [];
+    const cpu = findHardware(build.cpu, DB.cpus || []);
+    const motherboard = parts.find(p =>
+      p.type === "motherboard" &&
+      normalise(p.name) === normalise(build.motherboard)
+    ) || parts.find(p =>
+      p.type === "motherboard" &&
+      String(build.motherboard || "").trim().length >= 5 &&
+      normalise(p.name).includes(normalise(build.motherboard))
+    );
+    const ramText = String(build.ram || "");
+    const ramType = (ramText.match(/ddr\s*([45])/i) || [])[1];
+    const ramCapacity = parseCapacity(ramText);
+    const gpu = parts.find(p =>
+      p.type === "gpu" && normalise(p.name) === normalise(build.gpu)
+    ) || parts.find(p =>
+      p.type === "gpu" && build.gpu &&
+      normalise(p.name).includes(normalise(build.gpu))
+    );
+    const currentWatts = parseWatts(build.psu);
+    const minPsu = gpu && Number(gpu.minPsu) || 0;
+
+    const configs = [
+      {
+        key: "motherboard",
+        label: "Motherboard",
+        current: build.motherboard,
+        candidates: () => parts.filter(p =>
+          p.type === "motherboard" &&
+          (!cpu || p.socket === cpu.socket) &&
+          (!ramType || !p.ram || p.ram.includes("DDR" + ramType))
+        ),
+        score: (p, i) => {
+          const chipset = String(p.name).match(/\b(X|Z|B)(\d{3,4})\b/i);
+          return chipset ? Number(chipset[2]) : i + 1;
+        },
+        compatibility: "Socket and memory generation are filtered where identifiable. Exact CPU BIOS support, board revision and expansion details still require manufacturer verification."
+      },
+      {
+        key: "ram",
+        label: "RAM",
+        current: build.ram,
+        candidates: () => parts.filter(p => {
+          if (p.type !== "ram") return false;
+          const type = (String(p.name).match(/ddr\s*([45])/i) || [])[1];
+          const capacity = parseCapacity(p.name);
+          return (!ramType || type === ramType) &&
+            (!ramCapacity || (capacity && capacity > ramCapacity));
+        }),
+        score: p => parseCapacity(p.name) || 0,
+        compatibility: "Filtered by DDR generation and higher capacity when those details are identifiable. Confirm motherboard maximum capacity, DIMM slots, kit layout and supported speeds."
+      },
+      {
+        key: "storage",
+        label: "Storage",
+        current: build.storage,
+        candidates: () => {
+          const text = String(build.storage || "").toLowerCase();
+          const interfaceType = /nvme|m\.2|pcie/.test(text) ? "nvme" :
+            /sata/.test(text) ? "sata" : "";
+          return parts.filter(p => {
+            if (p.type !== "storage") return false;
+            const name = p.name.toLowerCase();
+            if (interfaceType === "nvme") return /nvme|m\.2/.test(name);
+            if (interfaceType === "sata") return /sata/.test(name);
+            return true;
+          });
+        },
+        score: (p, i) => {
+          const n = p.name.toLowerCase();
+          const capacity = parseCapacity(n) || 0;
+          const tier = /990 pro|sn850x/.test(n) ? 30 :
+            /p3 plus/.test(n) ? 20 : /nv2/.test(n) ? 10 : 0;
+          return capacity + tier + i / 100;
+        },
+        compatibility: "Interface is filtered when identifiable. Confirm available M.2/SATA ports, drive dimensions, PCIe generation and heatsink clearance."
+      },
+      {
+        key: "psu",
+        label: "Power supply",
+        current: build.psu,
+        candidates: () => parts.filter(p =>
+          p.type === "psu" &&
+          Number(p.watts || 0) > (currentWatts || 0) &&
+          Number(p.watts || 0) >= minPsu
+        ),
+        score: p => Number(p.watts || 0),
+        compatibility: "Wattage is filtered against the current GPU's listed minimum where available. Verify connector type, transient headroom, PSU quality and the complete system power requirement."
+      },
+      {
+        key: "cooler",
+        label: "Cooler",
+        current: build.cooler,
+        candidates: () => parts.filter(p => p.type === "cooler"),
+        score: (p, i) => i + 1,
+        compatibility: "Cooler recommendations are catalogue suggestions only. Confirm CPU socket mounting, cooler height, RAM clearance and radiator support."
+      },
+      {
+        key: "case",
+        label: "Case",
+        current: build.case,
+        candidates: () => parts.filter(p => p.type === "case"),
+        score: (p, i) => i + 1,
+        compatibility: "Case recommendations are catalogue suggestions only. Confirm motherboard form factor, GPU length, CPU cooler height, radiator support and airflow."
+      }
+    ];
+
+    configs.forEach(config => {
+      if (!requestedNames.includes(config.key)) return;
+      const current = String(config.current || "").trim();
+      if (!current) return;
+      const candidates = config.candidates();
+      const chosen = chooseThree(candidates, current, config.score);
+      if (!chosen.length) {
+        result.compatibilityWarnings.push(
+          "No higher-capacity or matching " + config.label.toLowerCase() +
+          " options were found from the local catalogue. Check the exact model and specifications."
+        );
+        return;
+      }
+
+      const roles = ["maximum_performance", "best_value", "budget_option"];
+      const options = chosen.map((entry, index) => ({
+        model: entry.item.name,
+        role: roles[index],
+        performanceScore: entry.score,
+        score: 1,
+        reason: config.label + " option selected from the local catalogue. It is not a verified price or benchmark ranking.",
+        compatibility: config.compatibility
+      }));
+
+      result.componentsAnalysed++;
+      result.componentRecommendations.push({
+        component: config.label,
+        currentModel: current,
+        options
+      });
+    });
   }
 
   function analyse(build, requested) {
@@ -340,6 +510,8 @@
         }
       }
     }
+
+    genericRecommendations(build, requestedNames, result);
 
     // Missing or unidentified hardware warnings.
     if (requestedNames.includes("cpu") && !cpu) {

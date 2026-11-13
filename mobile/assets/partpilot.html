@@ -59,6 +59,12 @@ footer{color:#70829d;font-size:11px;text-align:center;padding:25px 10px}
 
 
 
+
+
+
+
+
+
 <script>
 window.PARTPILOT_HARDWARE_DB = {
   version: 1,
@@ -263,14 +269,7 @@ window.PARTPILOT_HARDWARE_DB = {
       item.score < fastest.score
     );
 
-    const alternative = middleCandidates.length
-      ? middleCandidates[
-          Math.floor((middleCandidates.length - 1) / 2)
-        ]
-      : upgrades.find(item =>
-          item.name !== balanced.name &&
-          item.name !== fastest.name
-        );
+    const budgetOption = upgrades[0];
 
     const selected = [];
 
@@ -305,12 +304,189 @@ window.PARTPILOT_HARDWARE_DB = {
     );
 
     add(
-      alternative,
-      "alternative",
-      "Another performance upgrade between the balanced and maximum-performance options where available."
+      budgetOption,
+      "budget_option",
+      "Lowest-tier compatible performance upgrade in the local catalogue. Compare current retailer pricing before choosing."
     );
 
     return selected;
+  }
+
+  function parseCapacity(value) {
+    const match = String(value || "").match(/(\d+)\s*gb/i);
+    return match ? Number(match[1]) : null;
+  }
+
+  function parseWatts(value) {
+    const match = String(value || "").match(/(\d{3,4})\s*w/i);
+    return match ? Number(match[1]) : null;
+  }
+
+  function chooseThree(items, currentName, scoreOf) {
+    const filtered = (items || []).filter(item =>
+      item && item.name &&
+      normalise(item.name) !== normalise(currentName)
+    );
+    if (!filtered.length) return [];
+
+    const ranked = filtered.map((item, index) => ({
+      item,
+      score: Number(scoreOf(item, index)) || index + 1
+    })).sort((a, b) => a.score - b.score);
+
+    const budget = ranked[0];
+    const maximum = ranked[ranked.length - 1];
+    const middle = ranked[Math.floor((ranked.length - 1) / 2)];
+    const chosen = [];
+    [maximum, middle, budget].forEach(entry => {
+      if (entry && !chosen.some(x => normalise(x.item.name) === normalise(entry.item.name))) {
+        chosen.push(entry);
+      }
+    });
+    return chosen;
+  }
+
+  function genericRecommendations(build, requestedNames, result) {
+    const parts = Array.isArray(window.PARTPILOT_PARTS)
+      ? window.PARTPILOT_PARTS
+      : [];
+    const cpu = findHardware(build.cpu, DB.cpus || []);
+    const motherboard = parts.find(p =>
+      p.type === "motherboard" &&
+      normalise(p.name) === normalise(build.motherboard)
+    ) || parts.find(p =>
+      p.type === "motherboard" &&
+      String(build.motherboard || "").trim().length >= 5 &&
+      normalise(p.name).includes(normalise(build.motherboard))
+    );
+    const ramText = String(build.ram || "");
+    const ramType = (ramText.match(/ddr\s*([45])/i) || [])[1];
+    const ramCapacity = parseCapacity(ramText);
+    const gpu = parts.find(p =>
+      p.type === "gpu" && normalise(p.name) === normalise(build.gpu)
+    ) || parts.find(p =>
+      p.type === "gpu" && build.gpu &&
+      normalise(p.name).includes(normalise(build.gpu))
+    );
+    const currentWatts = parseWatts(build.psu);
+    const minPsu = gpu && Number(gpu.minPsu) || 0;
+
+    const configs = [
+      {
+        key: "motherboard",
+        label: "Motherboard",
+        current: build.motherboard,
+        candidates: () => parts.filter(p =>
+          p.type === "motherboard" &&
+          (!cpu || p.socket === cpu.socket) &&
+          (!ramType || !p.ram || p.ram.includes("DDR" + ramType))
+        ),
+        score: (p, i) => {
+          const chipset = String(p.name).match(/\b(X|Z|B)(\d{3,4})\b/i);
+          return chipset ? Number(chipset[2]) : i + 1;
+        },
+        compatibility: "Socket and memory generation are filtered where identifiable. Exact CPU BIOS support, board revision and expansion details still require manufacturer verification."
+      },
+      {
+        key: "ram",
+        label: "RAM",
+        current: build.ram,
+        candidates: () => parts.filter(p => {
+          if (p.type !== "ram") return false;
+          const type = (String(p.name).match(/ddr\s*([45])/i) || [])[1];
+          const capacity = parseCapacity(p.name);
+          return (!ramType || type === ramType) &&
+            (!ramCapacity || (capacity && capacity > ramCapacity));
+        }),
+        score: p => parseCapacity(p.name) || 0,
+        compatibility: "Filtered by DDR generation and higher capacity when those details are identifiable. Confirm motherboard maximum capacity, DIMM slots, kit layout and supported speeds."
+      },
+      {
+        key: "storage",
+        label: "Storage",
+        current: build.storage,
+        candidates: () => {
+          const text = String(build.storage || "").toLowerCase();
+          const interfaceType = /nvme|m\.2|pcie/.test(text) ? "nvme" :
+            /sata/.test(text) ? "sata" : "";
+          return parts.filter(p => {
+            if (p.type !== "storage") return false;
+            const name = p.name.toLowerCase();
+            if (interfaceType === "nvme") return /nvme|m\.2/.test(name);
+            if (interfaceType === "sata") return /sata/.test(name);
+            return true;
+          });
+        },
+        score: (p, i) => {
+          const n = p.name.toLowerCase();
+          const capacity = parseCapacity(n) || 0;
+          const tier = /990 pro|sn850x/.test(n) ? 30 :
+            /p3 plus/.test(n) ? 20 : /nv2/.test(n) ? 10 : 0;
+          return capacity + tier + i / 100;
+        },
+        compatibility: "Interface is filtered when identifiable. Confirm available M.2/SATA ports, drive dimensions, PCIe generation and heatsink clearance."
+      },
+      {
+        key: "psu",
+        label: "Power supply",
+        current: build.psu,
+        candidates: () => parts.filter(p =>
+          p.type === "psu" &&
+          Number(p.watts || 0) > (currentWatts || 0) &&
+          Number(p.watts || 0) >= minPsu
+        ),
+        score: p => Number(p.watts || 0),
+        compatibility: "Wattage is filtered against the current GPU's listed minimum where available. Verify connector type, transient headroom, PSU quality and the complete system power requirement."
+      },
+      {
+        key: "cooler",
+        label: "Cooler",
+        current: build.cooler,
+        candidates: () => parts.filter(p => p.type === "cooler"),
+        score: (p, i) => i + 1,
+        compatibility: "Cooler recommendations are catalogue suggestions only. Confirm CPU socket mounting, cooler height, RAM clearance and radiator support."
+      },
+      {
+        key: "case",
+        label: "Case",
+        current: build.case,
+        candidates: () => parts.filter(p => p.type === "case"),
+        score: (p, i) => i + 1,
+        compatibility: "Case recommendations are catalogue suggestions only. Confirm motherboard form factor, GPU length, CPU cooler height, radiator support and airflow."
+      }
+    ];
+
+    configs.forEach(config => {
+      if (!requestedNames.includes(config.key)) return;
+      const current = String(config.current || "").trim();
+      if (!current) return;
+      const candidates = config.candidates();
+      const chosen = chooseThree(candidates, current, config.score);
+      if (!chosen.length) {
+        result.compatibilityWarnings.push(
+          "No higher-capacity or matching " + config.label.toLowerCase() +
+          " options were found from the local catalogue. Check the exact model and specifications."
+        );
+        return;
+      }
+
+      const roles = ["maximum_performance", "best_value", "budget_option"];
+      const options = chosen.map((entry, index) => ({
+        model: entry.item.name,
+        role: roles[index],
+        performanceScore: entry.score,
+        score: 1,
+        reason: config.label + " option selected from the local catalogue. It is not a verified price or benchmark ranking.",
+        compatibility: config.compatibility
+      }));
+
+      result.componentsAnalysed++;
+      result.componentRecommendations.push({
+        component: config.label,
+        currentModel: current,
+        options
+      });
+    });
   }
 
   function analyse(build, requested) {
@@ -489,6 +665,8 @@ window.PARTPILOT_HARDWARE_DB = {
       }
     }
 
+    genericRecommendations(build, requestedNames, result);
+
     // Missing or unidentified hardware warnings.
     if (requestedNames.includes("cpu") && !cpu) {
       result.compatibilityWarnings.push(
@@ -652,6 +830,7 @@ const PARTS = [
  {type:'psu',name:'Corsair RM650e 650W',watts:650},{type:'psu',name:'Corsair RM750e 750W',watts:750},{type:'psu',name:'Corsair RM850e 850W',watts:850},{type:'psu',name:'Corsair RM1000e 1000W',watts:1000},{type:'psu',name:'MSI MAG A650BN 650W',watts:650},{type:'psu',name:'MSI MAG A750GL 750W',watts:750},{type:'psu',name:'be quiet! Pure Power 12 M 850W',watts:850},{type:'psu',name:'Seasonic Focus GX-750 750W',watts:750},{type:'psu',name:'Thermaltake Toughpower GF A3 850W',watts:850},
  {type:'case',name:'Corsair 4000D Airflow'},{type:'case',name:'Corsair 5000D Airflow'},{type:'case',name:'NZXT H5 Flow'},{type:'case',name:'NZXT H7 Flow'},{type:'case',name:'Lian Li Lancool 216'},{type:'case',name:'Lian Li Lancool III'},{type:'case',name:'Fractal Design Pop Air'},{type:'case',name:'Fractal Design North'},{type:'case',name:'Montech Air 903 Max'}
 ];
+window.PARTPILOT_PARTS = PARTS;
 const FIELD_TYPES={cpu:'cpu',gpu:'gpu',motherboard:'motherboard',ram:'ram',cooler:'cooler',storage:'storage',psu:'psu',case:'case'};
 const API_BASE='https://partpilot-api.wrightmax119.workers.dev';
 function showTab(id){document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id===id));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===id));if(window.ReactNativeWebView){window.ReactNativeWebView.postMessage(JSON.stringify({type:"tab",tab:id}));}}
@@ -667,6 +846,40 @@ function updateCompatibility(){const box=document.getElementById('compatibility'
 
 
 
+function normaliseProductModel(value) {
+  return String(value || "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim()
+    .replace(/\s+/g, " ");
+}
+
+function matchesExactProductModel(query, title) {
+  const q = normaliseProductModel(query);
+  const t = normaliseProductModel(title);
+  if (!q || !t) return false;
+
+  const index = t.indexOf(q);
+  if (index < 0) return false;
+
+  const before = index === 0 ? "" : t[index - 1];
+  const afterIndex = index + q.length;
+  const after = afterIndex >= t.length ? "" : t[afterIndex];
+
+  if (before && /[a-z0-9]/.test(before)) return false;
+  if (after && /[a-z0-9]/.test(after)) return false;
+
+  // Do not confuse a base model with a faster/different model variant.
+  const tail = t.slice(afterIndex).trim().split(" ")[0] || "";
+  const variants = new Set([
+    "ti", "super", "xt", "xtx", "gre", "x3d", "x", "g",
+    "plus", "max", "ultra"
+  ]);
+  if (variants.has(tail)) return false;
+
+  return true;
+}
+
 function loadUpgradeBestPrice(id, model) {
   const target = document.getElementById(id);
   if (!target) return;
@@ -679,7 +892,11 @@ function loadUpgradeBestPrice(id, model) {
     return response.json();
   })
   .then(data => {
-    const products = Array.isArray(data.products) ? data.products : [];
+    const products = (Array.isArray(data.products) ? data.products : [])
+      .filter(product => matchesExactProductModel(
+        model,
+        product.title || product.name || product.product_title || ""
+      ));
 
     const prices = products.map(product => {
       const raw = product.price ??
@@ -831,16 +1048,23 @@ function renderLocalRecommendations(result, selected, budget, mode, missing) {
         catalogue = db.gpus || [];
       }
 
+      const hasBenchmarkScore = category.toLowerCase() === "cpu" ||
+        category.toLowerCase() === "gpu";
       const maximum = catalogue.length
         ? Math.max(...catalogue.map(item => Number(item.score) || 0))
-        : 16;
+        : 1;
 
-      const rating = Math.max(
-        1,
-        Math.min(10, Math.round((performance / (maximum || 1)) * 100) / 10)
-      );
+      const rating = hasBenchmarkScore
+        ? Math.max(1, Math.min(10, Math.round((performance / maximum) * 100) / 10))
+        : null;
 
-      const percentage = Math.round(rating * 10);
+      const percentage = rating === null ? 0 : Math.round(rating * 10);
+      const roleLabels = {
+        maximum_performance: "Maximum performance",
+        best_value: "Best price / performance",
+        budget_option: "Budget option"
+      };
+      const roleLabel = roleLabels[option.role] || "Alternative option";
 
       const id = "upgrade-price-" + (++optionCounter);
 
@@ -849,15 +1073,21 @@ function renderLocalRecommendations(result, selected, budget, mode, missing) {
       html += '<div class="check-row" style="margin-top:12px;padding:12px">';
 
       html += '<strong>' + esc(model) + '</strong>';
+      html += '<div class="pill">' + esc(roleLabel) + '</div>';
 
-      html += '<div style="display:flex;align-items:center;gap:8px;margin-top:9px">';
-      html += '<span style="font-size:13px">Performance rating</span>';
-      html += '<b>' + rating.toFixed(1) + '/10</b>';
-      html += '</div>';
+      if (rating !== null) {
+        html += '<div style="display:flex;align-items:center;gap:8px;margin-top:9px">';
+        html += '<span style="font-size:13px">Indicative catalogue performance</span>';
+        html += '<b>' + rating.toFixed(1) + '/10</b>';
+        html += '</div>';
+        html += '<div style="height:8px;background:#263650;border-radius:8px;overflow:hidden;margin:7px 0 12px">';
+        html += '<div style="height:100%;width:' + percentage + '%;background:#35bd83;border-radius:8px"></div>';
+        html += '</div>';
+      }
 
-      html += '<div style="height:8px;background:#263650;border-radius:8px;overflow:hidden;margin:7px 0 12px">';
-      html += '<div style="height:100%;width:' + percentage + '%;background:#35bd83;border-radius:8px"></div>';
-      html += '</div>';
+      if (option.reason) {
+        html += '<p class="muted" style="font-size:12px;margin:8px 0">' + esc(option.reason) + '</p>';
+      }
 
       html += '<div style="font-size:13px;margin-bottom:12px">';
       html += '<b>Best available price:</b> ';
@@ -1196,6 +1426,6 @@ async function makePlan() {
 }
 
 
-function priceSearch(){const q=document.getElementById('product').value.trim(),retailer=document.getElementById('retailer').value;const status=document.getElementById('priceResult'),out=document.getElementById('priceResults'),btn=document.getElementById('priceSearchButton');if(!q){status.textContent='Enter a component or product first.';return;}btn.disabled=true;btn.textContent='Searching…';status.textContent='Searching the free Australian product catalogue…';out.innerHTML='';const url=API_BASE+'/prices?q='+encodeURIComponent(q);fetch(url,{headers:{'Accept':'application/json'}}).then(r=>{if(!r.ok)throw new Error('Price source returned HTTP '+r.status);return r.json();}).then(data=>{const products=Array.isArray(data.products)?data.products:[];const filtered=retailer==='All target retailers'?products:products.filter(p=>String(p.merchant||p.retailer||p.store||'').toLowerCase().includes(retailer.toLowerCase()));if(!filtered.length){status.textContent=products.length?'No results matched that retailer filter. Try All target retailers.':'No cached Australian listings matched this search. Try a shorter model name.';out.innerHTML='<div class="empty-state">You can also search the free PC price trackers directly: <a href="https://www.drophawk.net/" target="_blank" rel="noopener">DropHawk</a> · <a href="https://pricedrift.com.au/" target="_blank" rel="noopener">PriceDrift</a></div>';return;}out.innerHTML=filtered.slice(0,15).map(p=>{const title=p.title||p.name||p.product_title||'Product listing';const merchant=p.merchant||p.retailer||p.store||p.provider||'Retailer not supplied';const price=p.price??p.displayed_price??p.amount??p.current_price;const currency=p.currency||'AUD';const priceText=price==null?'Price unavailable':(typeof price==='number'?new Intl.NumberFormat('en-AU',{style:'currency',currency}).format(price):(Number(String(price).replace(/[^0-9.]/g,''))?new Intl.NumberFormat('en-AU',{style:'currency',currency}).format(Number(String(price).replace(/[^0-9.]/g,''))):String(price)));const link=p.url||p.product_url||p.link||(p.permalink?(p.permalink.startsWith('http')?p.permalink:'https://lianex.ai'+p.permalink):null)||(p.id?'https://lianex.ai/p/'+encodeURIComponent(p.id):'https://lianex.ai/');const shipping=p.shipping?.price!=null?' · Shipping '+escapeHTML(p.shipping.price):'';return `<article class="price-card"><h3>${escapeHTML(title)}</h3><div class="price-value">${escapeHTML(priceText)}</div><div class="price-meta">${escapeHTML(merchant)}${shipping}</div><a href="${escapeHTML(link)}" target="_blank" rel="noopener">View listing / retailer details ↗</a></article>`;}).join('');status.textContent=`${filtered.length} cached result(s) · retrieved ${new Date().toLocaleString('en-AU')}. Check the retailer page for current price and stock.`;}).catch(err=>{status.textContent='The free price service could not be reached from this connection. You can still use these free trackers:';out.innerHTML='<div class="empty-state"><a href="https://www.drophawk.net/" target="_blank" rel="noopener">Search DropHawk</a> · <a href="https://pricedrift.com.au/" target="_blank" rel="noopener">Search PriceDrift</a> · <a href="https://snipeit.com.au/" target="_blank" rel="noopener">Search Snipe</a><br><small>'+escapeHTML(err.message)+'</small></div>';}).finally(()=>{btn.disabled=false;btn.textContent='Search Australian prices';});}
+function priceSearch(){const q=document.getElementById('product').value.trim(),retailer=document.getElementById('retailer').value;const status=document.getElementById('priceResult'),out=document.getElementById('priceResults'),btn=document.getElementById('priceSearchButton');if(!q){status.textContent='Enter a component or product first.';return;}btn.disabled=true;btn.textContent='Searching…';status.textContent='Searching the free Australian product catalogue…';out.innerHTML='';const url=API_BASE+'/prices?q='+encodeURIComponent(q);fetch(url,{headers:{'Accept':'application/json'}}).then(r=>{if(!r.ok)throw new Error('Price source returned HTTP '+r.status);return r.json();}).then(data=>{const products=Array.isArray(data.products)?data.products:[];const exactProducts=products.filter(p=>matchesExactProductModel(q,p.title||p.name||p.product_title||''));const filtered=retailer==='All target retailers'?exactProducts:exactProducts.filter(p=>String(p.merchant||p.retailer||p.store||'').toLowerCase().includes(retailer.toLowerCase()));if(!filtered.length){status.textContent=products.length?'No results matched that retailer filter. Try All target retailers.':'No exact-model listings matched this search. Similar models are hidden to avoid misleading results.';out.innerHTML='<div class="empty-state">You can also search the free PC price trackers directly: <a href="https://www.drophawk.net/" target="_blank" rel="noopener">DropHawk</a> · <a href="https://pricedrift.com.au/" target="_blank" rel="noopener">PriceDrift</a></div>';return;}out.innerHTML=filtered.slice(0,15).map(p=>{const title=p.title||p.name||p.product_title||'Product listing';const merchant=p.merchant||p.retailer||p.store||p.provider||'Retailer not supplied';const price=p.price??p.displayed_price??p.amount??p.current_price;const currency=p.currency||'AUD';const priceText=price==null?'Price unavailable':(typeof price==='number'?new Intl.NumberFormat('en-AU',{style:'currency',currency}).format(price):(Number(String(price).replace(/[^0-9.]/g,''))?new Intl.NumberFormat('en-AU',{style:'currency',currency}).format(Number(String(price).replace(/[^0-9.]/g,''))):String(price)));const link=p.url||p.product_url||p.link||(p.permalink?(p.permalink.startsWith('http')?p.permalink:'https://lianex.ai'+p.permalink):null)||(p.id?'https://lianex.ai/p/'+encodeURIComponent(p.id):'https://lianex.ai/');const shipping=p.shipping?.price!=null?' · Shipping '+escapeHTML(p.shipping.price):'';return `<article class="price-card"><h3>${escapeHTML(title)}</h3><div class="price-value">${escapeHTML(priceText)}</div><div class="price-meta">${escapeHTML(merchant)}${shipping}</div><a href="${escapeHTML(link)}" target="_blank" rel="noopener">View listing / retailer details ↗</a></article>`;}).join('');status.textContent=`${filtered.length} cached result(s) · retrieved ${new Date().toLocaleString('en-AU')}. Check the retailer page for current price and stock.`;}).catch(err=>{status.textContent='The free price service could not be reached from this connection. You can still use these free trackers:';out.innerHTML='<div class="empty-state"><a href="https://www.drophawk.net/" target="_blank" rel="noopener">Search DropHawk</a> · <a href="https://pricedrift.com.au/" target="_blank" rel="noopener">Search PriceDrift</a> · <a href="https://snipeit.com.au/" target="_blank" rel="noopener">Search Snipe</a><br><small>'+escapeHTML(err.message)+'</small></div>';}).finally(()=>{btn.disabled=false;btn.textContent='Search Australian prices';});}
 </script>
 </body></html>

@@ -6,3 +6,17 @@ credentials.json
 *.keystore
 *.log
 .DS_Store
+
+# Historical editor backups and local installer/check scripts
+*.backup
+*.before-*
+*.pre-auth-backup
+*.v1.1-layout-backup
+*.v1.1-stage*
+*.partpilot-check.js
+*.partpilot-main-check.js
+install-partpilot-upgrades.*
+update-upgrade-recommendations.py
+partpilot-update.js
+partpilot-upgrade-functions.js
+scripts/*.before-*
