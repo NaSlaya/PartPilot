@@ -1,0 +1,101 @@
+name: Android APK from Termux
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: partpilot-android-termux-build
+  cancel-in-progress: false
+
+jobs:
+  build-android:
+    name: Build PartPilot Android APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out PartPilot
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android build tools
+        run: sdkmanager "platform-tools" "platforms;android-36" "build-tools;36.0.0"
+
+      - name: Download complete CPU and desktop GPU research files
+        working-directory: mobile
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p hardware-source-data/cpu-research-batches
+          BASE="https://raw.githubusercontent.com/NaSlaya/partpilot-gpu-worklist/main"
+          curl -fL "$BASE/cpu-specification-worklist.json" -o hardware-source-data/cpu-specification-worklist.json
+          for n in 001 002 003 004 005 006 007 008; do
+            curl -fL "$BASE/cpu-research-batches/cpu-research-batch-$n.json" \
+              -o "hardware-source-data/cpu-research-batches/cpu-research-batch-$n.json"
+          done
+          curl -fL "$BASE/desktop-gpu-missing-clock-worklist-upload.json" \
+            -o hardware-source-data/desktop-gpu-missing-clock-worklist-upload.json
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          p = Path("hardware-source-data")
+          cpu = json.loads((p / "cpu-specification-worklist.json").read_text())
+          gpu = json.loads((p / "desktop-gpu-missing-clock-worklist-upload.json").read_text())
+          batches = [json.loads((p / "cpu-research-batches" / f"cpu-research-batch-{n:03}.json").read_text()) for n in range(1, 9)]
+          total = len(cpu.get("records", [])) + sum(len(x.get("records", [])) for x in batches)
+          print(f"Downloaded CPU source records: {total}")
+          print(f"Downloaded GPU source records: {len(gpu.get('records', []))}")
+          if total < 800 or len(gpu.get("records", [])) < 600:
+              raise SystemExit("Hardware source files look incomplete; refusing to build.")
+          PY
+
+      - name: Install app dependencies
+        working-directory: mobile
+        run: npm ci
+
+      - name: Merge researched hardware into PartPilot
+        working-directory: mobile
+        run: node scripts/build-hardware-database.mjs
+
+      - name: Regenerate embedded mobile HTML
+        working-directory: mobile
+        run: node scripts/generate-html.mjs
+
+      - name: Type-check mobile app
+        working-directory: mobile
+        run: npm run typecheck
+
+      - name: Generate Android project
+        working-directory: mobile
+        run: npx expo prebuild --platform android --clean --non-interactive
+
+      - name: Build installable debug APK
+        working-directory: mobile/android
+        run: ./gradlew --no-daemon assembleDebug
+
+      - name: Upload APK and hardware build report
+        uses: actions/upload-artifact@v4
+        with:
+          name: partpilot-android-debug
+          path: |
+            mobile/android/app/build/outputs/apk/debug/app-debug.apk
+            mobile/assets/hardware-database.js
+          if-no-files-found: error
+          retention-days: 14
