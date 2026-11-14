@@ -1,6 +1,6 @@
 # PartPilot API
 
-Initial FastAPI compatibility-rule service. This service evaluates normalised hardware facts supplied by the caller; it does not identify products or fetch specifications.
+Initial FastAPI compatibility-rule service. It evaluates normalised hardware facts supplied by the caller; it does not identify products or fetch specifications.
 
 ## Run locally or in Codespaces
 
@@ -18,7 +18,28 @@ Open `/docs` on the running service. In Codespaces, forward port 8000 from the P
 ## Endpoints
 
 - `GET /health`
-- `POST /v1/compatibility/check`
+- `POST /v1/compatibility/check` — evaluate supplied current or proposed build facts.
+- `POST /v1/compatibility/check-upgrade` — evaluate one or more component replacements against the rest of an existing build.
+
+## Upgrade-check request
+
+The upgrade endpoint expects:
+
+```json
+{
+  "current_build": {
+    "cpu": { "model": "Current CPU", "socket": "AM5" },
+    "motherboard": { "model": "Current board", "socket": "AM5" }
+  },
+  "candidate_upgrades": {
+    "cpu": { "model": "Replacement CPU", "socket": "AM5" }
+  }
+}
+```
+
+The example names and socket are illustrative only, not a product compatibility claim. Include one or more component categories in `candidate_upgrades`; omitted categories are retained from `current_build`. A supplied candidate component replaces the whole existing component record, so unknown candidate fields remain unknown rather than inheriting old component specifications.
+
+When the CPU or GPU is replaced, the existing system-power estimate is discarded. Supply a new `estimated_system_power_w` only when it comes from a separately documented estimator. Without it, PSU capacity returns `needs_verification`. A PSU-only, RAM-only, motherboard-only, case-only, cooler-only, or storage-only upgrade can retain the existing estimate because the CPU and GPU have not changed.
 
 ## Important limitations
 

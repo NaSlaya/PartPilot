@@ -1,4 +1,10 @@
-from .schemas import BuildSpec, CheckResult, CompatibilityReport, ResultStatus
+from .schemas import (
+    BuildSpec,
+    CheckResult,
+    CompatibilityReport,
+    ResultStatus,
+    UPGRADE_COMPONENT_FIELDS,
+)
 
 
 def _norm(value: str) -> str:
@@ -16,6 +22,49 @@ def _missing(detail: str) -> CheckResult:
 
 def _result(code: str, title: str, status: ResultStatus, detail: str) -> CheckResult:
     return CheckResult(code=code, title=title, status=status, detail=detail)
+
+
+def merge_upgrade(current_build: BuildSpec, candidate_upgrades: BuildSpec) -> BuildSpec:
+    """Replace only supplied component categories; retain all other current parts.
+
+    A CPU or GPU replacement invalidates the old system-power estimate. A new
+    estimate must be supplied with the candidate upgrades or PSU capacity stays
+    unverified. The estimate must come from a separately documented estimator.
+    """
+    current_data = current_build.model_dump(mode="python")
+    candidate_data = candidate_upgrades.model_dump(mode="python")
+
+    changed_fields = [
+        field
+        for field in UPGRADE_COMPONENT_FIELDS
+        if candidate_data[field] is not None
+    ]
+
+    if not changed_fields:
+        raise ValueError("At least one candidate component must be supplied.")
+
+    for field in changed_fields:
+        current_data[field] = candidate_data[field]
+
+    if "cpu" in changed_fields or "gpu" in changed_fields:
+        current_data["estimated_system_power_w"] = (
+            candidate_data["estimated_system_power_w"]
+        )
+    elif candidate_data["estimated_system_power_w"] is not None:
+        current_data["estimated_system_power_w"] = (
+            candidate_data["estimated_system_power_w"]
+        )
+
+    return BuildSpec.model_validate(current_data)
+
+
+def evaluate_upgrade(
+    current_build: BuildSpec,
+    candidate_upgrades: BuildSpec,
+) -> CompatibilityReport:
+    """Evaluate the whole resulting PC after one or more component replacements."""
+    proposed_build = merge_upgrade(current_build, candidate_upgrades)
+    return evaluate_build(proposed_build)
 
 
 def evaluate_build(build: BuildSpec) -> CompatibilityReport:

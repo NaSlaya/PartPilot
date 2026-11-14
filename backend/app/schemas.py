@@ -1,7 +1,7 @@
 from enum import Enum
 from typing import Optional
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 
 class ResultStatus(str, Enum):
@@ -85,6 +85,37 @@ class BuildSpec(BaseModel):
     storage: Optional[Storage] = None
     # Must come from a separately documented estimator, never guessed here.
     estimated_system_power_w: Optional[int] = Field(default=None, gt=0)
+
+
+UPGRADE_COMPONENT_FIELDS = (
+    "cpu",
+    "motherboard",
+    "ram",
+    "gpu",
+    "psu",
+    "case",
+    "cpu_cooler",
+    "storage",
+)
+
+
+class UpgradeCheckRequest(BaseModel):
+    """Existing build plus one or more replacement component specifications."""
+    model_config = ConfigDict(extra="forbid")
+
+    current_build: BuildSpec
+    candidate_upgrades: BuildSpec
+
+    @model_validator(mode="after")
+    def require_at_least_one_candidate_component(self):
+        if not any(
+            getattr(self.candidate_upgrades, field) is not None
+            for field in UPGRADE_COMPONENT_FIELDS
+        ):
+            raise ValueError(
+                "candidate_upgrades must contain at least one component."
+            )
+        return self
 
 
 class CheckResult(BaseModel):

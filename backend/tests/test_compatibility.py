@@ -1,8 +1,8 @@
 from fastapi.testclient import TestClient
 
-from app.compatibility import evaluate_build
+from app.compatibility import evaluate_build, evaluate_upgrade, merge_upgrade
 from app.main import app
-from app.schemas import BuildSpec, ResultStatus
+from app.schemas import BuildSpec, GPU, PSU, ResultStatus
 
 client = TestClient(app)
 
@@ -71,6 +71,133 @@ def test_missing_psu_connector_fails():
     assert any(c.code == "gpu_psu_connectors" and c.status == ResultStatus.incompatible for c in report.checks)
 
 
+def test_gpu_upgrade_is_checked_against_existing_case():
+    candidate = BuildSpec(
+        gpu=GPU(
+            model="Larger replacement GPU",
+            length_mm=360,
+            required_power_connectors=["2x8-pin PCIe"],
+        ),
+        estimated_system_power_w=700,
+    )
+
+    report = evaluate_upgrade(complete_build(), candidate)
+
+    assert report.status == ResultStatus.incompatible
+    assert any(
+        check.code == "gpu_case_clearance"
+        and check.status == ResultStatus.incompatible
+        for check in report.checks
+    )
+
+
+def test_cpu_upgrade_is_checked_against_existing_motherboard():
+    candidate = BuildSpec(
+        cpu={"model": "Incompatible replacement CPU", "socket": "LGA1700"},
+        estimated_system_power_w=700,
+    )
+
+    report = evaluate_upgrade(complete_build(), candidate)
+
+    assert report.status == ResultStatus.incompatible
+    assert any(
+        check.code == "cpu_socket"
+        and check.status == ResultStatus.incompatible
+        for check in report.checks
+    )
+
+
+def test_multiple_upgrades_are_checked_as_one_resulting_build():
+    candidate = BuildSpec(
+        cpu={"model": "Replacement CPU", "socket": "LGA1700"},
+        gpu={
+            "model": "Replacement GPU",
+            "length_mm": 360,
+            "required_power_connectors": ["2x8-pin PCIe"],
+        },
+        estimated_system_power_w=750,
+    )
+
+    report = evaluate_upgrade(complete_build(), candidate)
+
+    assert report.status == ResultStatus.incompatible
+    failed_codes = {
+        check.code
+        for check in report.checks
+        if check.status == ResultStatus.incompatible
+    }
+    assert "cpu_socket" in failed_codes
+    assert "gpu_case_clearance" in failed_codes
+
+
+def test_cpu_or_gpu_upgrade_does_not_reuse_old_power_estimate():
+    candidate = BuildSpec(
+        gpu=GPU(
+            model="Replacement GPU",
+            length_mm=320,
+            required_power_connectors=["2x8-pin PCIe"],
+        )
+    )
+
+    merged = merge_upgrade(complete_build(), candidate)
+    report = evaluate_upgrade(complete_build(), candidate)
+
+    assert merged.estimated_system_power_w is None
+    assert any(
+        check.code == "psu_capacity"
+        and check.status == ResultStatus.needs_verification
+        for check in report.checks
+    )
+
+
+def test_psu_only_upgrade_retains_existing_system_power_estimate():
+    candidate = BuildSpec(
+        psu=PSU(
+            model="Undersized replacement PSU",
+            rated_watts=500,
+            available_connectors=["2x8-pin PCIe"],
+        )
+    )
+
+    report = evaluate_upgrade(complete_build(), candidate)
+
+    assert report.status == ResultStatus.incompatible
+    assert any(
+        check.code == "psu_capacity"
+        and check.status == ResultStatus.incompatible
+        for check in report.checks
+    )
+
+
+def test_empty_build_is_accepted_but_needs_verification():
+    response = client.post("/v1/compatibility/check", json={})
+
+    assert response.status_code == 200
+    body = response.json()
+    assert body["status"] == "needs_verification"
+    assert body["checks"]
+    assert all(check["status"] == "needs_verification" for check in body["checks"])
+
+
+def test_partial_build_keeps_unknown_components_unverified():
+    partial_build = {
+        "cpu": {"model": "Example CPU", "socket": "AM5"},
+        "motherboard": {"model": "Example board", "socket": "AM5"},
+    }
+
+    response = client.post("/v1/compatibility/check", json=partial_build)
+
+    assert response.status_code == 200
+    body = response.json()
+    assert body["status"] == "needs_verification"
+    assert any(
+        check["code"] == "cpu_socket" and check["status"] == "compatible"
+        for check in body["checks"]
+    )
+    assert any(check["status"] == "needs_verification" for check in body["checks"])
+    assert not any(check["status"] == "incompatible" for check in body["checks"])
+
+
 def test_health_endpoint():
     response = client.get("/health")
     assert response.status_code == 200
@@ -78,6 +205,44 @@ def test_health_endpoint():
 
 
 def test_compatibility_endpoint():
-    response = client.post("/v1/compatibility/check", json=complete_build().model_dump(mode="json"))
+    response = client.post(
+        "/v1/compatibility/check",
+        json=complete_build().model_dump(mode="json"),
+    )
     assert response.status_code == 200
     assert response.json()["status"] == "compatible"
+
+
+def test_upgrade_endpoint_checks_replacement_components():
+    request = {
+        "current_build": complete_build().model_dump(mode="json"),
+        "candidate_upgrades": {
+            "gpu": {
+                "model": "Replacement GPU",
+                "length_mm": 360,
+                "required_power_connectors": ["2x8-pin PCIe"],
+            },
+            "estimated_system_power_w": 700,
+        },
+    }
+
+    response = client.post("/v1/compatibility/check-upgrade", json=request)
+
+    assert response.status_code == 200
+    assert response.json()["status"] == "incompatible"
+    assert any(
+        check["code"] == "gpu_case_clearance"
+        and check["status"] == "incompatible"
+        for check in response.json()["checks"]
+    )
+
+
+def test_upgrade_endpoint_rejects_empty_candidate_selection():
+    request = {
+        "current_build": complete_build().model_dump(mode="json"),
+        "candidate_upgrades": {},
+    }
+
+    response = client.post("/v1/compatibility/check-upgrade", json=request)
+
+    assert response.status_code == 422
