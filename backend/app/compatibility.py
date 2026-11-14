@@ -27,9 +27,10 @@ def _result(code: str, title: str, status: ResultStatus, detail: str) -> CheckRe
 def merge_upgrade(current_build: BuildSpec, candidate_upgrades: BuildSpec) -> BuildSpec:
     """Replace only supplied component categories; retain all other current parts.
 
-    A CPU or GPU replacement invalidates the old system-power estimate. A new
-    estimate must be supplied with the candidate upgrades or PSU capacity stays
-    unverified. The estimate must come from a separately documented estimator.
+    A CPU replacement invalidates the old motherboard's CPU/BIOS support status
+    unless the motherboard is replaced at the same time. A CPU or GPU replacement
+    also invalidates the old system-power estimate. New values must come from
+    trusted catalogues or a separately documented estimator.
     """
     current_data = current_build.model_dump(mode="python")
     candidate_data = candidate_upgrades.model_dump(mode="python")
@@ -45,6 +46,10 @@ def merge_upgrade(current_build: BuildSpec, candidate_upgrades: BuildSpec) -> Bu
 
     for field in changed_fields:
         current_data[field] = candidate_data[field]
+
+    if "cpu" in changed_fields and "motherboard" not in changed_fields:
+        if current_data["motherboard"] is not None:
+            current_data["motherboard"]["cpu_support_status"] = None
 
     if "cpu" in changed_fields or "gpu" in changed_fields:
         current_data["estimated_system_power_w"] = (

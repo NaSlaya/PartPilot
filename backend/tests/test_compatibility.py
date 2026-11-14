@@ -107,6 +107,21 @@ def test_cpu_upgrade_is_checked_against_existing_motherboard():
     )
 
 
+def test_cpu_upgrade_invalidates_old_bios_support_status():
+    candidate = BuildSpec(
+        cpu={"model": "Different CPU on same socket", "socket": "AM5"},
+        estimated_system_power_w=700,
+    )
+
+    report = evaluate_upgrade(complete_build(), candidate)
+
+    assert any(
+        check.code == "cpu_bios_support"
+        and check.status == ResultStatus.needs_verification
+        for check in report.checks
+    )
+
+
 def test_multiple_upgrades_are_checked_as_one_resulting_build():
     candidate = BuildSpec(
         cpu={"model": "Replacement CPU", "socket": "LGA1700"},

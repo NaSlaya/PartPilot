@@ -39,7 +39,7 @@ The upgrade endpoint expects:
 
 The example names and socket are illustrative only, not a product compatibility claim. Include one or more component categories in `candidate_upgrades`; omitted categories are retained from `current_build`. A supplied candidate component replaces the whole existing component record, so unknown candidate fields remain unknown rather than inheriting old component specifications.
 
-When the CPU or GPU is replaced, the existing system-power estimate is discarded. Supply a new `estimated_system_power_w` only when it comes from a separately documented estimator. Without it, PSU capacity returns `needs_verification`. A PSU-only, RAM-only, motherboard-only, case-only, cooler-only, or storage-only upgrade can retain the existing estimate because the CPU and GPU have not changed.
+Replacing the CPU invalidates the existing motherboard's exact CPU/BIOS support flag unless the motherboard is also replaced and a new trusted support status is supplied. Replacing the CPU or GPU also discards the old system-power estimate. Supply a new `estimated_system_power_w` only when it comes from a separately documented estimator. Without it, PSU capacity returns `needs_verification`. A PSU-only, RAM-only, motherboard-only, case-only, cooler-only, or storage-only upgrade can retain the existing power estimate because the CPU and GPU have not changed.
 
 ## Important limitations
 
