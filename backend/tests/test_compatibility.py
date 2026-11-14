@@ -159,8 +159,8 @@ def test_cpu_or_gpu_upgrade_does_not_reuse_old_power_estimate():
 
     assert merged.estimated_system_power_w is None
     assert any(
-        check.code == "psu_capacity"
-        and check.status == ResultStatus.needs_verification
+        check.status == ResultStatus.needs_verification
+        and "documented system power estimate is unknown" in check.detail
         for check in report.checks
     )
 
