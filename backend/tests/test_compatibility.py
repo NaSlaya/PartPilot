@@ -116,7 +116,8 @@ def test_cpu_upgrade_invalidates_old_bios_support_status():
     report = evaluate_upgrade(complete_build(), candidate)
 
     assert any(
-        check.code == "cpu_bios_support"
+        check.code == "data_missing"
+        and "current BIOS is not verified" in check.detail
         and check.status == ResultStatus.needs_verification
         for check in report.checks
     )
