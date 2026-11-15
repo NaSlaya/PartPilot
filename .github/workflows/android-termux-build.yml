@@ -74,6 +74,10 @@ jobs:
         working-directory: mobile
         run: node scripts/build-hardware-database.mjs
 
+      - name: Audit imported hardware catalogue
+        working-directory: mobile
+        run: node scripts/audit-hardware-database.mjs
+
       - name: Regenerate embedded mobile HTML
         working-directory: mobile
         run: node scripts/generate-html.mjs
