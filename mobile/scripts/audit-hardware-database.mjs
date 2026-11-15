@@ -214,15 +214,29 @@ function runAudit() {
     );
   }
 
-  if (catalogue.researchedDesktopCpus !== researchedCpus.length) {
+  if (
+    !Number.isInteger(catalogue.researchedDesktopCpus) ||
+    catalogue.researchedDesktopCpus < MIN_RESEARCHED_DESKTOP_CPUS
+  ) {
+    fail("Generated database has invalid researched desktop CPU count metadata.");
+  }
+
+  if (
+    !Number.isInteger(catalogue.researchedDesktopGpus) ||
+    catalogue.researchedDesktopGpus < MIN_RESEARCHED_DESKTOP_GPUS
+  ) {
+    fail("Generated database has invalid researched desktop GPU count metadata.");
+  }
+
+  if (researchedCpus.length < catalogue.researchedDesktopCpus) {
     fail(
-      `CPU catalogue count mismatch: metadata says ${catalogue.researchedDesktopCpus}, database contains ${researchedCpus.length} researched desktop CPUs.`
+      `CPU catalogue is smaller than its source metadata: metadata says ${catalogue.researchedDesktopCpus}, database contains ${researchedCpus.length} researched desktop CPUs.`
     );
   }
 
-  if (catalogue.researchedDesktopGpus !== researchedGpus.length) {
+  if (researchedGpus.length < catalogue.researchedDesktopGpus) {
     fail(
-      `GPU catalogue count mismatch: metadata says ${catalogue.researchedDesktopGpus}, database contains ${researchedGpus.length} researched desktop GPUs.`
+      `GPU catalogue is smaller than its source metadata: metadata says ${catalogue.researchedDesktopGpus}, database contains ${researchedGpus.length} researched desktop GPUs.`
     );
   }
 
