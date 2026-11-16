@@ -72,6 +72,18 @@ export interface BuildSpec {
   estimated_system_power_w?: number | null;
 }
 
+/**
+ * Mirrors backend/app/schemas.py UpgradeCheckRequest.
+ *
+ * current_build contains the user's existing known components.
+ * candidate_upgrades contains only the component categories being replaced.
+ * Unknown components and specifications should be omitted, not guessed.
+ */
+export interface UpgradeCheckRequest {
+  current_build: BuildSpec;
+  candidate_upgrades: BuildSpec;
+}
+
 export interface CheckResult {
   code: string;
   title: string;
@@ -212,7 +224,7 @@ function describeApiError(payload: unknown): string {
         : "";
       const message =
         typeof item.msg === "string" ? item.msg : "Invalid request";
-      return location ? `${location}: ${message}` : message;
+      return location ? location + ": " + message : message;
     });
 
     if (messages.length) return messages.join("; ");
@@ -221,15 +233,9 @@ function describeApiError(payload: unknown): string {
   return "The compatibility API rejected the request.";
 }
 
-/**
- * Sends a normalised candidate build to FastAPI.
- *
- * This client deliberately does not convert free-text component names into
- * specifications. The caller must supply facts from a trusted catalogue or
- * leave unknown fields/components out of the request.
- */
-export async function checkCompatibility(
-  build: BuildSpec,
+async function postCompatibilityRequest(
+  endpoint: "check" | "check-upgrade",
+  body: BuildSpec | UpgradeCheckRequest,
   options: CompatibilityRequestOptions
 ): Promise<CompatibilityReport> {
   const baseUrl = getBaseUrl(
@@ -237,27 +243,28 @@ export async function checkCompatibility(
     options.allowInsecureHttp === true
   );
   const fetchImpl = options.fetchImpl ?? fetch;
+  const url = baseUrl + "/v1/compatibility/" + endpoint;
 
   let response: Response;
 
   try {
-    response = await fetchImpl(`${baseUrl}/v1/compatibility/check`, {
+    response = await fetchImpl(url, {
       method: "POST",
       headers: {
         Accept: "application/json",
         "Content-Type": "application/json",
       },
-      body: JSON.stringify(build),
+      body: JSON.stringify(body),
     });
   } catch (error) {
     const detail =
       error instanceof Error && error.message
-        ? ` ${error.message}`
+        ? " " + error.message
         : "";
 
     throw new CompatibilityApiError(
       "network",
-      `Could not reach the PartPilot compatibility API.${detail}`
+      "Could not reach the PartPilot compatibility API." + detail
     );
   }
 
@@ -286,4 +293,33 @@ export async function checkCompatibility(
   }
 
   return payload;
+}
+
+/**
+ * Checks an existing or proposed complete PC build.
+ *
+ * This function does not turn free-text product names into specifications.
+ * Supply only normalised facts from a trusted catalogue.
+ */
+export async function checkCompatibility(
+  build: BuildSpec,
+  options: CompatibilityRequestOptions
+): Promise<CompatibilityReport> {
+  return postCompatibilityRequest("check", build, options);
+}
+
+/**
+ * Checks one or more replacement components against the complete resulting PC.
+ *
+ * The backend retains unchanged components from current_build and replaces
+ * only the categories supplied in candidate_upgrades.
+ *
+ * This client does not infer sockets, BIOS support, dimensions, connectors,
+ * power requirements or any other missing specification.
+ */
+export async function checkUpgradeCompatibility(
+  request: UpgradeCheckRequest,
+  options: CompatibilityRequestOptions
+): Promise<CompatibilityReport> {
+  return postCompatibilityRequest("check-upgrade", request, options);
 }
