@@ -86,6 +86,10 @@ jobs:
         working-directory: mobile
         run: npm run typecheck
 
+      - name: Test typed compatibility API client
+        working-directory: mobile
+        run: npm run test:compatibility
+
       - name: Generate Android project
         working-directory: mobile
         run: npx expo prebuild --platform android --clean --non-interactive
