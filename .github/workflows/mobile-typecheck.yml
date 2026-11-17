@@ -38,3 +38,7 @@ jobs:
       - name: Run TypeScript checks
         working-directory: mobile
         run: npm run typecheck
+
+      - name: Run compatibility and hardware normaliser tests
+        working-directory: mobile
+        run: npm run test:compatibility
