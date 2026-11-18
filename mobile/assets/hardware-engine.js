@@ -4,15 +4,9 @@
   if (!DB) { console.error("PartPilot hardware database was not loaded."); return; }
   const normalise = value => String(value || "").toLowerCase().replace(/[^a-z0-9]/g, "");
   function findHardware(model, list) {
-    const input = String(model || "").trim();
-    const norm = normalise(input);
+    const norm = normalise(String(model || "").trim());
     if (!norm || norm.length < 4) return null;
-    const exact = list.find(item => normalise(item.name) === norm);
-    if (exact) return exact;
-    const matches = list.filter(item => norm.includes(normalise(item.name)) || normalise(item.name).includes(norm));
-    if (!matches.length) return null;
-    matches.sort((a,b) => Math.abs(normalise(a.name).length-norm.length)-Math.abs(normalise(b.name).length-norm.length));
-    return matches[0];
+    return list.find(item => normalise(item.name) === norm) || null;
   }
   function parseCapacityGB(text) {
     const s=String(text||"").toLowerCase();
@@ -37,17 +31,17 @@
     build=build||{}; requested=(requested||["CPU","GPU"]).map(x=>String(x).toLowerCase());
     build.capturecard=build.capturecard||build.captureCard||"";
     const knownCpu=findHardware(build.cpu,DB.cpus||[]);
-    build.cpuSocket=knownCpu?.socket||((String(build.cpu||"").match(/AM4|AM5|LGA\s*\d+/i)||[])[0]||"").replace(/\s/g,"").toUpperCase();
+    build.cpuSocket=knownCpu?.socket||"";
     const knownBoard=findHardware(build.motherboard,DB.motherboards||[]);
     build.boardFormFactor=knownBoard?.formFactor||"";
     const result={source:"PartPilot expanded local hardware catalogue",databaseVersion:DB.version,componentsAnalysed:0,componentsRequested:requested.length,possibleBottlenecks:[],componentRecommendations:[],recommendedUpgrades:[],compatibilityWarnings:[],unknownComponents:[]};
     const defs=[
-      {key:"cpu",label:"CPU",list:DB.cpus||[],getCandidates:(cur)=> (DB.cpus||[]).filter(x=>x.socket===cur.socket),compat:"Same CPU socket. Verify exact motherboard CPU support and BIOS version."},
+      {key:"cpu",label:"CPU",list:DB.cpus||[],getCandidates:(cur)=>cur.socket?(DB.cpus||[]).filter(x=>x.socket===cur.socket):[],compat:"Same verified CPU socket only. Exact motherboard CPU support and BIOS version still require manufacturer confirmation."},
       {key:"gpu",label:"GPU",list:DB.gpus||[],getCandidates:()=>DB.gpus||[],compat:"Check the exact card's dimensions, PSU wattage, connectors, case clearance and monitor target."},
-      {key:"motherboard",label:"Motherboard",list:DB.motherboards||[],getCandidates:(cur)=> (DB.motherboards||[]).filter(x=>x.socket===cur.socket&&x.ramType===cur.ramType),compat:"Shortlisted for the same CPU socket and RAM generation. Verify CPU support, BIOS, case size, slots and I/O."},
+      {key:"motherboard",label:"Motherboard",list:DB.motherboards||[],getCandidates:(cur)=>cur.socket&&cur.ramType?(DB.motherboards||[]).filter(x=>x.socket===cur.socket&&x.ramType===cur.ramType):[],compat:"Shortlisted only when both CPU socket and RAM generation are known. Verify CPU support, BIOS, case size, slots and I/O."},
       {key:"psu",label:"Power supply",list:DB.psus||[],getCandidates:(cur)=> (DB.psus||[]).filter(x=>x.watts>cur.watts),compat:"Higher rated wattage shortlist only. Check PSU quality, ATX version, GPU connectors and transient headroom."},
-      {key:"cooler",label:"CPU cooler",list:DB.coolers||[],getCandidates:(cur,build)=> (DB.coolers||[]).filter(x=>!build.cpuSocket||(x.sockets||[]).includes(build.cpuSocket)),compat:"Verify socket mounting kit, CPU heat output, case height and radiator clearance."},
-      {key:"case",label:"Case",list:DB.cases||[],getCandidates:(cur,build)=> (DB.cases||[]).filter(x=>!build.boardFormFactor||(x.formFactors||[]).includes(build.boardFormFactor)),compat:"Compare airflow and clearance. Confirm GPU length, cooler height, motherboard form factor and radiator support."},
+      {key:"cooler",label:"CPU cooler",list:DB.coolers||[],getCandidates:(cur,build)=>build.cpuSocket?(DB.coolers||[]).filter(x=>(x.sockets||[]).includes(build.cpuSocket)):[],compat:"Shortlisted only when the CPU socket is known. Verify the included mounting kit, CPU heat output, case height and radiator clearance."},
+      {key:"case",label:"Case",list:DB.cases||[],getCandidates:(cur,build)=>build.boardFormFactor?(DB.cases||[]).filter(x=>(x.formFactors||[]).includes(build.boardFormFactor)):[],compat:"Shortlisted only when the motherboard form factor is known. Confirm GPU length, cooler height, motherboard form factor and radiator support."},
       {key:"fans",label:"Case fans",list:DB.fans||[],getCandidates:()=>DB.fans||[],compat:"Check fan diameter, thickness, headers, case mounts, radiator position and noise preference."},
       {key:"monitor",label:"Monitor",list:DB.monitors||[],getCandidates:(cur)=> (DB.monitors||[]).filter(x=>x.refresh>cur.refresh||({"1080p":1,"1440p":2,"4K":3}[x.resolution]||0)>({"1080p":1,"1440p":2,"4K":3}[cur.resolution]||0)),compat:"Choose resolution and refresh rate your GPU can drive in the games and apps you use."},
       {key:"networking",label:"Networking",list:DB.networking||[],getCandidates:()=>DB.networking||[],compat:"Check available PCIe or USB ports, Wi-Fi router standard, antenna placement and operating-system support."},
