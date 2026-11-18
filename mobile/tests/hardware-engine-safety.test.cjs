@@ -1,0 +1,124 @@
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const vm = require("node:vm");
+const test = require("node:test");
+
+const enginePath = path.join(__dirname, "..", "assets", "hardware-engine.js");
+const htmlPath = path.join(__dirname, "..", "assets", "partpilot.html");
+const engineSource = fs.readFileSync(enginePath, "utf8");
+const htmlSource = fs.readFileSync(htmlPath, "utf8");
+
+function loadEngine(database) {
+  const window = { PARTPILOT_HARDWARE_DB: database };
+  vm.runInNewContext(engineSource, { window, console }, { timeout: 5000 });
+  return window.PartPilotEngine;
+}
+
+function baseDatabase(overrides = {}) {
+  return {
+    version: 1,
+    cpus: [],
+    gpus: [],
+    motherboards: [],
+    ram: [],
+    storage: [],
+    psus: [],
+    coolers: [],
+    cases: [],
+    fans: [],
+    monitors: [],
+    networking: [],
+    peripherals: [],
+    audio: [],
+    webcams: [],
+    ups: [],
+    captureCards: [],
+    ...overrides,
+  };
+}
+
+test("hardware engine accepts an exact catalogue model", () => {
+  const cpu = {
+    name: "AMD Ryzen 5 5600",
+    socket: "AM4",
+    score: 60,
+  };
+  const engine = loadEngine(baseDatabase({ cpus: [cpu] }));
+
+  assert.equal(engine.findHardware("AMD Ryzen 5 5600", engine.database.cpus).name, cpu.name);
+});
+
+test("hardware engine does not fuzzy-match a partial model name", () => {
+  const cpu = {
+    name: "AMD Ryzen 5 5600",
+    socket: "AM4",
+    score: 60,
+  };
+  const engine = loadEngine(baseDatabase({ cpus: [cpu] }));
+
+  assert.equal(engine.findHardware("Ryzen 5 5600", engine.database.cpus), null);
+  assert.equal(engine.findHardware("AMD Ryzen 5", engine.database.cpus), null);
+});
+
+test("punctuation and spacing differences do not prevent an otherwise exact model match", () => {
+  const cpu = {
+    name: "AMD Ryzen 5 5600",
+    socket: "AM4",
+    score: 60,
+  };
+  const engine = loadEngine(baseDatabase({ cpus: [cpu] }));
+
+  assert.equal(engine.findHardware("AMD Ryzen 5-5600", engine.database.cpus).name, cpu.name);
+});
+
+test("CPU recommendations require a verified socket on the current CPU", () => {
+  const engine = loadEngine(
+    baseDatabase({
+      cpus: [
+        { name: "Example CPU with unknown socket", score: 50, socket: null },
+        { name: "Another CPU with unknown socket", score: 80, socket: null },
+        { name: "Known AM4 CPU", score: 90, socket: "AM4" },
+      ],
+    })
+  );
+
+  const result = engine.analyse(
+    { cpu: "Example CPU with unknown socket" },
+    ["CPU"]
+  );
+
+  assert.equal(result.componentRecommendations.length, 0);
+  assert.ok(result.compatibilityWarnings.length > 0);
+});
+
+test("CPU recommendations remain within the exact known socket", () => {
+  const engine = loadEngine(
+    baseDatabase({
+      cpus: [
+        { name: "Current AM4 CPU", score: 50, socket: "AM4" },
+        { name: "Upgrade AM4 CPU", score: 75, socket: "AM4" },
+        { name: "Unrelated AM5 CPU", score: 95, socket: "AM5" },
+      ],
+    })
+  );
+
+  const result = engine.analyse({ cpu: "Current AM4 CPU" }, ["CPU"]);
+  const options = result.componentRecommendations.flatMap(item => item.options);
+
+  assert.ok(options.length > 0);
+  assert.ok(options.every(option => option.details.socket === "AM4"));
+});
+
+test("manual PC component matching in the HTML is exact-only", () => {
+  const match = htmlSource.match(/function findPart\(id\)\{[^}]*\}/);
+  assert.ok(match, "findPart helper should exist");
+  assert.match(match[0], /p\.name\.toLowerCase\(\)===value/);
+  assert.doesNotMatch(match[0], /\.includes\(value\)/);
+});
+
+test("HTML compatibility overview no longer infers CPU socket from a typed name", () => {
+  assert.doesNotMatch(htmlSource, /function parseSocket\(text\)/);
+  assert.match(htmlSource, /const cpuSocket=parts\.cpu\?\.socket\|\|null;/);
+  assert.match(htmlSource, /const boardSocket=parts\.motherboard\?\.socket\|\|null;/);
+});
