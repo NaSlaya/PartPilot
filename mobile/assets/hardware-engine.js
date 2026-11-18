@@ -36,8 +36,8 @@
     build.boardFormFactor=knownBoard?.formFactor||"";
     const result={source:"PartPilot expanded local hardware catalogue",databaseVersion:DB.version,componentsAnalysed:0,componentsRequested:requested.length,possibleBottlenecks:[],componentRecommendations:[],recommendedUpgrades:[],compatibilityWarnings:[],unknownComponents:[]};
     const defs=[
-      {key:"cpu",label:"CPU",list:DB.cpus||[],getCandidates:(cur)=>cur.socket?(DB.cpus||[]).filter(x=>x.socket===cur.socket):[],compat:"Same verified CPU socket only. Exact motherboard CPU support and BIOS version still require manufacturer confirmation."},
-      {key:"gpu",label:"GPU",list:DB.gpus||[],getCandidates:()=>DB.gpus||[],compat:"Check the exact card's dimensions, PSU wattage, connectors, case clearance and monitor target."},
+      {key:"cpu",label:"CPU",list:DB.cpus||[],getCandidates:(cur)=>cur.socket?(DB.cpus||[]).filter(x=>x.productSegment==="desktop"&&x.researchStatus==="researched"&&x.socket===cur.socket):[],compat:"Same verified socket and researched desktop CPUs only. Exact motherboard CPU support and BIOS version still require manufacturer confirmation."},
+      {key:"gpu",label:"GPU",list:DB.gpus||[],getCandidates:()=>(DB.gpus||[]).filter(x=>x.productSegment==="desktop"&&x.researchStatus==="researched"&&["desktop_card","desktop_integrated"].includes(x.desktopEligibility)),compat:"Researched desktop GPU shortlist only. Check the exact card's dimensions, PSU wattage, connectors, case clearance and monitor target."},
       {key:"motherboard",label:"Motherboard",list:DB.motherboards||[],getCandidates:(cur)=>cur.socket&&cur.ramType?(DB.motherboards||[]).filter(x=>x.socket===cur.socket&&x.ramType===cur.ramType):[],compat:"Shortlisted only when both CPU socket and RAM generation are known. Verify CPU support, BIOS, case size, slots and I/O."},
       {key:"psu",label:"Power supply",list:DB.psus||[],getCandidates:(cur)=> (DB.psus||[]).filter(x=>x.watts>cur.watts),compat:"Higher rated wattage shortlist only. Check PSU quality, ATX version, GPU connectors and transient headroom."},
       {key:"cooler",label:"CPU cooler",list:DB.coolers||[],getCandidates:(cur,build)=>build.cpuSocket?(DB.coolers||[]).filter(x=>(x.sockets||[]).includes(build.cpuSocket)):[],compat:"Shortlisted only when the CPU socket is known. Verify the included mounting kit, CPU heat output, case height and radiator clearance."},
@@ -57,6 +57,15 @@
       if(!model){result.compatibilityWarnings.push("Add your current "+def.label.toLowerCase()+" model to receive a meaningful upgrade comparison.");continue;}
       let current=findHardware(model,def.list);
       let candidates=[];
+      if(current&&(def.key==="cpu"||def.key==="gpu")){
+        const researchedDesktop=current.productSegment==="desktop"&&current.researchStatus==="researched";
+        const eligibleGpu=def.key!=="gpu"||["desktop_card","desktop_integrated"].includes(current.desktopEligibility);
+        if(!researchedDesktop||!eligibleGpu){
+          result.unknownComponents.push({component:def.label,model,message:"This exact model is not a researched eligible desktop catalogue record; no upgrade recommendation was generated."});
+          result.compatibilityWarnings.push("The exact "+def.label.toLowerCase()+" entry has not passed desktop research eligibility checks. Upgrade recommendations are withheld.");
+          continue;
+        }
+      }
       if(def.key==="ram"){
         const ddr=(model.match(/ddr\s*([45])/i)||[])[1]; const cap=parseCapacityGB(model); const speed=Number((model.match(/(?:-|\s)(\d{4,5})\s*(?:mt\/s|mhz|cl\d|$)/i)||[])[1]||0);
         if(ddr&&cap){current={name:model,type:"DDR"+ddr,capacity:cap,speed,score:cap*.45+speed/100+(ddr==="5"?8:0)};candidates=(DB.ram||[]).filter(x=>x.type===current.type&&(x.capacity>cap||(x.capacity===cap&&x.speed>speed)));}
