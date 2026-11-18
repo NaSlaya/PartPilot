@@ -76,9 +76,9 @@ test("CPU recommendations require a verified socket on the current CPU", () => {
   const engine = loadEngine(
     baseDatabase({
       cpus: [
-        { name: "Example CPU with unknown socket", score: 50, socket: null },
-        { name: "Another CPU with unknown socket", score: 80, socket: null },
-        { name: "Known AM4 CPU", score: 90, socket: "AM4" },
+        { name: "Example CPU with unknown socket", score: 50, socket: null, productSegment: "desktop", researchStatus: "researched" },
+        { name: "Another CPU with unknown socket", score: 80, socket: null, productSegment: "desktop", researchStatus: "researched" },
+        { name: "Known AM4 CPU", score: 90, socket: "AM4", productSegment: "desktop", researchStatus: "researched" },
       ],
     })
   );
@@ -96,9 +96,9 @@ test("CPU recommendations remain within the exact known socket", () => {
   const engine = loadEngine(
     baseDatabase({
       cpus: [
-        { name: "Current AM4 CPU", score: 50, socket: "AM4" },
-        { name: "Upgrade AM4 CPU", score: 75, socket: "AM4" },
-        { name: "Unrelated AM5 CPU", score: 95, socket: "AM5" },
+        { name: "Current AM4 CPU", score: 50, socket: "AM4", productSegment: "desktop", researchStatus: "researched" },
+        { name: "Upgrade AM4 CPU", score: 75, socket: "AM4", productSegment: "desktop", researchStatus: "researched" },
+        { name: "Unrelated AM5 CPU", score: 95, socket: "AM5", productSegment: "desktop", researchStatus: "researched" },
       ],
     })
   );
@@ -134,4 +134,44 @@ test("researched desktop CPU and GPU records are exposed to component autocomple
       `['gpu',(db.gpus||[]).filter(x=>x.productSegment==="desktop"&&x.researchStatus==="researched"&&["desktop_card","desktop_integrated"].includes(x.desktopEligibility))`
     )
   );
+});
+
+
+test("unresearched current CPUs are not used as recommendation baselines", () => {
+  const engine = loadEngine(
+    baseDatabase({
+      cpus: [
+        { name: "Manual review CPU", score: 50, socket: "AM4", productSegment: "desktop", researchStatus: "manual_review" },
+        { name: "Researched AM4 CPU", score: 90, socket: "AM4", productSegment: "desktop", researchStatus: "researched" },
+      ],
+    })
+  );
+
+  const result = engine.analyse({ cpu: "Manual review CPU" }, ["CPU"]);
+
+  assert.equal(result.componentRecommendations.length, 0);
+  assert.equal(result.unknownComponents.length, 1);
+});
+
+test("GPU recommendations exclude unresearched and non-desktop candidates", () => {
+  const engine = loadEngine(
+    baseDatabase({
+      gpus: [
+        { name: "Current desktop GPU", score: 40, productSegment: "desktop", researchStatus: "researched", desktopEligibility: "desktop_card" },
+        { name: "Researched desktop GPU", score: 75, productSegment: "desktop", researchStatus: "researched", desktopEligibility: "desktop_card" },
+        { name: "Manual review desktop GPU", score: 95, productSegment: "desktop", researchStatus: "manual_review", desktopEligibility: "desktop_card" },
+        { name: "Researched mobile GPU", score: 110, productSegment: "mobile", researchStatus: "researched", desktopEligibility: "desktop_card" },
+      ],
+    })
+  );
+
+  const result = engine.analyse({ gpu: "Current desktop GPU" }, ["GPU"]);
+  const options = result.componentRecommendations.flatMap(item => item.options);
+
+  assert.ok(options.length > 0);
+  assert.ok(options.every(option =>
+    option.details.productSegment === "desktop" &&
+    option.details.researchStatus === "researched" &&
+    ["desktop_card", "desktop_integrated"].includes(option.details.desktopEligibility)
+  ));
 });
