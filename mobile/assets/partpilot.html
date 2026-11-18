@@ -633,6 +633,8 @@ const PARTS = [
 (function addExpandedCatalogue(){
   const db=window.PartPilotEngine?.database||{};
   const groups=[
+    ['cpu',(db.cpus||[]).filter(x=>x.productSegment==="desktop"&&x.researchStatus==="researched"),x=>({socket:x.socket,ram:x.maxMemoryType,cores:x.cores,threads:x.threads,watts:x.tdp})],
+    ['gpu',(db.gpus||[]).filter(x=>x.productSegment==="desktop"&&x.researchStatus==="researched"&&["desktop_card","desktop_integrated"].includes(x.desktopEligibility)),x=>({interface:x.architecture,kind:x.memoryType})],
     ['ram',db.ram||[],x=>({ram:x.type,capacity:x.capacity,modules:x.modules,speed:x.speed})],
     ['storage',db.storage||[],x=>({capacity:x.capacityGB,interface:x.interface,readMBps:x.readMBps,writeMBps:x.writeMBps})],
     ['motherboard',db.motherboards||[],x=>({socket:x.socket,ram:x.ramType,formFactor:x.formFactor})],
