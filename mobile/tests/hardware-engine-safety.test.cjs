@@ -122,3 +122,16 @@ test("HTML compatibility overview no longer infers CPU socket from a typed name"
   assert.match(htmlSource, /const cpuSocket=parts\.cpu\?\.socket\|\|null;/);
   assert.match(htmlSource, /const boardSocket=parts\.motherboard\?\.socket\|\|null;/);
 });
+
+test("researched desktop CPU and GPU records are exposed to component autocomplete", () => {
+  assert.ok(
+    htmlSource.includes(
+      `['cpu',(db.cpus||[]).filter(x=>x.productSegment==="desktop"&&x.researchStatus==="researched")`
+    )
+  );
+  assert.ok(
+    htmlSource.includes(
+      `['gpu',(db.gpus||[]).filter(x=>x.productSegment==="desktop"&&x.researchStatus==="researched"&&["desktop_card","desktop_integrated"].includes(x.desktopEligibility))`
+    )
+  );
+});
