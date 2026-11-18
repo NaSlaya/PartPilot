@@ -8,7 +8,7 @@
     "android": "expo start --android",
     "web": "expo start --web",
     "typecheck": "tsc --noEmit",
-    "test:compatibility": "node --test tests/compatibility-client.test.cjs tests/hardware-normalizer.test.cjs"
+    "test:compatibility": "node --test tests/compatibility-client.test.cjs tests/hardware-normalizer.test.cjs tests/hardware-engine-safety.test.cjs"
   },
   "dependencies": {
     "@react-native-google-signin/google-signin": "^17.0.0",
