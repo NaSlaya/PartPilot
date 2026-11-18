@@ -507,7 +507,7 @@ window.PARTPILOT_HARDWARE_DB = {
 <div class="notice">Price listings are cached marketplace data, not guaranteed live checkout quotes. Always confirm stock, condition, delivery and final price with the seller.</div>
 <div class="ad-slot" aria-label="Advertisement space"><span class="ad-slot-label">ADVERTISEMENT</span><strong>PartPilot ad space</strong><span>Reserved for future sponsored content</span></div></section>
 <section id="pc" class="panel">
-<div class="card"><div class="eyebrow">Your hardware</div><h2>My PC components</h2><p class="muted">Start typing a model name and choose a suggestion, or enter a model manually. Compatibility checks use known specifications where available.</p>
+<div class="card"><div class="eyebrow">Your hardware</div><h2>My PC components</h2><p class="muted">Choose an exact catalogue suggestion when available. Manual entries are saved, but a partial or unmatched name is not treated as a verified hardware match.</p>
 <div class="fields" id="pcFields">
 <div class="field-heading">Core performance</div>
 <div><label for="cpu">CPU / processor</label><input id="cpu" placeholder="e.g. Ryzen 5 5600"></div>
@@ -659,8 +659,7 @@ function showTab(id){document.querySelectorAll('.panel').forEach(p=>p.classList.
 document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
 function escapeHTML(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function setupAutocomplete(){Object.entries(FIELD_TYPES).forEach(([id,type])=>{const input=document.getElementById(id);if(!input)return;const wrap=document.createElement('div');wrap.className='autocomplete';input.parentNode.insertBefore(wrap,input);wrap.appendChild(input);const menu=document.createElement('div');menu.className='suggestions';menu.hidden=true;wrap.appendChild(menu);function close(){menu.hidden=true;menu.innerHTML='';}function render(){const q=input.value.trim().toLowerCase();if(q.length<1){close();return;}const matches=PARTS.filter(p=>p.type===type&&p.name.toLowerCase().includes(q)).slice(0,8);if(!matches.length){close();return;}menu.innerHTML=matches.map((p,i)=>`<button type="button" class="suggestion" data-index="${i}">${escapeHTML(p.name)}<small>${[p.socket,p.ram||p.interface||p.wifi||p.resolution,p.connection||p.kind,p.capacity?p.capacity+'GB':null,p.speed?p.speed+'MT/s':null,p.watts?p.watts+'W':null,p.va?p.va+'VA':null,p.passthrough].filter(Boolean).join(' · ')||'Component suggestion'}</small></button>`).join('');menu.hidden=false;menu.querySelectorAll('button').forEach((b,i)=>b.addEventListener('pointerdown',e=>{e.preventDefault();input.value=matches[i].name;close();updateCompatibility();}));}input.addEventListener('input',()=>{render();updateCompatibility();});input.addEventListener('focus',render);input.addEventListener('blur',()=>setTimeout(close,150));input.addEventListener('keydown',e=>{if(e.key==='Escape')close();if(e.key==='Enter'&&!menu.hidden){const first=menu.querySelector('button');if(first){e.preventDefault();first.dispatchEvent(new Event('pointerdown'));}}});});}
-function findPart(id){const value=(document.getElementById(id)?.value||'').trim().toLowerCase();if(!value)return null;return PARTS.find(p=>p.type===id&&p.name.toLowerCase()===value)||PARTS.find(p=>p.type===id&&p.name.toLowerCase().includes(value))||null;}
-function parseSocket(text){const s=(text||'').toLowerCase();if(/am5|ryzen\s*[579]\s*(7|8|9)|ryzen\s*9\s*9/.test(s))return 'AM5';if(/am4|ryzen\s*[3579]\s*(1|2|3|4|5)\d{3}/.test(s))return 'AM4';if(/lga\s*1851|ultra\s*[579]/.test(s))return 'LGA1851';if(/lga\s*1700|i[3579]-?1[234]\d{3}/.test(s))return 'LGA1700';return null;}
+function findPart(id){const value=(document.getElementById(id)?.value||'').trim().toLowerCase();if(!value)return null;return PARTS.find(p=>p.type===id&&p.name.toLowerCase()===value)||null;}
 function parseRam(text){const s=(text||'').toLowerCase();if(/ddr5/.test(s))return 'DDR5';if(/ddr4/.test(s))return 'DDR4';return null;}
 function updateCompatibility(){
   const box=document.getElementById('compatibility');if(!box)return;
@@ -669,11 +668,11 @@ function updateCompatibility(){
   const parts=Object.fromEntries(ids.map(id=>[id,findPart(id)]));
   const rows=[];
   function add(title,msg,status){rows.push(`<div class="check-row"><strong class="${status}">${escapeHTML(title)}</strong>${escapeHTML(msg)}</div>`);}
-  const cpuSocket=parts.cpu?.socket||parseSocket(values.cpu);
-  const boardSocket=parts.motherboard?.socket||parseSocket(values.motherboard);
+  const cpuSocket=parts.cpu?.socket||null;
+  const boardSocket=parts.motherboard?.socket||null;
   if(values.cpu||values.motherboard){
     if(cpuSocket&&boardSocket)add('CPU and motherboard',cpuSocket===boardSocket?`Socket match: ${cpuSocket}. Exact BIOS support still needs manufacturer confirmation.`:`Socket mismatch: CPU ${cpuSocket}, motherboard ${boardSocket}.` ,cpuSocket===boardSocket?'check-ok':'check-bad');
-    else add('CPU and motherboard','Socket could not be confirmed from both exact model names.','check-warn');
+    else add('CPU and motherboard','Socket could not be confirmed from exact catalogue specifications for both components.','check-warn');
   }
   const ramType=parts.ram?.ram||parseRam(values.ram),boardRam=parts.motherboard?.ram||null;
   if(values.ram||values.motherboard){
