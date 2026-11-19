@@ -809,9 +809,12 @@ function renderLocalRecommendations(result, selected, budget, mode, missing) {
 
   let html = '<div class="upgrade-recommendations">';
   window.partPilotPriceScores = {};
+  window.partPilotUpgradeCandidates = {};
+  window.partPilotSelectedUpgrades = {};
 
   let optionCounter = 0;
   let groupCounter = 0;
+  let compatibilityCandidateCounter = 0;
 
   groups.forEach(group => {
     const groupId = "recommendation-group-" + (++groupCounter);
@@ -859,6 +862,17 @@ function renderLocalRecommendations(result, selected, budget, mode, missing) {
       const roleTagId = "upgrade-role-" + optionCounter;
 
       const encodedModel = encodeURIComponent(model).replace(/'/g, "%27");
+      const supportsCompatibilityCheck = categoryKey === "cpu" || categoryKey === "gpu";
+      const compatibilityCandidateId = supportsCompatibilityCheck && option.details
+        ? String(++compatibilityCandidateCounter)
+        : null;
+
+      if (compatibilityCandidateId) {
+        window.partPilotUpgradeCandidates[compatibilityCandidateId] = {
+          category: categoryKey,
+          record: option.details
+        };
+      }
 
       html += '<div class="check-row" style="margin-top:12px;padding:12px">';
 
@@ -885,6 +899,11 @@ function renderLocalRecommendations(result, selected, budget, mode, missing) {
       html += 'Compare prices';
       html += '</button>';
 
+      if (compatibilityCandidateId) {
+        html += '<button type="button" class="btn secondary" style="margin-top:8px" onclick="toggleCompatibilityCandidate(' +
+          compatibilityCandidateId + ')">Select for compatibility check</button>';
+      }
+
       if (option.compatibility) {
         html += '<p class="muted" style="font-size:12px;margin-top:9px">' +
           esc(option.compatibility) + '</p>';
@@ -900,6 +919,7 @@ function renderLocalRecommendations(result, selected, budget, mode, missing) {
   });
 
   html += '</div>';
+  html += '<div id="upgradeSelectionPanel" class="notice" style="margin-top:14px"><strong>Compatibility request</strong><p>Select a researched CPU or GPU above to prepare a structured request. No request is sent to a server.</p></div>';
 
   const warnings = Array.isArray(result.compatibilityWarnings)
     ? result.compatibilityWarnings
@@ -922,6 +942,117 @@ function renderLocalRecommendations(result, selected, budget, mode, missing) {
 
   return html;
 }
+
+function renderUpgradeSelectionPanel() {
+  const panel = document.getElementById("upgradeSelectionPanel");
+  if (!panel) return;
+
+  const selected = window.partPilotSelectedUpgrades || {};
+  const entries = Object.entries(selected);
+
+  if (!entries.length) {
+    panel.innerHTML =
+      '<strong>Compatibility request</strong>' +
+      '<p>Select a researched desktop CPU or GPU above. The request preview will retain your entered PC parts and leave unknown specifications blank.</p>';
+    return;
+  }
+
+  const list = entries.map(([category, record]) =>
+    '<li><strong>' + escapeHTML(category.toUpperCase()) + ':</strong> ' +
+    escapeHTML(record.name || "Selected component") + '</li>'
+  ).join("");
+
+  panel.innerHTML =
+    '<strong>Selected replacements</strong><ul>' + list + '</ul>' +
+    '<button type="button" class="btn" onclick="prepareCompatibilityRequestPreview()">Prepare compatibility request</button>' +
+    '<button type="button" class="btn secondary" style="margin-top:8px" onclick="clearCompatibilitySelection()">Clear selection</button>' +
+    '<p class="muted" style="font-size:12px;margin-top:9px">This prepares a local request preview only. It does not contact the compatibility API.</p>';
+}
+
+function toggleCompatibilityCandidate(id) {
+  const entry = window.partPilotUpgradeCandidates?.[String(id)];
+  if (!entry || !["cpu", "gpu"].includes(entry.category) || !entry.record) return;
+
+  window.partPilotSelectedUpgrades = window.partPilotSelectedUpgrades || {};
+  const selected = window.partPilotSelectedUpgrades[entry.category];
+
+  if (selected && selected.name === entry.record.name) {
+    delete window.partPilotSelectedUpgrades[entry.category];
+  } else {
+    window.partPilotSelectedUpgrades[entry.category] = entry.record;
+  }
+
+  renderUpgradeSelectionPanel();
+}
+
+function clearCompatibilitySelection() {
+  window.partPilotSelectedUpgrades = {};
+  renderUpgradeSelectionPanel();
+}
+
+function prepareCompatibilityRequestPreview() {
+  const panel = document.getElementById("upgradeSelectionPanel");
+  const selected = window.partPilotSelectedUpgrades || {};
+
+  if (!Object.keys(selected).length) {
+    if (panel) panel.textContent = "Select a researched CPU or GPU replacement first.";
+    return;
+  }
+
+  if (!window.ReactNativeWebView?.postMessage) {
+    if (panel) panel.textContent = "Open this upgrade planner inside the PartPilot app to prepare the native request preview.";
+    return;
+  }
+
+  const currentBuild = {};
+  const currentFields = {
+    cpu: "cpu",
+    motherboard: "motherboard",
+    ram: "ram",
+    gpu: "gpu",
+    psu: "psu",
+    case: "case",
+    cooler: "cooler",
+    storage: "storage"
+  };
+
+  Object.entries(currentFields).forEach(([field, elementId]) => {
+    const value = document.getElementById(elementId)?.value?.trim();
+    if (value) currentBuild[field] = value;
+  });
+
+  if (panel) {
+    panel.innerHTML = "<strong>Preparing request preview...</strong><p>Checking selected catalogue records.</p>";
+  }
+
+  window.ReactNativeWebView.postMessage(JSON.stringify({
+    type: "prepareUpgradeCheck",
+    currentBuild,
+    selection: selected
+  }));
+}
+
+window.partPilotReceiveUpgradeRequest = function(request) {
+  const panel = document.getElementById("upgradeSelectionPanel");
+  if (!panel) return;
+
+  const preview = escapeHTML(JSON.stringify(request, null, 2));
+  panel.innerHTML =
+    '<strong>Request preview only — not sent to a server</strong>' +
+    '<p class="muted">Existing PC components are retained as model labels. Only verified candidate CPU socket data is included; missing specifications remain omitted.</p>' +
+    '<pre style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:320px;overflow:auto;background:#07111f;border:1px solid #26364d;border-radius:10px;padding:12px;color:#d7e6fa">' +
+    preview + '</pre>' +
+    '<button type="button" class="btn secondary" onclick="renderUpgradeSelectionPanel()">Back to selected replacements</button>';
+};
+
+window.partPilotUpgradeRequestError = function(message) {
+  const panel = document.getElementById("upgradeSelectionPanel");
+  if (!panel) return;
+  panel.innerHTML =
+    '<strong>Could not prepare request</strong><p>' +
+    escapeHTML(message || "Unknown validation error.") +
+    '</p><button type="button" class="btn secondary" onclick="renderUpgradeSelectionPanel()">Back</button>';
+};
 
 async function researchSpecifications() {
   const fields = [
@@ -1221,6 +1352,7 @@ async function makePlan() {
   try {
     const result = window.PartPilotEngine.analyse(build, chosen);
     output.innerHTML = renderLocalRecommendations(result, chosen, budget, mode, missing);
+    renderUpgradeSelectionPanel();
   } catch (error) {
     output.textContent = "Upgrade analysis failed: " + error.message;
   }
