@@ -7,6 +7,7 @@ import WebView from "react-native-webview/lib/WebView.android";
 import { GoogleSignin } from "@react-native-google-signin/google-signin";
 import * as SecureStore from "expo-secure-store";
 import { partPilotHtml } from "./partpilotHtml";
+import { createUpgradeCheckRequestFromWebViewMessage } from "./src/api/upgrade-bridge";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 
 const API = "https://partpilot-api.wrightmax119.workers.dev";
@@ -272,6 +273,24 @@ export default function App() {
         onMessage={(event) => {
           try {
             const message = JSON.parse(event.nativeEvent.data);
+            if (message?.type === "prepareUpgradeCheck") {
+              try {
+                const request = createUpgradeCheckRequestFromWebViewMessage(message);
+                const payload = JSON.stringify(request).replace(/</g, "\\u003c");
+                mainRef.current?.injectJavaScript(
+                  `if(window.partPilotReceiveUpgradeRequest){window.partPilotReceiveUpgradeRequest(${payload});}true;`
+                );
+              } catch (upgradeError) {
+                const detail =
+                  upgradeError instanceof Error
+                    ? upgradeError.message
+                    : "Could not prepare the compatibility request.";
+                const payload = JSON.stringify(detail).replace(/</g, "\\u003c");
+                mainRef.current?.injectJavaScript(
+                  `if(window.partPilotUpgradeRequestError){window.partPilotUpgradeRequestError(${payload});}true;`
+                );
+              }
+            }
             if (message.type === "tab" && typeof message.tab === "string") {
               setCurrentTab(message.tab);
             }
