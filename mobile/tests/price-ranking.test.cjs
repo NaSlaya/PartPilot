@@ -100,17 +100,17 @@ test("offers without a usable item price are excluded", () => {
 
 test("upgrade price lookup requires postcode-specific shipping before it updates price rankings", () => {
   const start = html.indexOf("function loadUpgradeBestPrice(");
-  const end = html.indexOf("\\nfunction selectUpgradeForPriceSearch", start);
+  const end = html.indexOf("\nfunction selectUpgradeForPriceSearch", start);
   assert.ok(start >= 0 && end > start, "price lookup function should exist");
 
   const lookup = html.slice(start, end);
-  assert.match(lookup, /PartPilotPriceRanking\\?\\.summarise/);
-  assert.match(lookup, /postcodeProvided:\\s*\\/\\^\\d\\{4\\}\\/\\.test\\(postcode\\)/);
-  assert.match(lookup, /shippingIsPostcodeSpecific:\\s*data\\.shippingIsPostcodeSpecific\\s*===\\s*true/);
+  assert.match(lookup, /PartPilotPriceRanking\?\.summarise/);
+  assert.match(lookup, /postcodeProvided:\s*\/\^\d\{4\}\/\.test\(postcode\)/);
+  assert.match(lookup, /shippingIsPostcodeSpecific:\s*data\.shippingIsPostcodeSpecific\s*===\s*true/);
   assert.match(lookup, /lowestDelivered/);
 });
 
 test("HTML generator embeds the price-ranking helper after the hardware engine", () => {
-  assert.match(generator, /assets\\/price-ranking\\.js/);
+  assert.match(generator, /assets\/price-ranking\.js/);
   assert.match(generator, /PartPilotPriceRanking/);
 });
