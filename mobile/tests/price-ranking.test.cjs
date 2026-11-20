@@ -105,7 +105,7 @@ test("upgrade price lookup requires postcode-specific shipping before it updates
 
   const lookup = html.slice(start, end);
   assert.match(lookup, /PartPilotPriceRanking\?\.summarise/);
-  assert.match(lookup, /postcodeProvided:\s*\/\^\d\{4\}\/\.test\(postcode\)/);
+  assert.match(lookup, /postcodeProvided:\s*\/\^\d\{4\}\$\/\.test\(postcode\)/);
   assert.match(lookup, /shippingIsPostcodeSpecific:\s*data\.shippingIsPostcodeSpecific\s*===\s*true/);
   assert.match(lookup, /lowestDelivered/);
 });
