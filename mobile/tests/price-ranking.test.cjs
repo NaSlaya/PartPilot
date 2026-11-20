@@ -114,3 +114,16 @@ test("HTML generator embeds the price-ranking helper after the hardware engine",
   assert.match(generator, /assets\/price-ranking\.js/);
   assert.match(generator, /PartPilotPriceRanking/);
 });
+
+test("HTML generator removes the previous ranking script before embedding a fresh copy", () => {
+  const embeddedScript =
+    "<script>\n" + fs.readFileSync(rankingPath, "utf8") + "\n</script>";
+  const stripped = embeddedScript.replace(
+    /<script>\s*\/\* PartPilot price ranking:[\s\S]*?root\.PartPilotPriceRanking[\s\S]*?<\/script>/g,
+    ""
+  );
+
+  assert.equal(stripped.includes("PartPilotPriceRanking"), false);
+  assert.match(generator, /PartPilot price ranking:/);
+});
+
