@@ -16,7 +16,7 @@ html = html.replace(
   ""
 );
 html = html.replace(
-  /<script>\s*\(function\s*\(root\)\s*\{\s*"use strict";[\s\S]*?root\.PartPilotPriceRanking[\s\S]*?<\/script>/g,
+  /<script>\s*\/\* PartPilot price ranking:[\s\S]*?root\.PartPilotPriceRanking[\s\S]*?<\/script>/g,
   ""
 );
 
