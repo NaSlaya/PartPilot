@@ -15,18 +15,18 @@
     const text = value.trim();
     if (!text) return null;
 
-    if (allowZero && /^free(?:\\s+shipping)?$/i.test(text)) {
+    if (allowZero && /^free(?:\s+shipping)?$/i.test(text)) {
       return 0;
     }
 
-    const amountPattern = /^(?:(?:A\\$|AUD)\\s*|\\$)?\\d[\\d,]*(?:\\.\\d{1,2})?(?:\\s*AUD)?$/i;
+    const amountPattern = /^(?:(?:A\$|AUD)\s*|\$)?\d[\d,]*(?:\.\d{1,2})?(?:\s*AUD)?$/i;
     if (!amountPattern.test(text)) return null;
 
     const numeric = Number(
       text
-        .replace(/A\\$/gi, "")
+        .replace(/A\$/gi, "")
         .replace(/AUD/gi, "")
-        .replace(/\\$/g, "")
+        .replace(/\$/g, "")
         .replace(/,/g, "")
         .trim()
     );
