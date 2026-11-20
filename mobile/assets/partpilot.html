@@ -727,6 +727,7 @@ function loadUpgradeBestPrice(id, model, groupId, score, roleTagId) {
   const postcode = document.getElementById("postcode")?.value.trim() || "";
   const priceParams = new URLSearchParams({ q: model });
   if (postcode) priceParams.set("postcode", postcode);
+
   fetch(API_BASE + "/prices?" + priceParams.toString(), {
     headers: { "Accept": "application/json" }
   })
@@ -739,34 +740,52 @@ function loadUpgradeBestPrice(id, model, groupId, score, roleTagId) {
       if (target.isConnected) target.textContent = "No exact cached price match";
       return;
     }
-    const products = Array.isArray(data.products) ? data.products : [];
 
-    const prices = products.map(product => {
-      const raw = product.price ?? product.displayed_price ?? product.amount ?? product.current_price;
-      if (raw == null) return null;
-      const number = typeof raw === "number" ? raw : Number(String(raw).replace(/[^0-9.]/g, ""));
-      if (!Number.isFinite(number) || number <= 0) return null;
-      const shippingRaw = product.shipping?.price ?? product.shipping_cost ?? product.delivery_price;
-      const shipping = shippingRaw == null ? null : (typeof shippingRaw === "number" ? shippingRaw : Number(String(shippingRaw).replace(/[^0-9.]/g, "")));
-      const delivered = Number.isFinite(shipping) && shipping > 0 ? number + shipping : number;
-      return { item:number, delivered, shippingKnown:Number.isFinite(shipping) && shipping >= 0 };
-    }).filter(Boolean);
+    const products = Array.isArray(data.products) ? data.products : [];
+    const summary = window.PartPilotPriceRanking?.summarise(products, {
+      postcodeProvided: /^\\d{4}$/.test(postcode),
+      shippingIsPostcodeSpecific: data.shippingIsPostcodeSpecific === true
+    });
 
     if (!target.isConnected) return;
 
-    if (!prices.length) {
+    if (!summary || !summary.lowestItem) {
       target.textContent = "Price unavailable";
       return;
     }
 
-    const lowest = prices.reduce((a,b)=>a.delivered<=b.delivered?a:b);
-    target.textContent = "From " + new Intl.NumberFormat("en-AU", {style:"currency",currency:"AUD"}).format(lowest.item) + (lowest.shippingKnown ? " delivered shipping quote included" : " item price; shipping not included");
-    if(groupId&&roleTagId){
-      window.partPilotPriceScores[groupId]=window.partPilotPriceScores[groupId]||{};
-      window.partPilotPriceScores[groupId][roleTagId]={score:Number(score)||0,price:lowest.delivered};
-      updateUpgradeRoleTags(groupId);
+    const formatAUD = value => new Intl.NumberFormat("en-AU", {
+      style: "currency",
+      currency: "AUD"
+    }).format(value);
+
+    if (!summary.lowestDelivered) {
+      const reason = !/^\\d{4}$/.test(postcode)
+        ? "Enter a 4-digit postcode to compare delivered prices."
+        : "Postcode-specific shipping is not confirmed, so delivered-price ranking is withheld.";
+
+      target.textContent =
+        "Lowest item price: " + formatAUD(summary.lowestItem.itemPrice) +
+        ". " + reason;
+      return;
     }
 
+    const lowest = summary.lowestDelivered;
+    target.textContent =
+      "Lowest confirmed delivered price: " +
+      formatAUD(lowest.deliveredPrice) +
+      " (" + formatAUD(lowest.itemPrice) + " item + " +
+      formatAUD(lowest.shippingPrice) + " shipping)";
+
+    if (groupId && roleTagId) {
+      window.partPilotPriceScores[groupId] =
+        window.partPilotPriceScores[groupId] || {};
+      window.partPilotPriceScores[groupId][roleTagId] = {
+        score: Number(score) || 0,
+        price: lowest.deliveredPrice
+      };
+      updateUpgradeRoleTags(groupId);
+    }
   })
   .catch(() => {
     if (target.isConnected) {
