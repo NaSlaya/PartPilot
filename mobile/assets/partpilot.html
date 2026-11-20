@@ -743,7 +743,7 @@ function loadUpgradeBestPrice(id, model, groupId, score, roleTagId) {
 
     const products = Array.isArray(data.products) ? data.products : [];
     const summary = window.PartPilotPriceRanking?.summarise(products, {
-      postcodeProvided: /^\\d{4}$/.test(postcode),
+      postcodeProvided: /^\d{4}$/.test(postcode),
       shippingIsPostcodeSpecific: data.shippingIsPostcodeSpecific === true
     });
 
@@ -760,7 +760,7 @@ function loadUpgradeBestPrice(id, model, groupId, score, roleTagId) {
     }).format(value);
 
     if (!summary.lowestDelivered) {
-      const reason = !/^\\d{4}$/.test(postcode)
+      const reason = !/^\d{4}$/.test(postcode)
         ? "Enter a 4-digit postcode to compare delivered prices."
         : "Postcode-specific shipping is not confirmed, so delivered-price ranking is withheld.";
 
