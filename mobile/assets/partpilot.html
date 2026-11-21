@@ -1422,8 +1422,11 @@ function renderPriceProduct(p,postcode){
   const delivery=p.shipping?.min_delivery&&p.shipping?.max_delivery?` · delivery window ${escapeHTML(String(p.shipping.min_delivery).slice(0,10))}–${escapeHTML(String(p.shipping.max_delivery).slice(0,10))}`:'';
   const captured=p.shipping?.captured_at||p.updated_at||null;
   const checked=captured?` · captured ${escapeHTML(String(captured).slice(0,10))}`:'';
-  const link=p.url||(p.permalink?'https://lianex.ai'+p.permalink:'https://lianex.ai/');
-  return `<article class="price-card"><h3>${escapeHTML(title)}</h3><div class="price-value">${escapeHTML(priceText)}</div><div class="price-meta">${escapeHTML(marketplace)} · ${escapeHTML(String(availability))} · ${escapeHTML(String(condition))}</div><div class="price-meta">${shippingLine}${delivery}${checked}</div>${itemPlusShipping?`<div class="price-meta"><b>Item + last-recorded shipping: ${escapeHTML(itemPlusShipping)}</b></div>`:''}<a href="${escapeHTML(link)}" target="_blank" rel="noopener">View product listing ↗</a></article>`;
+  const safeLink=window.PartPilotPriceRanking?.safeProductUrl(p)||null;
+  const linkMarkup=safeLink
+    ? `<a href="${escapeHTML(safeLink)}" target="_blank" rel="noopener noreferrer">View listing on ${escapeHTML(new URL(safeLink).hostname)} ↗</a>`
+    : `<span class="price-meta">No trusted HTTPS retailer link supplied</span>`;
+  return `<article class="price-card"><h3>${escapeHTML(title)}</h3><div class="price-value">${escapeHTML(priceText)}</div><div class="price-meta">${escapeHTML(marketplace)} · ${escapeHTML(String(availability))} · ${escapeHTML(String(condition))}</div><div class="price-meta">${shippingLine}${delivery}${checked}</div>${itemPlusShipping?`<div class="price-meta"><b>Item + last-recorded shipping: ${escapeHTML(itemPlusShipping)}</b></div>`:''}${linkMarkup}</article>`;
 }
 async function fetchPricePage(offset,append){
   const status=document.getElementById('priceResult'),out=document.getElementById('priceResults'),btn=document.getElementById('priceSearchButton'),more=document.getElementById('loadMorePricesButton');
