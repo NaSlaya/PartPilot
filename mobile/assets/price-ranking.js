@@ -131,7 +131,7 @@
   ];
 
   function isTrustedProductHost(hostname) {
-    const host = String(hostname || "").toLowerCase().replace(/\\.$/, "");
+    const host = String(hostname || "").toLowerCase().replace(/\.$/, "");
     return TRUSTED_RETAILER_DOMAINS.some(
       domain => host === domain || host.endsWith("." + domain)
     );
@@ -139,8 +139,8 @@
 
   /**
    * Cached product URLs are untrusted upstream data. Only allow HTTPS links
-   * on the known Australian retailer/marketplace domains. Lianex permalinks
-   * are accepted only as root-relative paths on lianex.ai.
+   * on known Australian retailer/marketplace domains. Lianex permalinks are
+   * accepted only as root-relative paths on lianex.ai.
    */
   function safeProductUrl(product) {
     if (!product || typeof product !== "object") return null;
@@ -164,8 +164,8 @@
 
     if (
       typeof product.permalink !== "string" ||
-      !/^\\/(?!\\/)/.test(product.permalink) ||
-      /[\\\\\\u0000-\\u001f]/.test(product.permalink)
+      !/^\/(?!\/)/.test(product.permalink) ||
+      /[\\\u0000-\u001f]/.test(product.permalink)
     ) {
       return null;
     }
