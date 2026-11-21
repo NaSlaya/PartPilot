@@ -112,9 +112,77 @@
     };
   }
 
+  const TRUSTED_RETAILER_DOMAINS = [
+    "scorptec.com.au",
+    "centrecom.com.au",
+    "pccasegear.com",
+    "mwave.com.au",
+    "umart.com.au",
+    "jw.com.au",
+    "computeralliance.com.au",
+    "ple.com.au",
+    "msy.com.au",
+    "pcbyte.com.au",
+    "amazon.com.au",
+    "ebay.com.au",
+    "aliexpress.com",
+    "jbhifi.com.au",
+    "lianex.ai",
+  ];
+
+  function isTrustedProductHost(hostname) {
+    const host = String(hostname || "").toLowerCase().replace(/\\.$/, "");
+    return TRUSTED_RETAILER_DOMAINS.some(
+      domain => host === domain || host.endsWith("." + domain)
+    );
+  }
+
+  /**
+   * Cached product URLs are untrusted upstream data. Only allow HTTPS links
+   * on the known Australian retailer/marketplace domains. Lianex permalinks
+   * are accepted only as root-relative paths on lianex.ai.
+   */
+  function safeProductUrl(product) {
+    if (!product || typeof product !== "object") return null;
+
+    if (typeof product.url === "string" && product.url.trim()) {
+      try {
+        const parsed = new URL(product.url.trim());
+        if (
+          parsed.protocol !== "https:" ||
+          parsed.username ||
+          parsed.password ||
+          !isTrustedProductHost(parsed.hostname)
+        ) {
+          return null;
+        }
+        return parsed.href;
+      } catch {
+        return null;
+      }
+    }
+
+    if (
+      typeof product.permalink !== "string" ||
+      !/^\\/(?!\\/)/.test(product.permalink) ||
+      /[\\\\\\u0000-\\u001f]/.test(product.permalink)
+    ) {
+      return null;
+    }
+
+    try {
+      const parsed = new URL(product.permalink, "https://lianex.ai");
+      if (parsed.origin !== "https://lianex.ai") return null;
+      return parsed.href;
+    } catch {
+      return null;
+    }
+  }
+
   root.PartPilotPriceRanking = Object.freeze({
     parseAmount,
     normaliseOffer,
     summarise,
+    safeProductUrl,
   });
 })(window);
