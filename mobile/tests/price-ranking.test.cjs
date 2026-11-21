@@ -128,6 +128,7 @@ test("HTML generator removes the previous ranking script before embedding a fres
 });
 
 
+
 test("safe product links allow HTTPS URLs on known Australian retailer domains", () => {
   assert.equal(
     ranking.safeProductUrl({ url: "https://www.scorptec.com.au/product/example" }),
@@ -159,16 +160,16 @@ test("safe product links accept only root-relative Lianex permalinks", () => {
   );
   assert.equal(ranking.safeProductUrl({ permalink: "//attacker.example/path" }), null);
   assert.equal(ranking.safeProductUrl({ permalink: "https://attacker.example/path" }), null);
-  assert.equal(ranking.safeProductUrl({ permalink: "/\\\\attacker.example/path" }), null);
+  assert.equal(ranking.safeProductUrl({ permalink: "/\\attacker.example/path" }), null);
 });
 
 test("HTML product cards use the validated URL helper and noreferrer", () => {
   const start = html.indexOf("function renderPriceProduct(");
-  const end = html.indexOf("\\nasync function fetchPricePage(", start);
+  const end = html.indexOf("\nasync function fetchPricePage(", start);
   assert.ok(start >= 0 && end > start, "product renderer should exist");
   const renderer = html.slice(start, end);
-  assert.match(renderer, /PartPilotPriceRanking\\?\\.safeProductUrl\\(p\\)/);
+  assert.match(renderer, /PartPilotPriceRanking\?\.safeProductUrl\(p\)/);
   assert.match(renderer, /rel="noopener noreferrer"/);
   assert.match(renderer, /No trusted HTTPS retailer link supplied/);
-  assert.doesNotMatch(renderer, /href="\\$\\{escapeHTML\\(link\\)\\}"/);
+  assert.doesNotMatch(renderer, /href=".*escapeHTML\(link\)/);
 });
