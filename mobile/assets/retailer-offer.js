@@ -11,11 +11,14 @@
       ? Math.round(value * 100) / 100 : null;
   }
 
+  const TRUSTED_HOSTS = ["scorptec.com.au", "centrecom.com.au", "pccasegear.com", "mwave.com.au", "umart.com.au", "jw.com.au", "computeralliance.com.au", "ple.com.au", "msy.com.au", "pcbyte.com.au", "amazon.com.au", "ebay.com.au", "aliexpress.com", "jbhifi.com.au", "lianex.ai"];
+  const MAX_AGE_MS = 24 * 60 * 60 * 1000;
+
   function safeHttps(url) {
     if (typeof url !== "string") return null;
     try {
       const parsed = new URL(url);
-      if (parsed.protocol !== "https:" || parsed.username || parsed.password) return null;
+      if (parsed.protocol !== "https:" || parsed.username || parsed.password || !TRUSTED_HOSTS.some(host => parsed.hostname.toLowerCase() === host || parsed.hostname.toLowerCase().endsWith("." + host))) return null;
       return parsed.href;
     } catch { return null; }
   }
@@ -33,6 +36,9 @@
       ? raw.stockStatus : "unknown";
     const capturedAt = typeof raw.capturedAt === "string" && !Number.isNaN(Date.parse(raw.capturedAt))
       ? new Date(raw.capturedAt).toISOString() : null;
+    const now = context.now === undefined ? Date.now() : new Date(context.now).getTime();
+    const capturedMs = capturedAt === null ? NaN : Date.parse(capturedAt);
+    const fresh = Number.isFinite(now) && Number.isFinite(capturedMs) && capturedMs <= now && now - capturedMs <= MAX_AGE_MS;
     const postcode = typeof context.postcode === "string" && /^\d{4}$/.test(context.postcode)
       ? context.postcode : null;
     const shippingPostcode = typeof raw.shippingPostcode === "string" && /^\d{4}$/.test(raw.shippingPostcode)
@@ -45,12 +51,12 @@
     const eligibleForDeliveredRanking = shippingVerified &&
       condition === "new" &&
       stockStatus === "in_stock" &&
-      capturedAt !== null &&
+      fresh &&
       raw.liveCheckoutVerified === true;
 
     return Object.freeze({
       productName, retailer, listingUrl, itemPriceAud,
-      condition, stockStatus, capturedAt,
+      condition, stockStatus, capturedAt, fresh,
       source: typeof raw.source === "string" ? raw.source : "unknown",
       shippingPostcode: shippingVerified ? postcode : null,
       shippingAud: shippingVerified ? shippingAud : null,
