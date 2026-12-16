@@ -11,11 +11,21 @@ The snapshot contains **62,213 searchable entries in 21 categories**. Entries in
 
 PartPilot filters, reformats, groups and merges the source records. A model key includes category and a normalised selection name. Important variant details such as kit configuration, capacity, memory speed, GPU chipset and colour remain in the name where available. Rows without reliable desktop classification may remain, particularly older OEM listings. Integrated graphics are available for identification only.
 
+## Performance and fit
+
+[Blender Open Data](https://opendata.blender.org/benchmarks/query/?blender_version=4.5.0&group_by=device_name) supplies rendering medians in samples per minute. The 17 December 2026 snapshot matches 185 CPU models and 81 GPU families, each with at least five benchmarks. A retail card can share a chip result. Run counts, exact device labels, version and source digest are in measurements.json. Legacy catalogue ratings remain separate. These measurements are specific to rendering and cannot predict game frame rates. Run node scripts/refresh-benchmarks.mjs before rebuilding to review a new measurement snapshot.
+
+Manufacturer pages in manufacturer.json cover 12 exact motherboards and 27 GPU family power recommendations. Other fit data includes catalogue specifications. Check the exact card, firmware, QVL and connectors separately. Conflicting or absent values may prevent a comparison.
+
+## Australian stock searches
+
+[PriceDrift](https://pricedrift.com.au/data/) and the existing PartPilot endpoint provide candidate links only. The native app checks up to eight product pages per search. It requires the selected model or part number, a matching product URL, one new in-stock offer and an AUD price. Cards expire within five minutes. Postcode and account details are excluded from these requests. Shipping and location-specific availability require checkout confirmation. Retailers can block requests, lack structured data or change stock. A blank result means no offer was confirmed. Manual search links are separate.
+
 ## Refresh and verify
 
 From mobile, install locked dependencies with `npm ci`. The committed packs work offline. To rebuild, run `npm run catalogue:refresh`. The importer reads files listed in `scripts/catalogue-sources.json` and checks SHA-256 before use. It caches downloads under `.catalogue-cache` or a directory specified via PARTPILOT_SOURCES. To update a feed, review its schema and licence and update the pinned revision and hashes together.
 
-Use `node scripts/build-desktop-catalogue.mjs --export parts.jsonl` to retain per-source fields for external analysis. Keep this intermediate file outside the mobile build. A row contains the category, normalised key, compact display tuple and per-source field records. The tuple contains the display name, details, source bit mask, optional rated chip family and optional part number. Bit positions follow sourceNames in desktop.json.
+Use `node scripts/build-desktop-catalogue.mjs --export parts.jsonl` to retain per-source fields for external analysis. Keep this intermediate file outside the mobile build. A row contains the category, normalised key, compact display tuple and per-source field records. The tuple contains the display name, details, source bit mask, optional rated chip family and optional part number and optional structured specification fields. Bit positions follow sourceNames in desktop.json.
 
 Use `node scripts/generate-html.mjs` after editing UI sources. It builds partpilotHtml.ts from a clean template without rewriting the source HTML. Run `npm run catalogue:check`, `npm run test:compatibility` and `npm run typecheck`. The existing Android workflow separately merges and audits the research worklist, then generates the mobile HTML again.
 

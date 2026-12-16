@@ -4,6 +4,7 @@ import path from 'node:path';
 import vm from 'node:vm';
 import { createHash } from 'node:crypto';
 import { gzipSync } from 'node:zlib';
+import {enrich} from './enrich.mjs';
 const read = file => fs.readFileSync(file,'utf8');
 const sources = JSON.parse(read('scripts/catalogue-sources.json'));
 const cache = process.env.PARTPILOT_SOURCES || '.catalogue-cache';
@@ -65,12 +66,12 @@ function add(group, raw, desc, source, record={}, family='', pn='') {
   // The key is scoped to the component type. Capacity, kit, speed, colour and GPU chip
   // are assembled into the selection name before merging variants.
   const id=key(name), rows=buckets[group];
-  if(exportIndex>0) {
+  {
     const ref=group+'/'+id;
     if(!exportRows.has(ref)) exportRows.set(ref,new Map());
     // Preserve the original field names and conflicting variant records, without quotes or offers.
     const fields=Object.fromEntries(Object.entries(record).filter(([k,v])=>
-      v!=null && !/price|notes|use_cases|sourcerefs|clocksource|specificationsources|confidence|retailer|currency/i.test(k)));
+      v!=null && !/price|notes|use_cases|sourcerefs|clocksource|confidence|retailer|currency/i.test(k)));
     const item={source:sourceNames[Math.log2(source)],fields};
     exportRows.get(ref).set(JSON.stringify(item),item);
   }
@@ -193,6 +194,7 @@ const extraCpus = reference.cpu.filter(r=>r.id && r.vendor && r.model && r.socke
     ]
   }));
 fs.writeFileSync('catalogue/desktop-cpus.json',JSON.stringify(extraCpus,null,2)+'\n');
+const evidence=enrich(buckets,exportRows);
 if(exportIndex>0){
   const fd=fs.openSync(process.argv[exportIndex+1],'w');
   try {
@@ -211,6 +213,6 @@ for(const [type,rows] of Object.entries(buckets)) {
 const total=Object.values(packs).reduce((n,x)=>n+x.count,0);
 if(total<45000 || !links.gpu['NVIDIA GeForce GTX 1660'] || stats.input!==stats.excluded+stats.merged+total) throw Error('Catalogue checks failed');
 const credits=read('catalogue/parts-LICENSE.txt');
-fs.writeFileSync('catalogue/desktop.json',JSON.stringify({version:1,sourceNames,total,stats,links,credits,packs})+'\n');
+fs.writeFileSync('catalogue/desktop.json',JSON.stringify({version:2,sourceNames,total,stats,links,credits,evidence,packs})+'\n');
 console.log({total,...stats,linked:Object.fromEntries(Object.entries(links).map(([k,v])=>[k,Object.keys(v).length]))});
 console.table(Object.entries(packs).map(([key,x])=>({key,rows:x.count,packed:x.data.length})));

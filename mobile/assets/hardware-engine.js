@@ -33,11 +33,12 @@
     const knownCpu=findHardware(build.cpu,DB.cpus||[]);
     build.cpuSocket=knownCpu?.socket||"";
     const knownBoard=findHardware(build.motherboard,DB.motherboards||[]);
-    build.boardFormFactor=knownBoard?.formFactor||"";
+    const board=window.PartPilotDirectory?.get('motherboard',build.motherboard)?.spec||knownBoard;
+    build.boardFormFactor=board?.formFactor||"";
     const result={source:"PartPilot expanded local hardware catalogue",databaseVersion:DB.version,componentsAnalysed:0,componentsRequested:requested.length,possibleBottlenecks:[],componentRecommendations:[],recommendedUpgrades:[],compatibilityWarnings:[],unknownComponents:[]};
-    const psuWatts=findHardware(build.psu,DB.psus||[])?.watts || Number(String(build.psu||'').match(/\b(\d{3,4})\s*w\b/i)?.[1]);
+    const psuWatts=window.PartPilotDirectory?.get('psu',build.psu)?.spec?.watts || findHardware(build.psu,DB.psus||[])?.watts || Number(String(build.psu||'').match(/\b(\d{3,4})\s*w\b/i)?.[1]);
     const defs=[
-      {key:"cpu",label:"CPU",list:DB.cpus||[],getCandidates:(cur)=>cur.socket?(DB.cpus||[]).filter(x=>x.productSegment==="desktop"&&x.researchStatus==="researched"&&x.socket===cur.socket):[],compat:"Same verified socket and researched desktop CPUs only. Exact motherboard CPU support and BIOS version still require manufacturer confirmation."},
+      {key:"cpu",label:"CPU",list:DB.cpus||[],getCandidates:(cur)=>cur.socket?(DB.cpus||[]).filter(x=>x.productSegment==="desktop"&&x.researchStatus==="researched"&&x.socket===cur.socket):[],compat:"Same listed socket and researched desktop CPUs only. Exact motherboard CPU support and BIOS version still require manufacturer confirmation."},
       {key:"gpu",label:"GPU",list:DB.gpus||[],getCandidates:()=>(DB.gpus||[]).filter(x=>x.productSegment==="desktop"&&x.researchStatus==="researched"&&["desktop_card","desktop_integrated"].includes(x.desktopEligibility)),compat:"Researched desktop GPU shortlist only. Check the exact card's dimensions, PSU wattage, connectors, case clearance and monitor target."},
       {key:"motherboard",label:"Motherboard",list:DB.motherboards||[],getCandidates:(cur)=>cur.socket&&cur.ramType?(DB.motherboards||[]).filter(x=>x.socket===cur.socket&&x.ramType===cur.ramType):[],compat:"Shortlisted only when both CPU socket and RAM generation are known. Verify CPU support, BIOS, case size, slots and I/O."},
       {key:"psu",label:"Power supply",list:DB.psus||[],getCandidates:(cur)=> (DB.psus||[]).filter(x=>x.watts>cur.watts),compat:"Higher rated wattage shortlist only. Check PSU quality, ATX version, GPU connectors and transient headroom."},
@@ -78,6 +79,15 @@
       if(current){
         result.componentsAnalysed++;
         if(!candidates.length)candidates=def.getCandidates?def.getCandidates(current,build):[];
+        if(def.key==="gpu"||def.key==="cpu"){
+          // Separate the older catalogue scale from measured rendering performance.
+          candidates=candidates.filter(x=>Boolean(x.benchmark)===Boolean(current.benchmark));
+          if(current.benchmark)def.compat="Blender 4.5 rendering comparison only. "+def.compat;
+        }
+        if(def.key==="cpu" && board?.socket && current.socket && normalise(board.socket)!==normalise(current.socket)) {
+          candidates=[];
+          result.compatibilityWarnings.push("The selected motherboard and CPU have different sockets. Check your model selections before upgrading.");
+        }
         if(def.key==="gpu") {
           candidates=candidates.filter(x=>x.desktopEligibility==="desktop_card");
           if(psuWatts) {
@@ -88,6 +98,7 @@
           }
         }
         const options=chooseThree(current.score||0,candidates,def.compat);
+        if(current.benchmark) for(const item of options) item.renderGain=Math.round(100*(item.score/current.score-1));
         if(options.length){result.componentRecommendations.push({component:def.label,currentModel:model,options});result.recommendedUpgrades.push(...options.map(x=>({component:def.label,...x})));}
         else result.compatibilityWarnings.push("No higher-scoring "+def.label.toLowerCase()+" option was found in the current catalogue; this does not mean no upgrade exists.");
       } else if(def.key!=="motherboard") {

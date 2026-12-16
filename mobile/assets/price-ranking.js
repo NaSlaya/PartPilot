@@ -122,7 +122,7 @@
     "computeralliance.com.au",
     "ple.com.au",
     "msy.com.au",
-    "pcbyte.com.au",
+    "pcbyte.com.au", "shoppingexpress.com.au", "cplonline.com.au",
     "amazon.com.au",
     "ebay.com.au",
     "aliexpress.com",

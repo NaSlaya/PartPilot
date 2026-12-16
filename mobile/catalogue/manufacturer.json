@@ -1,0 +1,199 @@
+{
+  "checked": "2026-12-17",
+  "boards": {
+    "MSI MAG B650 TOMAHAWK WIFI": {
+      "socket": "AM5",
+      "ram": "DDR5",
+      "slots": 4,
+      "max": 256,
+      "source": "https://www.msi.com/Motherboard/MAG-B650-TOMAHAWK-WIFI/Specification"
+    },
+    "MSI MAG B850 TOMAHAWK MAX WIFI": {
+      "socket": "AM5",
+      "ram": "DDR5",
+      "slots": 4,
+      "max": 256,
+      "source": "https://www.msi.com/Motherboard/MAG-B850-TOMAHAWK-MAX-WIFI/Specification"
+    },
+    "MSI MAG B550 TOMAHAWK": {
+      "socket": "AM4",
+      "ram": "DDR4",
+      "slots": 4,
+      "max": 128,
+      "source": "https://www.msi.com/Motherboard/MAG-B550-TOMAHAWK/Specification"
+    },
+    "MSI MAG Z790 TOMAHAWK WIFI": {
+      "socket": "LGA1700",
+      "ram": "DDR5",
+      "slots": 4,
+      "max": 256,
+      "source": "https://www.msi.com/Motherboard/MAG-Z790-TOMAHAWK-WIFI/Specification"
+    },
+    "MSI MAG X870 TOMAHAWK WIFI": {
+      "socket": "AM5",
+      "ram": "DDR5",
+      "slots": 4,
+      "max": 256,
+      "source": "https://www.msi.com/Motherboard/MAG-X870-TOMAHAWK-WIFI/Specification"
+    },
+    "MSI MAG Z890 TOMAHAWK WIFI": {
+      "socket": "LGA1851",
+      "ram": "DDR5",
+      "slots": 4,
+      "max": 256,
+      "source": "https://www.msi.com/Motherboard/MAG-Z890-TOMAHAWK-WIFI/Specification"
+    },
+    "MSI MAG B760 TOMAHAWK WIFI DDR4": {
+      "socket": "LGA1700",
+      "ram": "DDR4",
+      "slots": 4,
+      "max": 128,
+      "source": "https://www.msi.com/Motherboard/MAG-B760-TOMAHAWK-WIFI-DDR4/Specification"
+    },
+    "MSI MAG B760 TOMAHAWK WIFI": {
+      "socket": "LGA1700",
+      "ram": "DDR5",
+      "slots": 4,
+      "max": 256,
+      "source": "https://www.msi.com/Motherboard/MAG-B760-TOMAHAWK-WIFI/Specification"
+    },
+    "Asus TUF GAMING B650-PLUS WIFI": {
+      "socket": "AM5",
+      "ram": "DDR5",
+      "slots": 4,
+      "max": 256,
+      "source": "https://www.asus.com/motherboards-components/motherboards/tuf-gaming/tuf-gaming-b650-plus-wifi/techspec/"
+    },
+    "Asus PRIME B650-PLUS WIFI": {
+      "socket": "AM5",
+      "ram": "DDR5",
+      "slots": 4,
+      "max": 192,
+      "source": "https://www.asus.com/motherboards-components/motherboards/prime/prime-b650-plus-wifi/techspec/"
+    },
+    "Asus ROG STRIX B650-A GAMING WIFI": {
+      "socket": "AM5",
+      "ram": "DDR5",
+      "slots": 4,
+      "max": 192,
+      "source": "https://rog.asus.com/motherboards/rog-strix/rog-strix-b650-a-gaming-wifi-model/spec/"
+    },
+    "Asus ROG STRIX B850-I GAMING WIFI": {
+      "socket": "AM5",
+      "ram": "DDR5",
+      "slots": 2,
+      "max": 128,
+      "source": "https://rog.asus.com/motherboards/rog-strix/rog-strix-b850-i-gaming-wifi/spec/"
+    }
+  },
+  "gpu": {
+    "NVIDIA GeForce RTX 5050": {
+      "minPsu": 550,
+      "source": "https://www.nvidia.com/en-us/geforce/graphics-cards/50-series/rtx-5050/"
+    },
+    "NVIDIA GeForce RTX 5060": {
+      "minPsu": 550,
+      "source": "https://www.nvidia.com/en-us/geforce/graphics-cards/50-series/rtx-5060-family/"
+    },
+    "NVIDIA GeForce RTX 5060 Ti": {
+      "minPsu": 600,
+      "source": "https://www.nvidia.com/en-us/geforce/graphics-cards/50-series/rtx-5060-family/"
+    },
+    "NVIDIA GeForce RTX 5070": {
+      "minPsu": 650,
+      "source": "https://www.nvidia.com/en-us/geforce/graphics-cards/50-series/rtx-5070-family/"
+    },
+    "NVIDIA GeForce RTX 5070 Ti": {
+      "minPsu": 750,
+      "source": "https://www.nvidia.com/en-us/geforce/graphics-cards/50-series/rtx-5070-family/"
+    },
+    "NVIDIA GeForce RTX 5080": {
+      "minPsu": 850,
+      "source": "https://www.nvidia.com/en-us/geforce/graphics-cards/50-series/rtx-5080/"
+    },
+    "NVIDIA GeForce RTX 5090": {
+      "minPsu": 1000,
+      "source": "https://www.nvidia.com/en-us/geforce/graphics-cards/50-series/rtx-5090/"
+    },
+    "NVIDIA GeForce RTX 4060": {
+      "minPsu": 550,
+      "source": "https://www.nvidia.com/en-us/geforce/graphics-cards/40-series/rtx-4060-4060ti/"
+    },
+    "NVIDIA GeForce RTX 4060 Ti": {
+      "minPsu": 550,
+      "source": "https://www.nvidia.com/en-us/geforce/graphics-cards/40-series/rtx-4060-4060ti/"
+    },
+    "NVIDIA GeForce RTX 4070 Ti SUPER": {
+      "minPsu": 700,
+      "source": "https://www.nvidia.com/en-us/geforce/graphics-cards/40-series/rtx-4070-family/"
+    },
+    "NVIDIA GeForce RTX 4070 Ti": {
+      "minPsu": 700,
+      "source": "https://www.nvidia.com/en-us/geforce/graphics-cards/40-series/rtx-4070-family/"
+    },
+    "NVIDIA GeForce RTX 4070 SUPER": {
+      "minPsu": 650,
+      "source": "https://www.nvidia.com/en-us/geforce/graphics-cards/40-series/rtx-4070-family/"
+    },
+    "NVIDIA GeForce RTX 4070": {
+      "minPsu": 650,
+      "source": "https://www.nvidia.com/en-us/geforce/graphics-cards/40-series/rtx-4070-family/"
+    },
+    "NVIDIA GeForce RTX 4080": {
+      "minPsu": 750,
+      "source": "https://www.nvidia.com/en-us/geforce/graphics-cards/40-series/rtx-4080-family/"
+    },
+    "NVIDIA GeForce RTX 4080 SUPER": {
+      "minPsu": 750,
+      "source": "https://www.nvidia.com/en-us/geforce/graphics-cards/40-series/rtx-4080-family/"
+    },
+    "NVIDIA GeForce RTX 4090": {
+      "minPsu": 850,
+      "source": "https://www.nvidia.com/en-us/geforce/graphics-cards/40-series/rtx-4090/"
+    },
+    "NVIDIA GeForce RTX 3060": {
+      "minPsu": 550,
+      "source": "https://www.nvidia.com/en-us/geforce/graphics-cards/30-series/rtx-3060-3060ti/"
+    },
+    "NVIDIA GeForce RTX 3060 Ti": {
+      "minPsu": 600,
+      "source": "https://www.nvidia.com/en-us/geforce/graphics-cards/30-series/rtx-3060-3060ti/"
+    },
+    "NVIDIA GeForce RTX 3070": {
+      "minPsu": 650,
+      "source": "https://www.nvidia.com/en-us/geforce/graphics-cards/30-series/rtx-3070-3070ti/"
+    },
+    "NVIDIA GeForce RTX 3070 Ti": {
+      "minPsu": 750,
+      "source": "https://www.nvidia.com/en-us/geforce/graphics-cards/30-series/rtx-3070-3070ti/"
+    },
+    "NVIDIA GeForce RTX 3080": {
+      "minPsu": 750,
+      "source": "https://www.nvidia.com/en-us/geforce/graphics-cards/30-series/rtx-3080-3080ti/"
+    },
+    "NVIDIA GeForce RTX 3080 Ti": {
+      "minPsu": 750,
+      "source": "https://www.nvidia.com/en-us/geforce/graphics-cards/30-series/rtx-3080-3080ti/"
+    },
+    "NVIDIA GeForce RTX 3090": {
+      "minPsu": 750,
+      "source": "https://www.nvidia.com/en-us/geforce/graphics-cards/30-series/rtx-3090-3090ti/"
+    },
+    "NVIDIA GeForce RTX 3090 Ti": {
+      "minPsu": 850,
+      "source": "https://www.nvidia.com/en-us/geforce/graphics-cards/30-series/rtx-3090-3090ti/"
+    },
+    "AMD Radeon RX 9070": {
+      "minPsu": 650,
+      "source": "https://www.amd.com/en/products/graphics/desktops/radeon/9000-series/amd-radeon-rx-9070.html"
+    },
+    "AMD Radeon RX 7800 XT": {
+      "minPsu": 700,
+      "source": "https://www.amd.com/en/products/graphics/desktops/radeon/7000-series/amd-radeon-rx-7800-xt.html"
+    },
+    "AMD Radeon RX 7700 XT": {
+      "minPsu": 700,
+      "source": "https://www.amd.com/en/products/graphics/desktops/radeon/7000-series/amd-radeon-rx-7700-xt.html"
+    }
+  }
+}

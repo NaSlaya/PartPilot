@@ -38,6 +38,7 @@ function bindCatalogue(input, category, priceField=false) {
     input.value=row.name;
     close();
     if (!priceField) updateCompatibility();
+    else { document.getElementById('searchCategory').value=row.type; invalidatePrices(); }
   }
   function schedule() {
     close();
@@ -48,6 +49,7 @@ function bindCatalogue(input, category, priceField=false) {
       try {
         const result=await directory.search(q,category(),12);
         if(id!==request || input.value.trim()!==q) return;
+        if(!priceField)updateCompatibility();
         if(!result.total) return message('No catalogue match. You can still enter a model manually.');
         for (const row of result.items) {
           const button=document.createElement('button');
@@ -55,7 +57,7 @@ function bindCatalogue(input, category, priceField=false) {
           button.className='suggestion';
           button.textContent=row.name;
           const small=document.createElement('small');
-          small.textContent=[directory.packs[row.type].title,row.info].filter(Boolean).join(' · ');
+          small.textContent=[directory.packs[row.type].title,row.info,row.benchmark?'Blender '+row.benchmark.median+' samples/min':''].filter(Boolean).join(' · ');
           button.appendChild(small);
           button.addEventListener('pointerdown',e=>e.preventDefault());
           button.addEventListener('click',()=>choose(row));
@@ -65,13 +67,13 @@ function bindCatalogue(input, category, priceField=false) {
       }catch(e){ if(id===request) message(e.message); }
     },90);
   }
-  input.addEventListener('input',()=>{schedule();if(!priceField)updateCompatibility();});
+  input.addEventListener('input',()=>{schedule();if(!priceField)updateCompatibility();else invalidatePrices();});
   input.addEventListener('focus',schedule);
   input.addEventListener('blur',()=>setTimeout(()=>{if(!wrapper.contains(document.activeElement))close();},170));
   input.addEventListener('keydown',e=>{
     if(e.key==='Escape') return close();
     const buttons=menu.querySelectorAll('button');
-    if(!buttons.length) return;
+    if(!buttons.length || (priceField && index<0 && e.key==='Enter')) return;
     if(e.key==='Enter'){
       e.preventDefault();
       buttons[Math.max(index,0)].click();
@@ -83,7 +85,7 @@ function bindCatalogue(input, category, priceField=false) {
       buttons[index].scrollIntoView({block:'nearest'});
     }
   });
-  if(priceField) document.getElementById('searchCategory').addEventListener('change',close);
+  if(priceField) document.getElementById('searchCategory').addEventListener('change',()=>{close();invalidatePrices();});
 }
 
 function setupAutocomplete() {
@@ -96,17 +98,33 @@ function setupAutocomplete() {
   }
   for(const [id,type] of Object.entries(FIELD_TYPES)) bindCatalogue(document.getElementById(id),()=>type);
   bindCatalogue(document.getElementById('product'),()=>categories.value,true);
+  document.getElementById('product').addEventListener('keydown',e=>{
+    if(e.key==='Enter'&&!e.defaultPrevented)priceSearch();
+  });
+  for(const type of Object.keys(FIELD_TYPES)) {
+    const input=document.getElementById(type);
+    if(input?.value)directory.group(type).then(updateCompatibility).catch(()=>{});
+  }
 }
 async function readCatalogue(build) {
   const records=await Promise.all(Object.entries(build).filter(([,v])=>v).map(([k,v])=>directory.lookup(k,v)));
   return records.filter(Boolean);
+}
+function measurement(item) {
+  const b=item.benchmark;
+  const origin=item.spec.source;
+  const physics=Object.entries({socket:'Socket',ram:'Memory',slots:'Slots',max:'Max GB',minPsu:'Recommended PSU (W)',length:'Card length (mm)',clearance:'GPU clearance (mm)',watts:'Power (W)'})
+    .filter(([k])=>item.spec[k]).map(([k,label])=>label+' '+item.spec[k]).join(' · ');
+  return (physics?'<p>'+escapeHTML(physics)+'</p>':'')+
+    (origin?'<p><a target="_blank" rel="noopener noreferrer" href="'+escapeHTML(origin)+'">Specification source ↗</a></p>':'')+
+    (b?'<p><strong>'+b.median.toLocaleString('en-AU')+' samples/min</strong> · Blender 4.5 rendering median, '+b.n+' runs'+(item.chip?' · '+escapeHTML(item.chip)+' family':'')+'</p>':'');
 }
 function researchCards(records) {
   if(!records.length)return '<p class="muted">No exact catalogue matches. Choose a suggestion to view its details.</p>';
   return records.map(item=>'<article class="price-card"><div class="eyebrow">'+
     escapeHTML(directory.packs[item.type].title)+'</div><strong>'+escapeHTML(item.name)+'</strong>'+
     (item.info?'<p>'+escapeHTML(item.info)+'</p>':'')+
-    '<small>'+escapeHTML(directory.niceSource(item.mask))+'</small></article>').join('');
+    measurement(item)+'<small>'+escapeHTML(directory.niceSource(item.mask))+'</small></article>').join('');
 }
 function plannerBuild(build,records) {
   const gpu=records.find(x=>x.type==='gpu');

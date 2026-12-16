@@ -104,12 +104,12 @@ main{max-width:1180px;padding-top:8px}.hero{position:relative;overflow:hidden;pa
 <div class="home-feature-grid">
 <article class="home-feature"><div class="feature-icon">🖥️</div><h3>Build your PC profile</h3><p>Record your processor, graphics card, motherboard, memory, storage, power, cooling, display and accessories.</p><button class="btn" onclick="showTab('pc')">Open my PC</button></article>
 <article class="home-feature"><div class="feature-icon">⚡</div><h3>Compare upgrade options</h3><p>Review up to three upgrade directions for each selected component, with performance, value and compatibility notes.</p><button class="btn secondary" onclick="showTab('upgrade')">Open upgrade planner</button></article>
-<article class="home-feature"><div class="feature-icon">🔎</div><h3>Search Australian prices</h3><p>Search cached listings, filter marketplaces, sort prices and open the same product across Australian stores.</p><button class="btn secondary" onclick="showTab('prices')">Find PC parts</button></article>
-<article class="home-feature"><div class="feature-icon">📦</div><h3>Check delivery before buying</h3><p>Use your postcode when searching retailers and confirm delivery charges and arrival estimates at checkout.</p><button class="btn secondary" onclick="showTab('prices')">Set delivery postcode</button></article>
+<article class="home-feature"><div class="feature-icon">🔎</div><h3>Search Australian prices</h3><p>Compare new, in-stock parts and see when each Australian store was checked.</p><button class="btn secondary" onclick="showTab('prices')">Find PC parts</button></article>
+<article class="home-feature"><div class="feature-icon">📦</div><h3>Check delivery before buying</h3><p>Keep your postcode on this device for reference. Check delivery charges and arrival estimates at the store.</p><button class="btn secondary" onclick="showTab('prices')">Set delivery postcode</button></article>
 </div>
 <div class="section-heading"><div><h2>What PartPilot can compare</h2><p>More than just your CPU and graphics card</p></div></div>
 <div class="card"><div class="checks"><label>CPU / processor</label><label>Graphics cards</label><label>Motherboards</label><label>RAM / memory</label><label>SSD and HDD storage</label><label>Power supplies</label><label>CPU cooling / AIO</label><label>Cases and airflow</label><label>Case fans</label><label>Monitors</label><label>Wi-Fi / networking</label><label>Keyboards and mice</label><label>Audio / headsets</label><label>Webcams</label><label>UPS battery backup</label><label>Capture cards</label></div></div>
-<div class="notice">Price listings are cached marketplace data, not guaranteed live checkout quotes. Always confirm stock, condition, delivery and final price with the seller.</div>
+<div class="notice">PartPilot checks product pages at search time. Stock and prices can change. Confirm delivery and the final price at checkout.</div>
 <div class="ad-slot" aria-label="Advertisement space"><span class="ad-slot-label">ADVERTISEMENT</span><strong>PartPilot ad space</strong><span>Reserved for future sponsored content</span></div></section>
 <section id="pc" class="panel">
 <div class="card"><div class="eyebrow">Your hardware</div><h2>My PC components</h2><p class="muted">Choose an exact catalogue suggestion when available. Manual entries are saved, but a partial or unmatched name is not treated as a verified hardware match.</p>
@@ -158,21 +158,19 @@ main{max-width:1180px;padding-top:8px}.hero{position:relative;overflow:hidden;pa
 <button class="btn" onclick="makePlan()">Review upgrade request</button></div>
 <div class="card"><h2>Your upgrade request</h2><div id="planResult" class="muted">Select the parts you want to upgrade and your priorities. Your request will appear here.</div><div class="notice">Compatibility results are based on known model specifications. Unknown or unrecognised parts are marked as unverified, not assumed compatible.</div></div></div>
 <div class="ad-slot" aria-label="Advertisement space"><span class="ad-slot-label">ADVERTISEMENT</span><strong>PartPilot ad space</strong><span>Reserved for future sponsored content</span></div></section>
-<section id="prices" class="panel"><div class="card"><div class="eyebrow">Australian price comparison</div><h2>Find a component</h2><p class="muted">Search Australian listings using a free product-data source. No account or API key required.</p>
-<label for="product">Component or exact model</label><input id="product" placeholder="e.g. 64GB DDR5 6000, Samsung 990 PRO 2TB">
+<section id="prices" class="panel"><div class="card"><div class="eyebrow">Australian price comparison</div><h2>Find a component</h2><p class="muted">Enter a model or select a catalogue entry. Only new items with a confirmed AUD price and in-stock status appear here.</p>
+<label for="product">Component or exact model</label><input id="product" maxlength="180" placeholder="e.g. RTX 5070 Ti, Samsung 990 PRO 2TB">
 <div class="fields">
-<div><label for="postcode">Delivery postcode</label><input id="postcode" inputmode="numeric" maxlength="4" placeholder="Australian postcode"></div>
+<div><label for="postcode">Postcode for reference only</label><input id="postcode" inputmode="numeric" maxlength="4" placeholder="Australian postcode"></div>
 <div><label for="searchCategory">Component category</label><select id="searchCategory"><option value="all">All components</option><option value="cpu">CPU</option><option value="gpu">Graphics cards</option><option value="motherboard">Motherboards</option><option value="ram">RAM / memory</option><option value="storage">SSD / HDD storage</option><option value="psu">Power supplies</option><option value="cooler">CPU coolers / AIO</option><option value="case">PC cases</option><option value="fans">Case fans</option><option value="monitor">Monitors</option><option value="networking">Networking</option><option value="peripherals">Peripherals</option><option value="audio">Audio / sound cards</option><option value="webcam">Webcams</option><option value="ups">UPS / battery backup</option><option value="captureCard">Capture cards</option></select></div>
 </div>
 <div class="fields">
-<div><label for="marketplace">Marketplace listings</label><select id="marketplace"><option value="">All available marketplaces</option><option value="ebay">eBay Australia</option><option value="amazon">Amazon Australia</option><option value="aliexpress">AliExpress</option><option value="jbhifi">JB Hi-Fi</option></select></div>
-<div><label for="sortOrder">Sort results</label><select id="sortOrder"><option value="best_match">Best match</option><option value="price">Lowest price first</option><option value="price_desc">Highest price first</option></select></div>
-<div><label for="freshness">Listing freshness</label><select id="freshness"><option value="30d">Updated in 30 days</option><option value="7d">Updated in 7 days</option><option value="24h">Updated in 24 hours</option><option value="">Any cached listing</option></select></div>
+<div><label for="sortOrder">Sort confirmed prices</label><select id="sortOrder" onchange="sortPrices()"><option value="price">Lowest price first</option><option value="price_desc">Highest price first</option></select></div>
 <div><label for="retailer">Prioritise a store in web searches</label><select id="retailer"><option>All stores</option><option>Scorptec</option><option>Centre Com</option><option>PCCaseGear</option><option>Mwave</option><option>Umart</option><option>JW Computers</option><option>Computer Alliance</option><option>PLE Computers</option><option>MSY</option><option>PCByte</option><option>Amazon Australia</option></select></div>
 </div>
-<button class="btn" id="priceSearchButton" onclick="priceSearch()">Search Australian prices</button><p id="priceResult" class="muted" aria-live="polite"></p><div id="priceResults" class="price-results"></div><button class="btn secondary" id="loadMorePricesButton" onclick="loadMorePrices()" hidden>Load more listings</button>
-<div class="card" style="margin-top:14px"><h3>Search more Australian stores</h3><p class="muted">Open the same model search across more stores and price comparison websites. Retailer pages show their own current stock and delivery rules.</p><div id="retailerSearchLinks" class="retailer-links"></div></div>
-<div class="notice">Lianex results are cached listings, not live checkout quotes. Some eBay listings include last-recorded shipping and delivery windows, but those figures are not postcode-specific. Use your postcode with each retailer and confirm the final delivered price at checkout.</div></div><div class="ad-slot" aria-label="Advertisement space"><span class="ad-slot-label">ADVERTISEMENT</span><strong>PartPilot ad space</strong><span>Reserved for future sponsored content</span></div></section>
+<button class="btn" id="priceSearchButton" onclick="priceSearch()">Search Australian prices</button><p id="priceResult" class="muted" aria-live="polite"></p><div id="priceResults" class="price-results"></div><div class="notice">Item prices exclude delivery. Offers expire after five minutes. Check the final price and stock for your location at checkout.</div>
+<details class="card" style="margin-top:14px"><summary>Search other stores manually</summary><p class="muted">These external searches may include other models and unavailable items. Check delivery with the store using your postcode.</p><div id="retailerSearchLinks" class="retailer-links"></div></details>
+</div><div class="ad-slot" aria-label="Advertisement space"><span class="ad-slot-label">ADVERTISEMENT</span><strong>PartPilot ad space</strong><span>Reserved for future sponsored content</span></div></section>
 
 
 <section id="donate" class="panel"><div class="card"><div class="eyebrow">Support PartPilot</div><h2>Support development</h2><p class="muted">PartPilot is independently developed by a solo developer. Every donation helps support development, improvements and the ongoing costs of keeping the app running.</p><div class="donation-options"><button type="button" class="btn secondary donation-choice" onclick="selectDonation(1)">$1</button><button type="button" class="btn secondary donation-choice" onclick="selectDonation(5)">$5</button><button type="button" class="btn secondary donation-choice" onclick="selectDonation(10)">$10</button><button type="button" class="btn secondary donation-choice" onclick="selectDonation(20)">$20</button><button type="button" class="btn secondary donation-choice" onclick="selectDonation(50)">$50</button><button type="button" class="btn secondary donation-choice" onclick="selectDonation(100)">$100</button><button type="button" class="btn secondary donation-choice" onclick="selectDonation(500)">$500</button><button type="button" class="btn secondary donation-choice" onclick="selectDonation(1000)">$1000</button></div><label for="customDonation">Custom amount (AUD)</label><input id="customDonation" type="number" min="1" max="1000" step="1" placeholder="Enter $1 to $1000" oninput="selectCustomDonation()"><p id="donateStatus" class="small">Select a donation amount.</p><button class="btn" id="donateButton" onclick="processDonation()">Continue to secure payment</button><div class="notice">Payments are securely processed by Stripe. Stripe verifies successful payments before they appear in supporter rankings. Returning to PartPilot does not by itself confirm a payment.</div></div><div class="card donation-leaderboard">
@@ -208,6 +206,9 @@ main{max-width:1180px;padding-top:8px}.hero{position:relative;overflow:hidden;pa
 <p>PartPilot hardware research and ratings. PC Part Dataset by Doc Oliver, sourced from PCPartPicker. <a href="https://github.com/docyx/pc-part-dataset">Dataset</a></p>
 <p><a href="https://techfuelhq.com/tools/pc-builder/">TechFuelHQ PC Builder Parts Dataset</a> and <a href="https://pricify.ai">Pricify (pricify.ai)</a> under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>
 <pre id="datasetLicence"></pre></details>
+<details class="card source-notes"><summary>Performance and stock sources</summary>
+<p><a href="https://opendata.blender.org/benchmarks/query/?blender_version=4.5.0&amp;group_by=device_name">Blender Open Data</a> · Blender 4.5 rendering medians, 17 December 2026. At least five tests per device. A family result is shared across board variants. Gaming performance can differ.</p>
+<p>Price discovery uses <a href="https://pricedrift.com.au/data/">PriceDrift</a> and selected stores. PartPilot checks linked product pages before showing new, in-stock offers. Delivery costs are separate.</p></details>
 <div class="ad-slot" aria-label="Advertisement space">
 <span class="ad-slot-label">ADVERTISEMENT</span>
 <strong>PartPilot ad space</strong>
@@ -275,26 +276,43 @@ function escapeHTML(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;',
 function findPart(id){const value=(document.getElementById(id)?.value||'').trim().toLowerCase();if(!value)return null;return PARTS.find(p=>p.type===id&&p.name.toLowerCase()===value&&((id!=='cpu'&&id!=='gpu')||(p.productSegment==='desktop'&&p.researchStatus==='researched')))||null;}
 function parseRam(text){const s=(text||'').toLowerCase();if(/ddr5/.test(s))return 'DDR5';if(/ddr4/.test(s))return 'DDR4';return null;}
 function updateCompatibility(){
-  const box=document.getElementById('compatibility');if(!box)return;
+  renderCompatibility(document.getElementById('compatibility'),{});
+}
+function renderCompatibility(box,replacements){
+  if(!box)return;
   const ids=['cpu','gpu','motherboard','ram','cooler','storage','psu','case','fans','monitor','networking','peripherals','audio','webcam','ups','captureCard'];
   const values=Object.fromEntries(ids.map(id=>[id,(document.getElementById(id)?.value||'').trim()]));
-  const parts=Object.fromEntries(ids.map(id=>[id,findPart(id)]));
+  const parts=Object.fromEntries(ids.map(id=>[id,{...findPart(id),...directory.get(id,values[id])?.spec}]));
+  for(const [id,replacement] of Object.entries(replacements)){
+    if(id!=='cpu'&&id!=='gpu')continue;
+    values[id]=replacement.name;
+    parts[id]={...replacement,...directory.get(id,replacement.name)?.spec};
+  }
   const rows=[];
   function add(title,msg,status){rows.push(`<div class="check-row"><strong class="${status}">${escapeHTML(title)}</strong>${escapeHTML(msg)}</div>`);}
   const cpuSocket=parts.cpu?.socket||null;
   const boardSocket=parts.motherboard?.socket||null;
+  if(parts.motherboard.source) add('Manufacturer specifications', [boardSocket,parts.motherboard.ram,parts.motherboard.slots+' DIMM slots',parts.motherboard.max+'GB maximum'].join(' · '),'check-ok');
+  if(parts.ram.sticks && parts.motherboard.slots && parts.ram.sticks>parts.motherboard.slots) add('Memory slots','This kit has more modules than the board has slots.','check-bad');
+  if(parts.ram.capacity && parts.motherboard.max && parts.ram.capacity>parts.motherboard.max) add('Memory capacity','This kit exceeds the listed motherboard capacity.','check-bad');
+  const clearance=parts.case.clearance||parts.case.gpuClearance;
+  if(parts.gpu.length && clearance) {
+    const fits=parts.gpu.length<=clearance;
+    add('Graphics card length',parts.gpu.length+'mm card · '+clearance+'mm case clearance. '+(fits?'Check radiator and cable clearance.':'Card exceeds the listed limit.'),fits?'check-warn':'check-bad');
+  }
   if(values.cpu||values.motherboard){
     if(cpuSocket&&boardSocket)add('CPU and motherboard',cpuSocket===boardSocket?`Socket match: ${cpuSocket}. Exact BIOS support still needs manufacturer confirmation.`:`Socket mismatch: CPU ${cpuSocket}, motherboard ${boardSocket}.` ,cpuSocket===boardSocket?'check-ok':'check-bad');
     else add('CPU and motherboard','Socket could not be confirmed from exact catalogue specifications for both components.','check-warn');
   }
   const ramType=parts.ram?.ram||parseRam(values.ram),boardRam=parts.motherboard?.ram||null;
   if(values.ram||values.motherboard){
-    if(ramType&&boardRam){const ok=boardRam==='DDR4/DDR5'||ramType===boardRam;add('RAM generation',ok?`${ramType} matches the board catalogue entry.`:`RAM is ${ramType}; this board entry specifies ${boardRam}.`,ok?'check-ok':'check-bad');}
+    if(ramType&&boardRam){const ok=boardRam==='DDR4/DDR5'||ramType===boardRam;add('RAM generation',ok?`${ramType} matches the board catalogue entry.`:`RAM is ${ramType}. This board entry specifies ${boardRam}.`,ok?'check-ok':'check-bad');}
     else add('RAM generation','Verify DDR generation, DIMM type and memory QVL against the exact motherboard model.','check-warn');
   }
   if(values.gpu||values.psu){
     const watts=parts.psu?.watts||Number((values.psu.match(/(\d{3,4})\s*w/i)||[])[1]||0),minimum=parts.gpu?.minPsu;
-    if(watts&&minimum)add('GPU and PSU',watts>=minimum?`${watts}W listed PSU meets the GPU catalogue's ${minimum}W suggested minimum; check connectors and transient load.`:`${watts}W is below the GPU catalogue's ${minimum}W suggested minimum.`,watts>=minimum?'check-ok':'check-bad');
+    const basis=parts.gpu.source?'GPU manufacturer':'catalogue';
+    if(watts&&minimum)add('GPU and PSU',watts>=minimum?`${watts}W listed PSU meets the ${basis}'s ${minimum}W suggested minimum. Check connectors and transient load.`:`${watts}W is below the ${basis}'s ${minimum}W suggested minimum.`,watts>=minimum?'check-ok':'check-bad');
     else add('GPU and PSU','Exact GPU power draw, PSU capacity and required connectors need confirmation.','check-warn');
   }
   if(values.cooler||values.cpu){
@@ -321,90 +339,6 @@ function updateCompatibility(){
 
 
 
-window.partPilotPriceScores = window.partPilotPriceScores || {};
-function updateUpgradeRoleTags(groupId) {
-  const entries=Object.entries(window.partPilotPriceScores[groupId]||{});
-  const priced=entries.filter(([,v])=>Number.isFinite(v.price)&&v.price>0);
-  if(priced.length<2)return;
-  const max=priced.reduce((a,b)=>a[1].score>=b[1].score?a:b);
-  const value=priced.reduce((a,b)=>(a[1].score/a[1].price)>=(b[1].score/b[1].price)?a:b);
-  const cheap=priced.reduce((a,b)=>a[1].price<=b[1].price?a:b);
-  priced.forEach(([id])=>{const tag=document.getElementById(id);if(!tag)return;tag.textContent=id===max[0]?"Maximum performance":id===value[0]?"Best price / performance":id===cheap[0]?"Cheapest worthwhile":"Alternative upgrade";});
-}
-function loadUpgradeBestPrice(id, model, groupId, score, roleTagId) {
-  const target = document.getElementById(id);
-  if (!target) return;
-
-  const postcode = document.getElementById("postcode")?.value.trim() || "";
-  const priceParams = new URLSearchParams({ q: model });
-  if (postcode) priceParams.set("postcode", postcode);
-
-  fetch(API_BASE + "/prices?" + priceParams.toString(), {
-    headers: { "Accept": "application/json" }
-  })
-  .then(response => {
-    if (!response.ok) throw new Error("Price lookup failed");
-    return response.json();
-  })
-  .then(data => {
-    if (data.match !== "all_terms") {
-      if (target.isConnected) target.textContent = "No exact cached price match";
-      return;
-    }
-
-    const products = Array.isArray(data.products) ? data.products : [];
-    const summary = window.PartPilotPriceRanking?.summarise(products, {
-      postcodeProvided: /^\d{4}$/.test(postcode),
-      shippingIsPostcodeSpecific: data.shippingIsPostcodeSpecific === true
-    });
-
-    if (!target.isConnected) return;
-
-    if (!summary || !summary.lowestItem) {
-      target.textContent = "Price unavailable";
-      return;
-    }
-
-    const formatAUD = value => new Intl.NumberFormat("en-AU", {
-      style: "currency",
-      currency: "AUD"
-    }).format(value);
-
-    if (!summary.lowestDelivered) {
-      const reason = !/^\d{4}$/.test(postcode)
-        ? "Enter a 4-digit postcode to compare delivered prices."
-        : "Postcode-specific shipping is not confirmed, so delivered-price ranking is withheld.";
-
-      target.textContent =
-        "Lowest item price: " + formatAUD(summary.lowestItem.itemPrice) +
-        ". " + reason;
-      return;
-    }
-
-    const lowest = summary.lowestDelivered;
-    target.textContent =
-      "Lowest confirmed delivered price: " +
-      formatAUD(lowest.deliveredPrice) +
-      " (" + formatAUD(lowest.itemPrice) + " item + " +
-      formatAUD(lowest.shippingPrice) + " shipping)";
-
-    if (groupId && roleTagId) {
-      window.partPilotPriceScores[groupId] =
-        window.partPilotPriceScores[groupId] || {};
-      window.partPilotPriceScores[groupId][roleTagId] = {
-        score: Number(score) || 0,
-        price: lowest.deliveredPrice
-      };
-      updateUpgradeRoleTags(groupId);
-    }
-  })
-  .catch(() => {
-    if (target.isConnected) {
-      target.textContent = "Price unavailable";
-    }
-  });
-}
-
 function selectUpgradeForPriceSearch(model) {
   const input = document.getElementById("product");
 
@@ -413,6 +347,7 @@ function selectUpgradeForPriceSearch(model) {
   showTab("prices");
 
   input.value = model;
+  document.getElementById("searchCategory").value = "all";
 
   const results = document.getElementById("priceResults");
   if (results) results.innerHTML = "";
@@ -441,16 +376,13 @@ function renderLocalRecommendations(result, selected, budget, mode, missing) {
   }
 
   let html = '<div class="upgrade-recommendations">';
-  window.partPilotPriceScores = {};
   window.partPilotUpgradeCandidates = {};
   window.partPilotSelectedUpgrades = {};
 
   let optionCounter = 0;
-  let groupCounter = 0;
   let compatibilityCandidateCounter = 0;
 
   groups.forEach(group => {
-    const groupId = "recommendation-group-" + (++groupCounter);
     const options = group.options || [];
 
     if (!options.length) return;
@@ -478,7 +410,7 @@ function renderLocalRecommendations(result, selected, budget, mode, missing) {
         "case fans": "fans", fans: "fans", monitor: "monitors",
         networking: "networking", peripherals: "peripherals", audio: "audio", webcam: "webcams", ups: "ups", "ups / battery backup": "ups", "capture card": "captureCards", capturecard: "captureCards"
       };
-      catalogue = db[catalogueMap[categoryKey]] || [];
+      catalogue = (db[catalogueMap[categoryKey]] || []).filter(item => Boolean(item.benchmark) === Boolean(option.details?.benchmark));
 
       const maximum = catalogue.length
         ? Math.max(...catalogue.map(item => Number(item.score) || 0))
@@ -491,7 +423,7 @@ function renderLocalRecommendations(result, selected, budget, mode, missing) {
 
       const percentage = Math.round(rating * 10);
 
-      const id = "upgrade-price-" + (++optionCounter);
+      optionCounter++;
       const roleTagId = "upgrade-role-" + optionCounter;
 
       const encodedModel = encodeURIComponent(model).replace(/'/g, "%27");
@@ -509,27 +441,22 @@ function renderLocalRecommendations(result, selected, budget, mode, missing) {
 
       html += '<div class="check-row" style="margin-top:12px;padding:12px">';
 
-      const roleLabels = { maximum_performance: 'Maximum performance', best_price_performance: 'Best balanced option · price pending', cheapest_worthwhile: 'Budget upgrade candidate · price pending' };
+      const roleLabels = { maximum_performance: 'Maximum performance', best_price_performance: 'Balanced performance step', cheapest_worthwhile: 'Smaller performance step' };
       html += '<span class="role-tag" id="' + roleTagId + '">' + esc(roleLabels[option.role] || option.role || 'Upgrade option') + '</span>';
       html += '<strong>' + esc(model) + '</strong>';
 
       html += '<div style="display:flex;align-items:center;gap:8px;margin-top:9px">';
-      html += '<span style="font-size:13px">Performance rating</span>';
-      html += '<b>' + rating.toFixed(1) + '/10</b>';
+      html += '<span style="font-size:13px">'+(option.details?.benchmark?'Blender 4.5 rendering':'Catalogue rating')+'</span>';
+      html += '<b>' + (option.details?.benchmark?performance+' samples/min · +'+option.renderGain+'%':rating.toFixed(1)+'/10') + '</b>';
       html += '</div>';
 
       html += '<div style="height:8px;background:#263650;border-radius:8px;overflow:hidden;margin:7px 0 12px">';
       html += '<div style="height:100%;width:' + percentage + '%;background:#35bd83;border-radius:8px"></div>';
       html += '</div>';
 
-      html += '<div style="font-size:13px;margin-bottom:12px">';
-      html += '<b>Lowest listed price:</b> ';
-      html += '<span id="' + id + '">Checking prices...</span>';
-      html += '</div>';
-
       html += '<button type="button" class="btn" onclick="selectUpgradeForPriceSearch(decodeURIComponent(\'' +
         encodedModel + '\'))">';
-      html += 'Compare prices';
+      html += 'Check in-stock prices';
       html += '</button>';
 
       if (compatibilityCandidateId) {
@@ -544,15 +471,13 @@ function renderLocalRecommendations(result, selected, budget, mode, missing) {
 
       html += '</div>';
 
-      // Look up the lowest available Australian catalogue price.
-      setTimeout(() => loadUpgradeBestPrice(id, model, groupId, performance, roleTagId), 0);
     });
 
     html += '</details>';
   });
 
   html += '</div>';
-  html += '<div id="upgradeSelectionPanel" class="notice" style="margin-top:14px"><strong>Compatibility request</strong><p>Select a researched CPU or GPU above to prepare a structured request. No request is sent to a server.</p></div>';
+  html += '<div id="upgradeSelectionPanel" class="notice" style="margin-top:14px"><strong>Compatibility request</strong><p>Select a CPU or GPU to check it against your saved parts on this device.</p></div>';
 
   const warnings = Array.isArray(result.compatibilityWarnings)
     ? result.compatibilityWarnings
@@ -597,9 +522,11 @@ function renderUpgradeSelectionPanel() {
 
   panel.innerHTML =
     '<strong>Selected replacements</strong><ul>' + list + '</ul>' +
-    '<button type="button" class="btn" onclick="prepareCompatibilityRequestPreview()">Prepare compatibility request</button>' +
+    '<div id="replacementChecks"></div>' +
+    '<button type="button" class="btn" onclick="prepareCompatibilityRequestPreview()">Preview technical details</button>' +
     '<button type="button" class="btn secondary" style="margin-top:8px" onclick="clearCompatibilitySelection()">Clear selection</button>' +
-    '<p class="muted" style="font-size:12px;margin-top:9px">This prepares a local request preview only. It does not contact the compatibility API.</p>';
+    '<p class="muted" style="font-size:12px;margin-top:9px">Only the selected replacements change in this preview. Your saved PC stays the same.</p>';
+  renderCompatibility(document.getElementById('replacementChecks'),selected);
 }
 
 function toggleCompatibilityCandidate(id) {
@@ -960,11 +887,11 @@ const PARTPILOT_RETAILERS=[
 ];
 const PARTPILOT_PRICE_TRACKERS=[['StaticICE','staticice.com.au'],['DropHawk','drophawk.net'],['PriceDrift','pricedrift.com.au']];
 function retailerSearchUrl(domain,query){return 'https://www.google.com/search?q='+encodeURIComponent('site:'+domain+' '+query);}
-function renderRetailerSearchLinks(query,focus,postcode){
+function renderRetailerSearchLinks(query,focus){
   const root=document.getElementById('retailerSearchLinks');if(!root)return;
   const stores=[...PARTPILOT_RETAILERS];
   if(focus&&focus!=='All stores'){stores.sort((a,b)=>a[0]===focus?-1:b[0]===focus?1:0);}
-  const storeQuery=query+(postcode?' delivery shipping to '+postcode:'');
+  const storeQuery=query;
   const links=[
     `<a href="https://www.pcpartscout.net/" target="_blank" rel="noopener"><b>PCPartScout</b> · compare 7 Australian PC retailers ↗</a>`,
     `<a href="https://drophawk.net/" target="_blank" rel="noopener"><b>DropHawk</b> · PC component price tracking ↗</a>`,
@@ -975,81 +902,5 @@ function renderRetailerSearchLinks(query,focus,postcode){
   ];
   root.innerHTML=links.join('');
 }
-function money(value,currency='AUD'){
-  if(value==null||value==='')return null;
-  const n=typeof value==='number'?value:Number(String(value).replace(/[^0-9.]/g,''));
-  return Number.isFinite(n)&&n>=0?new Intl.NumberFormat('en-AU',{style:'currency',currency}).format(n):String(value);
-}
-let currentPartPilotSearch=null;
-let currentPartPilotOffset=0;
-function renderPriceProduct(p,postcode){
-  const title=p.title||p.name||'Product listing';
-  const priceRaw=p.price??p.displayed_price??p.amount??p.current_price;
-  const currency=p.currency||'AUD';
-  const priceText=money(priceRaw,currency)||'Price unavailable';
-  const shippingRaw=p.shipping?.cost??p.shipping?.price??p.shipping_cost??p.delivery_price;
-  const shippingText=shippingRaw==null?null:money(shippingRaw,p.shipping?.currency||currency);
-  const priceNumber=priceRaw==null?null:Number(String(priceRaw).replace(/[^0-9.]/g,''));
-  const shippingNumber=shippingRaw==null?null:Number(String(shippingRaw).replace(/[^0-9.]/g,''));
-  const itemPlusShipping=Number.isFinite(priceNumber)&&Number.isFinite(shippingNumber)?money(priceNumber+shippingNumber,currency):null;
-  const marketplace=p.marketplace||p.provider||'Marketplace not supplied';
-  const availability=p.availability|| (p.in_stock===true?'In stock':p.in_stock===false?'Out of stock':'Stock not confirmed');
-  const condition=p.condition||'Condition not supplied';
-  const shippingLine=shippingText?`Last-recorded shipping: ${escapeHTML(shippingText)} · not postcode-specific`:`Shipping not supplied for this listing`;
-  const delivery=p.shipping?.min_delivery&&p.shipping?.max_delivery?` · delivery window ${escapeHTML(String(p.shipping.min_delivery).slice(0,10))}–${escapeHTML(String(p.shipping.max_delivery).slice(0,10))}`:'';
-  const captured=p.shipping?.captured_at||p.updated_at||null;
-  const checked=captured?` · captured ${escapeHTML(String(captured).slice(0,10))}`:'';
-  const safeLink=window.PartPilotPriceRanking?.safeProductUrl(p)||null;
-  const linkMarkup=safeLink
-    ? `<a href="${escapeHTML(safeLink)}" target="_blank" rel="noopener noreferrer">View listing on ${escapeHTML(new URL(safeLink).hostname)} ↗</a>`
-    : `<span class="price-meta">No trusted HTTPS retailer link supplied</span>`;
-  return `<article class="price-card"><h3>${escapeHTML(title)}</h3><div class="price-value">${escapeHTML(priceText)}</div><div class="price-meta">${escapeHTML(marketplace)} · ${escapeHTML(String(availability))} · ${escapeHTML(String(condition))}</div><div class="price-meta">${shippingLine}${delivery}${checked}</div>${itemPlusShipping?`<div class="price-meta"><b>Item + last-recorded shipping: ${escapeHTML(itemPlusShipping)}</b></div>`:''}${linkMarkup}</article>`;
-}
-async function fetchPricePage(offset,append){
-  const status=document.getElementById('priceResult'),out=document.getElementById('priceResults'),btn=document.getElementById('priceSearchButton'),more=document.getElementById('loadMorePricesButton');
-  if(!currentPartPilotSearch)return;
-  const state=currentPartPilotSearch;
-  if(!append){out.innerHTML='';more.hidden=true;}
-  status.textContent=append?'Loading more cached listings…':'Searching the Australian cached catalogue…';
-  if(!append){btn.disabled=true;btn.textContent='Searching…';}
-  more.disabled=true;
-  const params=new URLSearchParams({q:state.q,limit:'50',offset:String(offset),sort:state.sort});
-  if(state.postcode)params.set('postcode',state.postcode);
-  if(state.category&&state.category!=='all')params.set('category',state.category);
-  if(state.marketplace)params.set('marketplace',state.marketplace);
-  if(state.freshness)params.set('fresher_than',state.freshness);
-  try{
-    const response=await fetch(API_BASE+'/prices?'+params.toString(),{headers:{'Accept':'application/json'}});
-    const data=await response.json();
-    if(!response.ok)throw new Error(data.error||'Price source returned HTTP '+response.status);
-    const products=Array.isArray(data.products)?data.products:[];
-    if(!append)out.innerHTML='';
-    if(products.length)out.insertAdjacentHTML('beforeend',products.map(p=>renderPriceProduct(p,state.postcode)).join(''));
-    currentPartPilotOffset=(Number(data.offset)||offset)+products.length;
-    more.hidden=!data.hasMore;
-    const matchText=data.match==='partial'?'Closest matches only, not exact model hits.':data.match==='all_terms'?'All search terms matched.':'Search returned no exact-match label.';
-    if(!products.length){status.textContent=data.message||'No matching products are currently in the cached catalogue. Search the retailer links below.';}
-    else status.textContent=`${data.count||products.length} cached listing(s) on this page · ${matchText}${state.postcode?' · postcode '+state.postcode+' saved for retailer delivery checks':''}. Prices may be stale; confirm stock and delivery at checkout.`;
-    if(data.shippingIsPostcodeSpecific===false&&state.postcode)status.textContent+=' Cached shipping data is not postcode-specific.';
-  }catch(error){
-    if(!append)out.innerHTML=`<div class="empty-state">The cached product catalogue could not be reached. Use the store and comparison searches below. ${escapeHTML(error.message)}</div>`;
-    status.textContent='Cached catalogue search failed. Wider retailer searches are still available below.';
-    more.hidden=true;
-  }finally{
-    btn.disabled=false;btn.textContent='Search Australian prices';more.disabled=false;
-  }
-}
-function priceSearch(){
-  const q=document.getElementById('product').value.trim();
-  const postcode=(document.getElementById('postcode')?.value||'').trim();
-  if(!q){document.getElementById('priceResult').textContent='Enter a component or exact model first.';return;}
-  if(postcode&&!/^\d{4}$/.test(postcode)){document.getElementById('priceResult').textContent='Enter a valid 4-digit Australian postcode, or leave it blank.';return;}
-  if(postcode)localStorage.setItem('partpilot-postcode',postcode);
-  currentPartPilotSearch={q,postcode,category:document.getElementById('searchCategory')?.value||'all',marketplace:document.getElementById('marketplace')?.value||'',sort:document.getElementById('sortOrder')?.value||'best_match',freshness:document.getElementById('freshness')?.value||'',focus:document.getElementById('retailer')?.value||'All stores'};
-  renderRetailerSearchLinks(q,currentPartPilotSearch.focus,postcode);
-  currentPartPilotOffset=0;
-  fetchPricePage(0,false);
-}
-function loadMorePrices(){if(currentPartPilotSearch)fetchPricePage(currentPartPilotOffset,true);}
 </script>
 </body></html>

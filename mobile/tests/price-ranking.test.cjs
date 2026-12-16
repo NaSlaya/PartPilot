@@ -98,16 +98,10 @@ test("offers without a usable item price are excluded", () => {
   assert.equal(result.lowestDelivered.deliveredPrice, 250);
 });
 
-test("upgrade price lookup requires postcode-specific shipping before it updates price rankings", () => {
-  const start = html.indexOf("function loadUpgradeBestPrice(");
-  const end = html.indexOf("\nfunction selectUpgradeForPriceSearch", start);
-  assert.ok(start >= 0 && end > start, "price lookup function should exist");
-
-  const lookup = html.slice(start, end);
-  assert.match(lookup, /PartPilotPriceRanking\?\.summarise/);
-  assert.match(lookup, /postcodeProvided:\s*\/\^\\d\{4\}\$\/\.test\(postcode\)/);
-  assert.match(lookup, /shippingIsPostcodeSpecific:\s*data\.shippingIsPostcodeSpecific\s*===\s*true/);
-  assert.match(lookup, /lowestDelivered/);
+test("upgrade and price screens use the same on-demand verification, with shipping excluded", () => {
+  assert.match(html,/function selectUpgradeForPriceSearch[^]*?priceSearch\(\)/);
+  assert.doesNotMatch(html,/loadUpgradeBestPrice|fresher_than|fetch\(API_BASE\s*\+\s*["']\/prices/);
+  assert.match(html,/Item prices exclude delivery/);
 });
 
 test("HTML generator embeds the price-ranking helper after the hardware engine", () => {
@@ -163,13 +157,9 @@ test("safe product links accept only root-relative Lianex permalinks", () => {
   assert.equal(ranking.safeProductUrl({ permalink: "/\\attacker.example/path" }), null);
 });
 
-test("HTML product cards use the validated URL helper and noreferrer", () => {
-  const start = html.indexOf("function renderPriceProduct(");
-  const end = html.indexOf("\nasync function fetchPricePage(", start);
-  assert.ok(start >= 0 && end > start, "product renderer should exist");
-  const renderer = html.slice(start, end);
-  assert.match(renderer, /PartPilotPriceRanking\?\.safeProductUrl\(p\)/);
-  assert.match(renderer, /rel="noopener noreferrer"/);
-  assert.match(renderer, /No trusted HTTPS retailer link supplied/);
-  assert.doesNotMatch(renderer, /href=".*escapeHTML\(link\)/);
+test("only checked offers have a safe external link on price cards", () => {
+  const live = fs.readFileSync(path.join(mobileRoot, "assets", "live-prices.js"), "utf8");
+  assert.match(live, /PartPilotPriceRanking\?\.safeProductUrl\(p\)/);
+  assert.match(live, /rel="noopener noreferrer"/);
+  assert.match(generator, /assets\/live-prices\.js/);
 });

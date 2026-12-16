@@ -25,7 +25,7 @@ const modules=[
   'window.PARTPILOT_DESKTOP='+desktop+';\nwindow.PARTPILOT_PRESETS='+js(preset)+';\nwindow.PARTPILOT_HARDWARE_DB='+js(db)+';',
   read('assets/desktop-search.js'),
   'window.PartPilotDirectory.attachRatings(window.PARTPILOT_HARDWARE_DB);',
-  read('assets/hardware-engine.js'),ranking,read('assets/retailer-offer.js'),read('assets/catalogue-ui.js')
+  read('assets/hardware-engine.js'),ranking,read('assets/retailer-offer.js'),read('assets/catalogue-ui.js'),read('assets/live-prices.js')
 ].map(script).join('\n');
 const html=template.replace(marker,()=>modules);
 const [start,end]=html.split(desktop);

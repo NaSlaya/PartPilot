@@ -12,6 +12,7 @@ import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 
 const API = "https://partpilot-api.wrightmax119.workers.dev";
 const KEY = "partpilot_session";
+const lookupOffers = require("./src/market.js").service(fetch);
 
 GoogleSignin.configure({
   webClientId: "797135212484-llii0jq3l0fos0qhpa3bn21dqqrej8bl.apps.googleusercontent.com",
@@ -30,6 +31,7 @@ async function json(response: Response): Promise<any> {
 
 export default function App() {
   const mainRef = useRef<any>(null);
+  const priceJobs = useRef(0);
   const browserRef = useRef<any>(null);
 
   const [browserUrl, setBrowserUrl] = useState<string | null>(null);
@@ -273,6 +275,30 @@ export default function App() {
         onMessage={async (event) => {
           try {
             const message = JSON.parse(event.nativeEvent.data);
+            if (message?.type === "priceSearch") {
+              if (!/^(https:\/\/partpilot\.invalid\/?|about:blank)$/.test(event.nativeEvent.url)) return;
+              const {id, q, category, mpn} = message;
+              if (!Number.isSafeInteger(id) || id < 1 || typeof q !== "string" || q.length > 180) return;
+              const reply = (data: unknown) => {
+                const payload = JSON.stringify({id, data}).replace(/</g, "\\u003c")
+                  .replace(/\u2028/g, "\\u2028").replace(/\u2029/g, "\\u2029");
+                mainRef.current?.injectJavaScript("window.partPilotPrices?.(" + payload + ");true;");
+              };
+              if (priceJobs.current >= 2) {
+                reply({products: [], message: "Two checks are still running. Try again shortly."});
+                return;
+              }
+              priceJobs.current++;
+              try {
+                reply(await lookupOffers({q, category: typeof category === "string" ? category.slice(0,32) : "all",
+                  mpn: typeof mpn === "string" ? mpn.slice(0,100) : ""}));
+              } catch {
+                reply({products: [], message: "Couldn’t reach the stores. Please check your connection and retry."});
+              } finally {
+                priceJobs.current--;
+              }
+              return;
+            }
             if (message?.type === "prepareUpgradeCheck") {
               try {
                 const request = createUpgradeCheckRequestFromWebViewMessage(message);
