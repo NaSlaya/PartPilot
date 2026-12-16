@@ -79,3 +79,18 @@ test('each repeat search checks retailer stock and price again and rejects missi
   assert.deepEqual((await lookup(query)).products,[]);
   assert.equal(ticks,10);
 });
+test('React Native request construction keeps the exact feed and listing URLs',async()=>{
+  const {Request}=require('whatwg-fetch');
+  let count=0;
+  const lookup=service(async (address,options)=>{
+    const request=new Request(address,options);
+    count++;
+    assert.equal(request.credentials,'omit');
+    assert.match(request.headers.get('cache-control'),/no-cache/);
+    return {url:request.url,status:200,headers:new Headers(),text:async()=>address.endsWith('.csv')?feed:page()};
+  },()=>now);
+  const result=await lookup({q:'RTX 5070'});
+  assert.equal(result.products.length,1);
+  assert.equal(result.products[0].url,url);
+  assert.equal(count,2);
+});

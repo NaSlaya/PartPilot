@@ -175,7 +175,9 @@ function service(fetcher,clock=Date.now) {
     const abort=new AbortController();
     const timer=setTimeout(()=>abort.abort(),feed?12000:8000);
     try{
-      const resp=await fetcher(url,{signal:abort.signal,credentials:'omit',cache:'no-store',redirect:'error',headers:{'Cache-Control':'no-cache','Accept':feed?'text/csv, application/json':'text/html'}});
+      // React Native's whatwg-fetch appends a timestamp to the URL for the cache option.
+      // Keep the original address intact for redirect checks and require revalidation via HTTP.
+      const resp=await fetcher(url,{signal:abort.signal,credentials:'omit',redirect:'error',headers:{'Cache-Control':'no-cache, no-store','Pragma':'no-cache','Accept':feed?'text/csv, application/json':'text/html'}});
       if(resp.status!==200 || resp.redirected || resp.url!==url)throw Error('Link unavailable');
       const date=Date.parse(resp.headers.get('date')||'');
       if(!feed&&((Number.isFinite(date)&&Math.abs(clock()-date)>ageLimit)||Number(resp.headers.get('age')||0)*1000>ageLimit))throw Error('Stale page');
