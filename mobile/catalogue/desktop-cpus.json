@@ -1,0 +1,482 @@
+[
+  {
+    "id": "techfuelhq-cpu-r5-9600x",
+    "name": "AMD Ryzen 5 9600X",
+    "manufacturer": "AMD",
+    "productSegment": "desktop",
+    "researchStatus": "researched",
+    "socket": "AM5",
+    "coreCount": 6,
+    "threadCount": 12,
+    "tdpWatts": 65,
+    "boostClockGHz": 5.4,
+    "maxMemoryType": "DDR5",
+    "specificationSources": [
+      "https://github.com/iBlessi/pc-builder-parts/blob/bf3a2c62b9fd1354c6e4425d35ad0d327d9f6304/pc-builder-parts.json#cpu-r5-9600x"
+    ]
+  },
+  {
+    "id": "techfuelhq-cpu-r7-9700x",
+    "name": "AMD Ryzen 7 9700X",
+    "manufacturer": "AMD",
+    "productSegment": "desktop",
+    "researchStatus": "researched",
+    "socket": "AM5",
+    "coreCount": 8,
+    "threadCount": 16,
+    "tdpWatts": 65,
+    "boostClockGHz": 5.5,
+    "maxMemoryType": "DDR5",
+    "specificationSources": [
+      "https://github.com/iBlessi/pc-builder-parts/blob/bf3a2c62b9fd1354c6e4425d35ad0d327d9f6304/pc-builder-parts.json#cpu-r7-9700x"
+    ]
+  },
+  {
+    "id": "techfuelhq-cpu-r7-9800x3d",
+    "name": "AMD Ryzen 7 9800X3D",
+    "manufacturer": "AMD",
+    "productSegment": "desktop",
+    "researchStatus": "researched",
+    "socket": "AM5",
+    "coreCount": 8,
+    "threadCount": 16,
+    "tdpWatts": 120,
+    "boostClockGHz": 5.2,
+    "maxMemoryType": "DDR5",
+    "specificationSources": [
+      "https://github.com/iBlessi/pc-builder-parts/blob/bf3a2c62b9fd1354c6e4425d35ad0d327d9f6304/pc-builder-parts.json#cpu-r7-9800x3d"
+    ]
+  },
+  {
+    "id": "techfuelhq-cpu-r9-9900x",
+    "name": "AMD Ryzen 9 9900X",
+    "manufacturer": "AMD",
+    "productSegment": "desktop",
+    "researchStatus": "researched",
+    "socket": "AM5",
+    "coreCount": 12,
+    "threadCount": 24,
+    "tdpWatts": 120,
+    "boostClockGHz": 5.6,
+    "maxMemoryType": "DDR5",
+    "specificationSources": [
+      "https://github.com/iBlessi/pc-builder-parts/blob/bf3a2c62b9fd1354c6e4425d35ad0d327d9f6304/pc-builder-parts.json#cpu-r9-9900x"
+    ]
+  },
+  {
+    "id": "techfuelhq-cpu-i5-14600k",
+    "name": "Intel Core i5-14600K",
+    "manufacturer": "Intel",
+    "productSegment": "desktop",
+    "researchStatus": "researched",
+    "socket": "LGA1700",
+    "coreCount": 14,
+    "threadCount": 20,
+    "tdpWatts": 181,
+    "boostClockGHz": 5.3,
+    "maxMemoryType": "DDR5",
+    "specificationSources": [
+      "https://github.com/iBlessi/pc-builder-parts/blob/bf3a2c62b9fd1354c6e4425d35ad0d327d9f6304/pc-builder-parts.json#cpu-i5-14600k"
+    ]
+  },
+  {
+    "id": "techfuelhq-cpu-cu7-265k",
+    "name": "Intel Core Ultra 7 265K",
+    "manufacturer": "Intel",
+    "productSegment": "desktop",
+    "researchStatus": "researched",
+    "socket": "LGA1851",
+    "coreCount": 20,
+    "threadCount": 20,
+    "tdpWatts": 250,
+    "boostClockGHz": 5.5,
+    "maxMemoryType": "DDR5",
+    "specificationSources": [
+      "https://github.com/iBlessi/pc-builder-parts/blob/bf3a2c62b9fd1354c6e4425d35ad0d327d9f6304/pc-builder-parts.json#cpu-cu7-265k"
+    ]
+  },
+  {
+    "id": "techfuelhq-amd-ryzen-9-9950x3d2-dual-edition",
+    "name": "AMD Ryzen 9 9950X3D2 Dual Edition",
+    "manufacturer": "AMD",
+    "productSegment": "desktop",
+    "researchStatus": "researched",
+    "socket": "AM5",
+    "coreCount": 16,
+    "threadCount": 32,
+    "tdpWatts": 200,
+    "boostClockGHz": 5.6,
+    "maxMemoryType": "DDR5",
+    "specificationSources": [
+      "https://github.com/iBlessi/pc-builder-parts/blob/bf3a2c62b9fd1354c6e4425d35ad0d327d9f6304/pc-builder-parts.json#amd-ryzen-9-9950x3d2-dual-edition"
+    ]
+  },
+  {
+    "id": "techfuelhq-amd-ryzen-9-9950x3d",
+    "name": "AMD Ryzen 9 9950X3D",
+    "manufacturer": "AMD",
+    "productSegment": "desktop",
+    "researchStatus": "researched",
+    "socket": "AM5",
+    "coreCount": 16,
+    "threadCount": 32,
+    "tdpWatts": 170,
+    "boostClockGHz": 5.7,
+    "maxMemoryType": "DDR5",
+    "specificationSources": [
+      "https://github.com/iBlessi/pc-builder-parts/blob/bf3a2c62b9fd1354c6e4425d35ad0d327d9f6304/pc-builder-parts.json#amd-ryzen-9-9950x3d"
+    ]
+  },
+  {
+    "id": "techfuelhq-amd-ryzen-9-9950x",
+    "name": "AMD Ryzen 9 9950X",
+    "manufacturer": "AMD",
+    "productSegment": "desktop",
+    "researchStatus": "researched",
+    "socket": "AM5",
+    "coreCount": 16,
+    "threadCount": 32,
+    "tdpWatts": 170,
+    "boostClockGHz": 5.7,
+    "maxMemoryType": "DDR5",
+    "specificationSources": [
+      "https://github.com/iBlessi/pc-builder-parts/blob/bf3a2c62b9fd1354c6e4425d35ad0d327d9f6304/pc-builder-parts.json#amd-ryzen-9-9950x"
+    ]
+  },
+  {
+    "id": "techfuelhq-amd-ryzen-9-9900x3d",
+    "name": "AMD Ryzen 9 9900X3D",
+    "manufacturer": "AMD",
+    "productSegment": "desktop",
+    "researchStatus": "researched",
+    "socket": "AM5",
+    "coreCount": 12,
+    "threadCount": 24,
+    "tdpWatts": 120,
+    "boostClockGHz": 5.5,
+    "maxMemoryType": "DDR5",
+    "specificationSources": [
+      "https://github.com/iBlessi/pc-builder-parts/blob/bf3a2c62b9fd1354c6e4425d35ad0d327d9f6304/pc-builder-parts.json#amd-ryzen-9-9900x3d"
+    ]
+  },
+  {
+    "id": "techfuelhq-amd-ryzen-7-9850x3d",
+    "name": "AMD Ryzen 7 9850X3D",
+    "manufacturer": "AMD",
+    "productSegment": "desktop",
+    "researchStatus": "researched",
+    "socket": "AM5",
+    "coreCount": 8,
+    "threadCount": 16,
+    "tdpWatts": 120,
+    "boostClockGHz": 5.6,
+    "maxMemoryType": "DDR5",
+    "specificationSources": [
+      "https://github.com/iBlessi/pc-builder-parts/blob/bf3a2c62b9fd1354c6e4425d35ad0d327d9f6304/pc-builder-parts.json#amd-ryzen-7-9850x3d"
+    ]
+  },
+  {
+    "id": "techfuelhq-cpu-intel-core-ultra-9-285k",
+    "name": "Intel Core Ultra 9 285K",
+    "manufacturer": "Intel",
+    "productSegment": "desktop",
+    "researchStatus": "researched",
+    "socket": "LGA1851",
+    "coreCount": 24,
+    "threadCount": 24,
+    "tdpWatts": 250,
+    "boostClockGHz": 5.7,
+    "maxMemoryType": "DDR5",
+    "specificationSources": [
+      "https://github.com/iBlessi/pc-builder-parts/blob/bf3a2c62b9fd1354c6e4425d35ad0d327d9f6304/pc-builder-parts.json#cpu-intel-core-ultra-9-285k"
+    ]
+  },
+  {
+    "id": "techfuelhq-cpu-intel-core-ultra-7-265kf",
+    "name": "Intel Core Ultra 7 265KF",
+    "manufacturer": "Intel",
+    "productSegment": "desktop",
+    "researchStatus": "researched",
+    "socket": "LGA1851",
+    "coreCount": 20,
+    "threadCount": 20,
+    "tdpWatts": 250,
+    "boostClockGHz": 5.5,
+    "maxMemoryType": "DDR5",
+    "specificationSources": [
+      "https://github.com/iBlessi/pc-builder-parts/blob/bf3a2c62b9fd1354c6e4425d35ad0d327d9f6304/pc-builder-parts.json#cpu-intel-core-ultra-7-265kf"
+    ]
+  },
+  {
+    "id": "techfuelhq-cpu-intel-core-ultra-5-245kf",
+    "name": "Intel Core Ultra 5 245KF",
+    "manufacturer": "Intel",
+    "productSegment": "desktop",
+    "researchStatus": "researched",
+    "socket": "LGA1851",
+    "coreCount": 14,
+    "threadCount": 14,
+    "tdpWatts": 159,
+    "boostClockGHz": 5.2,
+    "maxMemoryType": "DDR5",
+    "specificationSources": [
+      "https://github.com/iBlessi/pc-builder-parts/blob/bf3a2c62b9fd1354c6e4425d35ad0d327d9f6304/pc-builder-parts.json#cpu-intel-core-ultra-5-245kf"
+    ]
+  },
+  {
+    "id": "techfuelhq-cpu-intel-core-ultra-5-225f",
+    "name": "Intel Core Ultra 5 225F",
+    "manufacturer": "Intel",
+    "productSegment": "desktop",
+    "researchStatus": "researched",
+    "socket": "LGA1851",
+    "coreCount": 10,
+    "threadCount": 10,
+    "tdpWatts": 65,
+    "boostClockGHz": 4.9,
+    "maxMemoryType": "DDR5",
+    "specificationSources": [
+      "https://github.com/iBlessi/pc-builder-parts/blob/bf3a2c62b9fd1354c6e4425d35ad0d327d9f6304/pc-builder-parts.json#cpu-intel-core-ultra-5-225f"
+    ]
+  },
+  {
+    "id": "techfuelhq-cpu-intel-core-ultra-5-225",
+    "name": "Intel Core Ultra 5 225",
+    "manufacturer": "Intel",
+    "productSegment": "desktop",
+    "researchStatus": "researched",
+    "socket": "LGA1851",
+    "coreCount": 10,
+    "threadCount": 10,
+    "tdpWatts": 65,
+    "boostClockGHz": 4.9,
+    "maxMemoryType": "DDR5",
+    "specificationSources": [
+      "https://github.com/iBlessi/pc-builder-parts/blob/bf3a2c62b9fd1354c6e4425d35ad0d327d9f6304/pc-builder-parts.json#cpu-intel-core-ultra-5-225"
+    ]
+  },
+  {
+    "id": "techfuelhq-cpu-intel-core-i7-14700k",
+    "name": "Intel Core i7-14700K",
+    "manufacturer": "Intel",
+    "productSegment": "desktop",
+    "researchStatus": "researched",
+    "socket": "LGA1700",
+    "coreCount": 20,
+    "threadCount": 28,
+    "tdpWatts": 253,
+    "boostClockGHz": 5.6,
+    "maxMemoryType": "DDR5",
+    "specificationSources": [
+      "https://github.com/iBlessi/pc-builder-parts/blob/bf3a2c62b9fd1354c6e4425d35ad0d327d9f6304/pc-builder-parts.json#cpu-intel-core-i7-14700k"
+    ]
+  },
+  {
+    "id": "techfuelhq-cpu-intel-core-i7-14700kf",
+    "name": "Intel Core i7-14700KF",
+    "manufacturer": "Intel",
+    "productSegment": "desktop",
+    "researchStatus": "researched",
+    "socket": "LGA1700",
+    "coreCount": 20,
+    "threadCount": 28,
+    "tdpWatts": 253,
+    "boostClockGHz": 5.6,
+    "maxMemoryType": "DDR5",
+    "specificationSources": [
+      "https://github.com/iBlessi/pc-builder-parts/blob/bf3a2c62b9fd1354c6e4425d35ad0d327d9f6304/pc-builder-parts.json#cpu-intel-core-i7-14700kf"
+    ]
+  },
+  {
+    "id": "techfuelhq-cpu-intel-core-i9-14900k",
+    "name": "Intel Core i9-14900K",
+    "manufacturer": "Intel",
+    "productSegment": "desktop",
+    "researchStatus": "researched",
+    "socket": "LGA1700",
+    "coreCount": 24,
+    "threadCount": 32,
+    "tdpWatts": 253,
+    "boostClockGHz": 6,
+    "maxMemoryType": "DDR5",
+    "specificationSources": [
+      "https://github.com/iBlessi/pc-builder-parts/blob/bf3a2c62b9fd1354c6e4425d35ad0d327d9f6304/pc-builder-parts.json#cpu-intel-core-i9-14900k"
+    ]
+  },
+  {
+    "id": "techfuelhq-cpu-intel-core-i9-14900kf",
+    "name": "Intel Core i9-14900KF",
+    "manufacturer": "Intel",
+    "productSegment": "desktop",
+    "researchStatus": "researched",
+    "socket": "LGA1700",
+    "coreCount": 24,
+    "threadCount": 32,
+    "tdpWatts": 253,
+    "boostClockGHz": 6,
+    "maxMemoryType": "DDR5",
+    "specificationSources": [
+      "https://github.com/iBlessi/pc-builder-parts/blob/bf3a2c62b9fd1354c6e4425d35ad0d327d9f6304/pc-builder-parts.json#cpu-intel-core-i9-14900kf"
+    ]
+  },
+  {
+    "id": "techfuelhq-amd-ryzen-9-7950x3d",
+    "name": "AMD Ryzen 9 7950X3D",
+    "manufacturer": "AMD",
+    "productSegment": "desktop",
+    "researchStatus": "researched",
+    "socket": "AM5",
+    "coreCount": 16,
+    "threadCount": 32,
+    "tdpWatts": 120,
+    "boostClockGHz": 5.7,
+    "maxMemoryType": "DDR5",
+    "specificationSources": [
+      "https://github.com/iBlessi/pc-builder-parts/blob/bf3a2c62b9fd1354c6e4425d35ad0d327d9f6304/pc-builder-parts.json#amd-ryzen-9-7950x3d"
+    ]
+  },
+  {
+    "id": "techfuelhq-amd-ryzen-9-7950x",
+    "name": "AMD Ryzen 9 7950X",
+    "manufacturer": "AMD",
+    "productSegment": "desktop",
+    "researchStatus": "researched",
+    "socket": "AM5",
+    "coreCount": 16,
+    "threadCount": 32,
+    "tdpWatts": 170,
+    "boostClockGHz": 5.7,
+    "maxMemoryType": "DDR5",
+    "specificationSources": [
+      "https://github.com/iBlessi/pc-builder-parts/blob/bf3a2c62b9fd1354c6e4425d35ad0d327d9f6304/pc-builder-parts.json#amd-ryzen-9-7950x"
+    ]
+  },
+  {
+    "id": "techfuelhq-amd-ryzen-9-7900x",
+    "name": "AMD Ryzen 9 7900X",
+    "manufacturer": "AMD",
+    "productSegment": "desktop",
+    "researchStatus": "researched",
+    "socket": "AM5",
+    "coreCount": 12,
+    "threadCount": 24,
+    "tdpWatts": 170,
+    "boostClockGHz": 5.6,
+    "maxMemoryType": "DDR5",
+    "specificationSources": [
+      "https://github.com/iBlessi/pc-builder-parts/blob/bf3a2c62b9fd1354c6e4425d35ad0d327d9f6304/pc-builder-parts.json#amd-ryzen-9-7900x"
+    ]
+  },
+  {
+    "id": "techfuelhq-amd-ryzen-9-7900",
+    "name": "AMD Ryzen 9 7900",
+    "manufacturer": "AMD",
+    "productSegment": "desktop",
+    "researchStatus": "researched",
+    "socket": "AM5",
+    "coreCount": 12,
+    "threadCount": 24,
+    "tdpWatts": 65,
+    "boostClockGHz": 5.4,
+    "maxMemoryType": "DDR5",
+    "specificationSources": [
+      "https://github.com/iBlessi/pc-builder-parts/blob/bf3a2c62b9fd1354c6e4425d35ad0d327d9f6304/pc-builder-parts.json#amd-ryzen-9-7900"
+    ]
+  },
+  {
+    "id": "techfuelhq-amd-ryzen-7-7800x3d",
+    "name": "AMD Ryzen 7 7800X3D",
+    "manufacturer": "AMD",
+    "productSegment": "desktop",
+    "researchStatus": "researched",
+    "socket": "AM5",
+    "coreCount": 8,
+    "threadCount": 16,
+    "tdpWatts": 120,
+    "boostClockGHz": 5,
+    "maxMemoryType": "DDR5",
+    "specificationSources": [
+      "https://github.com/iBlessi/pc-builder-parts/blob/bf3a2c62b9fd1354c6e4425d35ad0d327d9f6304/pc-builder-parts.json#amd-ryzen-7-7800x3d"
+    ]
+  },
+  {
+    "id": "techfuelhq-amd-ryzen-7-7700x",
+    "name": "AMD Ryzen 7 7700X",
+    "manufacturer": "AMD",
+    "productSegment": "desktop",
+    "researchStatus": "researched",
+    "socket": "AM5",
+    "coreCount": 8,
+    "threadCount": 16,
+    "tdpWatts": 105,
+    "boostClockGHz": 5.4,
+    "maxMemoryType": "DDR5",
+    "specificationSources": [
+      "https://github.com/iBlessi/pc-builder-parts/blob/bf3a2c62b9fd1354c6e4425d35ad0d327d9f6304/pc-builder-parts.json#amd-ryzen-7-7700x"
+    ]
+  },
+  {
+    "id": "techfuelhq-amd-ryzen-5-7600x",
+    "name": "AMD Ryzen 5 7600X",
+    "manufacturer": "AMD",
+    "productSegment": "desktop",
+    "researchStatus": "researched",
+    "socket": "AM5",
+    "coreCount": 6,
+    "threadCount": 12,
+    "tdpWatts": 105,
+    "boostClockGHz": 5.3,
+    "maxMemoryType": "DDR5",
+    "specificationSources": [
+      "https://github.com/iBlessi/pc-builder-parts/blob/bf3a2c62b9fd1354c6e4425d35ad0d327d9f6304/pc-builder-parts.json#amd-ryzen-5-7600x"
+    ]
+  },
+  {
+    "id": "techfuelhq-amd-ryzen-5-7600",
+    "name": "AMD Ryzen 5 7600",
+    "manufacturer": "AMD",
+    "productSegment": "desktop",
+    "researchStatus": "researched",
+    "socket": "AM5",
+    "coreCount": 6,
+    "threadCount": 12,
+    "tdpWatts": 65,
+    "boostClockGHz": 5.1,
+    "maxMemoryType": "DDR5",
+    "specificationSources": [
+      "https://github.com/iBlessi/pc-builder-parts/blob/bf3a2c62b9fd1354c6e4425d35ad0d327d9f6304/pc-builder-parts.json#amd-ryzen-5-7600"
+    ]
+  },
+  {
+    "id": "techfuelhq-amd-ryzen-7-8700g",
+    "name": "AMD Ryzen 7 8700G",
+    "manufacturer": "AMD",
+    "productSegment": "desktop",
+    "researchStatus": "researched",
+    "socket": "AM5",
+    "coreCount": 8,
+    "threadCount": 16,
+    "tdpWatts": 65,
+    "boostClockGHz": 5.1,
+    "maxMemoryType": "DDR5",
+    "specificationSources": [
+      "https://github.com/iBlessi/pc-builder-parts/blob/bf3a2c62b9fd1354c6e4425d35ad0d327d9f6304/pc-builder-parts.json#amd-ryzen-7-8700g"
+    ]
+  },
+  {
+    "id": "techfuelhq-amd-ryzen-5-8600g",
+    "name": "AMD Ryzen 5 8600G",
+    "manufacturer": "AMD",
+    "productSegment": "desktop",
+    "researchStatus": "researched",
+    "socket": "AM5",
+    "coreCount": 6,
+    "threadCount": 12,
+    "tdpWatts": 65,
+    "boostClockGHz": 5,
+    "maxMemoryType": "DDR5",
+    "specificationSources": [
+      "https://github.com/iBlessi/pc-builder-parts/blob/bf3a2c62b9fd1354c6e4425d35ad0d327d9f6304/pc-builder-parts.json#amd-ryzen-5-8600g"
+    ]
+  }
+]

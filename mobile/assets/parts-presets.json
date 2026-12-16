@@ -1,0 +1,627 @@
+[
+  {
+    "type": "cpu",
+    "name": "AMD Ryzen 5 5600",
+    "socket": "AM4",
+    "ram": "DDR4",
+    "tdp": 65
+  },
+  {
+    "type": "cpu",
+    "name": "AMD Ryzen 5 5600X",
+    "socket": "AM4",
+    "ram": "DDR4",
+    "tdp": 65
+  },
+  {
+    "type": "cpu",
+    "name": "AMD Ryzen 7 5700X",
+    "socket": "AM4",
+    "ram": "DDR4",
+    "tdp": 65
+  },
+  {
+    "type": "cpu",
+    "name": "AMD Ryzen 7 5800X3D",
+    "socket": "AM4",
+    "ram": "DDR4",
+    "tdp": 105
+  },
+  {
+    "type": "cpu",
+    "name": "AMD Ryzen 9 5900X",
+    "socket": "AM4",
+    "ram": "DDR4",
+    "tdp": 105
+  },
+  {
+    "type": "cpu",
+    "name": "AMD Ryzen 9 5950X",
+    "socket": "AM4",
+    "ram": "DDR4",
+    "tdp": 105
+  },
+  {
+    "type": "cpu",
+    "name": "AMD Ryzen 5 7500F",
+    "socket": "AM5",
+    "ram": "DDR5",
+    "tdp": 65
+  },
+  {
+    "type": "cpu",
+    "name": "AMD Ryzen 5 7600",
+    "socket": "AM5",
+    "ram": "DDR5",
+    "tdp": 65
+  },
+  {
+    "type": "cpu",
+    "name": "AMD Ryzen 5 7600X",
+    "socket": "AM5",
+    "ram": "DDR5",
+    "tdp": 105
+  },
+  {
+    "type": "cpu",
+    "name": "AMD Ryzen 7 7700",
+    "socket": "AM5",
+    "ram": "DDR5",
+    "tdp": 65
+  },
+  {
+    "type": "cpu",
+    "name": "AMD Ryzen 7 7700X",
+    "socket": "AM5",
+    "ram": "DDR5",
+    "tdp": 105
+  },
+  {
+    "type": "cpu",
+    "name": "AMD Ryzen 7 7800X3D",
+    "socket": "AM5",
+    "ram": "DDR5",
+    "tdp": 120
+  },
+  {
+    "type": "cpu",
+    "name": "AMD Ryzen 7 9800X3D",
+    "socket": "AM5",
+    "ram": "DDR5",
+    "tdp": 120
+  },
+  {
+    "type": "cpu",
+    "name": "AMD Ryzen 9 7900X",
+    "socket": "AM5",
+    "ram": "DDR5",
+    "tdp": 170
+  },
+  {
+    "type": "cpu",
+    "name": "AMD Ryzen 9 7950X",
+    "socket": "AM5",
+    "ram": "DDR5",
+    "tdp": 170
+  },
+  {
+    "type": "cpu",
+    "name": "AMD Ryzen 9 9950X",
+    "socket": "AM5",
+    "ram": "DDR5",
+    "tdp": 170
+  },
+  {
+    "type": "cpu",
+    "name": "Intel Core i5-12400F",
+    "socket": "LGA1700",
+    "ram": "DDR4/DDR5",
+    "tdp": 65
+  },
+  {
+    "type": "cpu",
+    "name": "Intel Core i5-12600K",
+    "socket": "LGA1700",
+    "ram": "DDR4/DDR5",
+    "tdp": 125
+  },
+  {
+    "type": "cpu",
+    "name": "Intel Core i7-12700K",
+    "socket": "LGA1700",
+    "ram": "DDR4/DDR5",
+    "tdp": 125
+  },
+  {
+    "type": "cpu",
+    "name": "Intel Core i5-13400F",
+    "socket": "LGA1700",
+    "ram": "DDR4/DDR5",
+    "tdp": 65
+  },
+  {
+    "type": "cpu",
+    "name": "Intel Core i5-13600K",
+    "socket": "LGA1700",
+    "ram": "DDR4/DDR5",
+    "tdp": 125
+  },
+  {
+    "type": "cpu",
+    "name": "Intel Core i7-13700K",
+    "socket": "LGA1700",
+    "ram": "DDR4/DDR5",
+    "tdp": 125
+  },
+  {
+    "type": "cpu",
+    "name": "Intel Core i5-14400F",
+    "socket": "LGA1700",
+    "ram": "DDR4/DDR5",
+    "tdp": 65
+  },
+  {
+    "type": "cpu",
+    "name": "Intel Core i5-14600K",
+    "socket": "LGA1700",
+    "ram": "DDR4/DDR5",
+    "tdp": 125
+  },
+  {
+    "type": "cpu",
+    "name": "Intel Core i7-14700K",
+    "socket": "LGA1700",
+    "ram": "DDR4/DDR5",
+    "tdp": 125
+  },
+  {
+    "type": "cpu",
+    "name": "Intel Core Ultra 5 245K",
+    "socket": "LGA1851",
+    "ram": "DDR5",
+    "tdp": 125
+  },
+  {
+    "type": "cpu",
+    "name": "Intel Core Ultra 7 265K",
+    "socket": "LGA1851",
+    "ram": "DDR5",
+    "tdp": 125
+  },
+  {
+    "type": "gpu",
+    "name": "NVIDIA GeForce RTX 3060 12GB",
+    "minPsu": 550
+  },
+  {
+    "type": "gpu",
+    "name": "NVIDIA GeForce RTX 3060 Ti",
+    "minPsu": 600
+  },
+  {
+    "type": "gpu",
+    "name": "NVIDIA GeForce RTX 3070",
+    "minPsu": 650
+  },
+  {
+    "type": "gpu",
+    "name": "NVIDIA GeForce RTX 3080",
+    "minPsu": 750
+  },
+  {
+    "type": "gpu",
+    "name": "NVIDIA GeForce RTX 4060",
+    "minPsu": 550
+  },
+  {
+    "type": "gpu",
+    "name": "NVIDIA GeForce RTX 4060 Ti",
+    "minPsu": 550
+  },
+  {
+    "type": "gpu",
+    "name": "NVIDIA GeForce RTX 4070",
+    "minPsu": 650
+  },
+  {
+    "type": "gpu",
+    "name": "NVIDIA GeForce RTX 4070 SUPER",
+    "minPsu": 650
+  },
+  {
+    "type": "gpu",
+    "name": "NVIDIA GeForce RTX 4070 Ti SUPER",
+    "minPsu": 700
+  },
+  {
+    "type": "gpu",
+    "name": "NVIDIA GeForce RTX 4080 SUPER",
+    "minPsu": 750
+  },
+  {
+    "type": "gpu",
+    "name": "NVIDIA GeForce RTX 4090",
+    "minPsu": 850
+  },
+  {
+    "type": "gpu",
+    "name": "NVIDIA GeForce RTX 5060",
+    "minPsu": 550
+  },
+  {
+    "type": "gpu",
+    "name": "NVIDIA GeForce RTX 5070",
+    "minPsu": 650
+  },
+  {
+    "type": "gpu",
+    "name": "NVIDIA GeForce RTX 5070 Ti",
+    "minPsu": 750
+  },
+  {
+    "type": "gpu",
+    "name": "NVIDIA GeForce RTX 5080",
+    "minPsu": 850
+  },
+  {
+    "type": "gpu",
+    "name": "NVIDIA GeForce RTX 5090",
+    "minPsu": 1000
+  },
+  {
+    "type": "gpu",
+    "name": "AMD Radeon RX 6600",
+    "minPsu": 500
+  },
+  {
+    "type": "gpu",
+    "name": "AMD Radeon RX 6650 XT",
+    "minPsu": 550
+  },
+  {
+    "type": "gpu",
+    "name": "AMD Radeon RX 6700 XT",
+    "minPsu": 650
+  },
+  {
+    "type": "gpu",
+    "name": "AMD Radeon RX 6800 XT",
+    "minPsu": 750
+  },
+  {
+    "type": "gpu",
+    "name": "AMD Radeon RX 7600",
+    "minPsu": 550
+  },
+  {
+    "type": "gpu",
+    "name": "AMD Radeon RX 7700 XT",
+    "minPsu": 700
+  },
+  {
+    "type": "gpu",
+    "name": "AMD Radeon RX 7800 XT",
+    "minPsu": 700
+  },
+  {
+    "type": "gpu",
+    "name": "AMD Radeon RX 7900 GRE",
+    "minPsu": 750
+  },
+  {
+    "type": "gpu",
+    "name": "AMD Radeon RX 7900 XT",
+    "minPsu": 750
+  },
+  {
+    "type": "gpu",
+    "name": "AMD Radeon RX 7900 XTX",
+    "minPsu": 800
+  },
+  {
+    "type": "gpu",
+    "name": "AMD Radeon RX 9060 XT",
+    "minPsu": 650
+  },
+  {
+    "type": "gpu",
+    "name": "AMD Radeon RX 9070",
+    "minPsu": 700
+  },
+  {
+    "type": "gpu",
+    "name": "AMD Radeon RX 9070 XT",
+    "minPsu": 750
+  },
+  {
+    "type": "motherboard",
+    "name": "MSI B550 Tomahawk",
+    "socket": "AM4",
+    "ram": "DDR4"
+  },
+  {
+    "type": "motherboard",
+    "name": "MSI MAG B550M Mortar",
+    "socket": "AM4",
+    "ram": "DDR4"
+  },
+  {
+    "type": "motherboard",
+    "name": "ASUS TUF Gaming B550-Plus",
+    "socket": "AM4",
+    "ram": "DDR4"
+  },
+  {
+    "type": "motherboard",
+    "name": "Gigabyte B550 AORUS Elite V2",
+    "socket": "AM4",
+    "ram": "DDR4"
+  },
+  {
+    "type": "motherboard",
+    "name": "MSI X570 Tomahawk WiFi",
+    "socket": "AM4",
+    "ram": "DDR4"
+  },
+  {
+    "type": "motherboard",
+    "name": "MSI B650 Tomahawk WiFi",
+    "socket": "AM5",
+    "ram": "DDR5"
+  },
+  {
+    "type": "motherboard",
+    "name": "ASUS TUF Gaming B650-Plus",
+    "socket": "AM5",
+    "ram": "DDR5"
+  },
+  {
+    "type": "motherboard",
+    "name": "Gigabyte B650 AORUS Elite AX",
+    "socket": "AM5",
+    "ram": "DDR5"
+  },
+  {
+    "type": "motherboard",
+    "name": "ASRock B650M Pro RS",
+    "socket": "AM5",
+    "ram": "DDR5"
+  },
+  {
+    "type": "motherboard",
+    "name": "MSI B850 Gaming Plus WiFi",
+    "socket": "AM5",
+    "ram": "DDR5"
+  },
+  {
+    "type": "motherboard",
+    "name": "ASUS ROG Strix X670E-E",
+    "socket": "AM5",
+    "ram": "DDR5"
+  },
+  {
+    "type": "motherboard",
+    "name": "MSI X870 Tomahawk WiFi",
+    "socket": "AM5",
+    "ram": "DDR5"
+  },
+  {
+    "type": "motherboard",
+    "name": "MSI PRO B660M-A DDR4",
+    "socket": "LGA1700",
+    "ram": "DDR4"
+  },
+  {
+    "type": "motherboard",
+    "name": "MSI PRO B760M-A DDR4",
+    "socket": "LGA1700",
+    "ram": "DDR4"
+  },
+  {
+    "type": "motherboard",
+    "name": "MSI PRO B760-P WiFi DDR5",
+    "socket": "LGA1700",
+    "ram": "DDR5"
+  },
+  {
+    "type": "motherboard",
+    "name": "ASUS TUF Gaming Z790-Plus WiFi",
+    "socket": "LGA1700",
+    "ram": "DDR5"
+  },
+  {
+    "type": "motherboard",
+    "name": "Gigabyte Z790 AORUS Elite AX",
+    "socket": "LGA1700",
+    "ram": "DDR5"
+  },
+  {
+    "type": "motherboard",
+    "name": "ASUS Prime B860-Plus WiFi",
+    "socket": "LGA1851",
+    "ram": "DDR5"
+  },
+  {
+    "type": "motherboard",
+    "name": "MSI MAG Z890 Tomahawk WiFi",
+    "socket": "LGA1851",
+    "ram": "DDR5"
+  },
+  {
+    "type": "ram",
+    "name": "Corsair Vengeance LPX 16GB DDR4"
+  },
+  {
+    "type": "ram",
+    "name": "Corsair Vengeance LPX 32GB DDR4"
+  },
+  {
+    "type": "ram",
+    "name": "Corsair Vengeance 32GB DDR5"
+  },
+  {
+    "type": "ram",
+    "name": "Corsair Vengeance 64GB DDR5"
+  },
+  {
+    "type": "ram",
+    "name": "G.Skill Trident Z Neo 32GB DDR4"
+  },
+  {
+    "type": "ram",
+    "name": "G.Skill Trident Z5 32GB DDR5"
+  },
+  {
+    "type": "ram",
+    "name": "Kingston Fury Beast 16GB DDR4"
+  },
+  {
+    "type": "ram",
+    "name": "Kingston Fury Beast 32GB DDR5"
+  },
+  {
+    "type": "ram",
+    "name": "Crucial Pro 32GB DDR5"
+  },
+  {
+    "type": "cooler",
+    "name": "Thermalright Peerless Assassin 120 SE"
+  },
+  {
+    "type": "cooler",
+    "name": "Thermalright Phantom Spirit 120 SE"
+  },
+  {
+    "type": "cooler",
+    "name": "DeepCool AK400"
+  },
+  {
+    "type": "cooler",
+    "name": "DeepCool AK620"
+  },
+  {
+    "type": "cooler",
+    "name": "Noctua NH-D15"
+  },
+  {
+    "type": "cooler",
+    "name": "Corsair H100i 240mm AIO"
+  },
+  {
+    "type": "cooler",
+    "name": "Arctic Liquid Freezer III 360"
+  },
+  {
+    "type": "storage",
+    "name": "Samsung 990 PRO 1TB NVMe SSD"
+  },
+  {
+    "type": "storage",
+    "name": "Samsung 990 PRO 2TB NVMe SSD"
+  },
+  {
+    "type": "storage",
+    "name": "WD Black SN850X 1TB NVMe SSD"
+  },
+  {
+    "type": "storage",
+    "name": "WD Black SN850X 2TB NVMe SSD"
+  },
+  {
+    "type": "storage",
+    "name": "Crucial P3 Plus 1TB NVMe SSD"
+  },
+  {
+    "type": "storage",
+    "name": "Crucial P3 Plus 2TB NVMe SSD"
+  },
+  {
+    "type": "storage",
+    "name": "Kingston NV2 1TB NVMe SSD"
+  },
+  {
+    "type": "storage",
+    "name": "Seagate Barracuda 2TB HDD"
+  },
+  {
+    "type": "psu",
+    "name": "Corsair RM650e 650W",
+    "watts": 650
+  },
+  {
+    "type": "psu",
+    "name": "Corsair RM750e 750W",
+    "watts": 750
+  },
+  {
+    "type": "psu",
+    "name": "Corsair RM850e 850W",
+    "watts": 850
+  },
+  {
+    "type": "psu",
+    "name": "Corsair RM1000e 1000W",
+    "watts": 1000
+  },
+  {
+    "type": "psu",
+    "name": "MSI MAG A650BN 650W",
+    "watts": 650
+  },
+  {
+    "type": "psu",
+    "name": "MSI MAG A750GL 750W",
+    "watts": 750
+  },
+  {
+    "type": "psu",
+    "name": "be quiet! Pure Power 12 M 850W",
+    "watts": 850
+  },
+  {
+    "type": "psu",
+    "name": "Seasonic Focus GX-750 750W",
+    "watts": 750
+  },
+  {
+    "type": "psu",
+    "name": "Thermaltake Toughpower GF A3 850W",
+    "watts": 850
+  },
+  {
+    "type": "case",
+    "name": "Corsair 4000D Airflow"
+  },
+  {
+    "type": "case",
+    "name": "Corsair 5000D Airflow"
+  },
+  {
+    "type": "case",
+    "name": "NZXT H5 Flow"
+  },
+  {
+    "type": "case",
+    "name": "NZXT H7 Flow"
+  },
+  {
+    "type": "case",
+    "name": "Lian Li Lancool 216"
+  },
+  {
+    "type": "case",
+    "name": "Lian Li Lancool III"
+  },
+  {
+    "type": "case",
+    "name": "Fractal Design Pop Air"
+  },
+  {
+    "type": "case",
+    "name": "Fractal Design North"
+  },
+  {
+    "type": "case",
+    "name": "Montech Air 903 Max"
+  }
+]

@@ -28,13 +28,14 @@
     return unique.map(p=>({model:p.item.name,role:p.role,performanceScore:p.item.score,score:p.item.score,powerDraw:p.item.tdp||null,compatibility,reason:p.reason,details:p.item}));
   }
   function analyse(build, requested) {
-    build=build||{}; requested=(requested||["CPU","GPU"]).map(x=>String(x).toLowerCase());
+    build={...build}; requested=(requested||["CPU","GPU"]).map(x=>String(x).toLowerCase());
     build.capturecard=build.capturecard||build.captureCard||"";
     const knownCpu=findHardware(build.cpu,DB.cpus||[]);
     build.cpuSocket=knownCpu?.socket||"";
     const knownBoard=findHardware(build.motherboard,DB.motherboards||[]);
     build.boardFormFactor=knownBoard?.formFactor||"";
     const result={source:"PartPilot expanded local hardware catalogue",databaseVersion:DB.version,componentsAnalysed:0,componentsRequested:requested.length,possibleBottlenecks:[],componentRecommendations:[],recommendedUpgrades:[],compatibilityWarnings:[],unknownComponents:[]};
+    const psuWatts=findHardware(build.psu,DB.psus||[])?.watts || Number(String(build.psu||'').match(/\b(\d{3,4})\s*w\b/i)?.[1]);
     const defs=[
       {key:"cpu",label:"CPU",list:DB.cpus||[],getCandidates:(cur)=>cur.socket?(DB.cpus||[]).filter(x=>x.productSegment==="desktop"&&x.researchStatus==="researched"&&x.socket===cur.socket):[],compat:"Same verified socket and researched desktop CPUs only. Exact motherboard CPU support and BIOS version still require manufacturer confirmation."},
       {key:"gpu",label:"GPU",list:DB.gpus||[],getCandidates:()=>(DB.gpus||[]).filter(x=>x.productSegment==="desktop"&&x.researchStatus==="researched"&&["desktop_card","desktop_integrated"].includes(x.desktopEligibility)),compat:"Researched desktop GPU shortlist only. Check the exact card's dimensions, PSU wattage, connectors, case clearance and monitor target."},
@@ -60,9 +61,9 @@
       if(current&&(def.key==="cpu"||def.key==="gpu")){
         const researchedDesktop=current.productSegment==="desktop"&&current.researchStatus==="researched";
         const eligibleGpu=def.key!=="gpu"||["desktop_card","desktop_integrated"].includes(current.desktopEligibility);
-        if(!researchedDesktop||!eligibleGpu){
+        if(!researchedDesktop||!eligibleGpu||!Number.isFinite(current.score)){
           result.unknownComponents.push({component:def.label,model,message:"This exact model is not a researched eligible desktop catalogue record; no upgrade recommendation was generated."});
-          result.compatibilityWarnings.push("The exact "+def.label.toLowerCase()+" entry has not passed desktop research eligibility checks. Upgrade recommendations are withheld.");
+          result.compatibilityWarnings.push("This "+def.label+" needs a researched desktop match and a performance rating before upgrades can be ranked.");
           continue;
         }
       }
@@ -77,6 +78,15 @@
       if(current){
         result.componentsAnalysed++;
         if(!candidates.length)candidates=def.getCandidates?def.getCandidates(current,build):[];
+        if(def.key==="gpu") {
+          candidates=candidates.filter(x=>x.desktopEligibility==="desktop_card");
+          if(psuWatts) {
+            candidates=candidates.filter(x=>Number.isFinite(x.minPsu) && x.minPsu<=psuWatts);
+            result.compatibilityWarnings.push("Only GPUs with a listed power supply minimum at or below "+psuWatts+"W are shown. Verify full system demand and connectors.");
+          } else {
+            result.compatibilityWarnings.push("No PSU wattage supplied. This is a performance comparison only.");
+          }
+        }
         const options=chooseThree(current.score||0,candidates,def.compat);
         if(options.length){result.componentRecommendations.push({component:def.label,currentModel:model,options});result.recommendedUpgrades.push(...options.map(x=>({component:def.label,...x})));}
         else result.compatibilityWarnings.push("No higher-scoring "+def.label.toLowerCase()+" option was found in the current catalogue; this does not mean no upgrade exists.");

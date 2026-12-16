@@ -270,7 +270,7 @@ export default function App() {
             setBrowserCanGoBack(false);
           }
         }}
-        onMessage={(event) => {
+        onMessage={async (event) => {
           try {
             const message = JSON.parse(event.nativeEvent.data);
             if (message?.type === "prepareUpgradeCheck") {
@@ -302,6 +302,72 @@ export default function App() {
               message.type === "accountAction" &&
               message.action === "signin"
             ) setError("");
+
+            if (message.type === "donationCheckout") {
+              const amountCents = Number(message.amountCents);
+
+              const reply = (result: any) => {
+                const payload = JSON.stringify(result)
+                  .replace(/</g, "\\u003c")
+                  .replace(/>/g, "\\u003e")
+                  .replace(/&/g, "\\u0026");
+
+                mainRef.current?.injectJavaScript(
+                  `if(window.partPilotDonationResult){window.partPilotDonationResult(${payload});}true;`
+                );
+              };
+
+              if (
+                !Number.isInteger(amountCents) ||
+                amountCents < 100 ||
+                amountCents > 100000
+              ) {
+                reply({ error: "Donation amount must be between $1 and $1000 AUD." });
+              } else {
+                try {
+                  const token = await SecureStore.getItemAsync(KEY);
+
+                  if (!token) {
+                    reply({ error: "Please sign in with Google before donating." });
+                  } else {
+                    const response = await fetch(`${API}/donate`, {
+                      method: "POST",
+                      headers: {
+                        "Content-Type": "application/json",
+                        "Authorization": `Bearer ${token}`
+                      },
+                      body: JSON.stringify({ amountCents })
+                    });
+
+                    const data = await json(response);
+
+                    if (!response.ok) {
+                      throw new Error(data.error || data.message || "Could not create payment session.");
+                    }
+
+                    if (
+                      !data.checkoutUrl ||
+                      typeof data.checkoutUrl !== "string" ||
+                      !data.checkoutUrl.startsWith("https://") ||
+                      new URL(data.checkoutUrl).hostname !== "checkout.stripe.com"
+                    ) {
+                      throw new Error("Stripe did not return a valid checkout link.");
+                    }
+
+                    setBrowserCanGoBack(false);
+                    setBrowserUrl(data.checkoutUrl);
+
+                    mainRef.current?.injectJavaScript(
+                      'if(document.getElementById("donateStatus")){document.getElementById("donateStatus").textContent="Opening secure Stripe checkout...";}if(document.getElementById("donateButton")){document.getElementById("donateButton").disabled=false;document.getElementById("donateButton").textContent="Continue to secure payment";}true;'
+                    );
+                  }
+                } catch (error: any) {
+                  reply({
+                    error: error?.message || "Payment could not be started. Please try again."
+                  });
+                }
+              }
+            }
           } catch {}
         }}
         setSupportMultipleWindows

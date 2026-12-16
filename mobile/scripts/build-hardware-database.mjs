@@ -71,10 +71,15 @@ const allCpuRecords = [
   ...(cpuMaster.records || []),
   ...cpuBatches.flatMap(batch => batch.records || []),
 ];
-const desktopCpus = dedupe(allCpuRecords.filter(record =>
+const worklistCpus = dedupe(allCpuRecords.filter(record =>
   record.productSegment === "desktop" &&
   record.researchStatus === "researched"
 ));
+const cpuNames = new Set(worklistCpus.map(x=>norm(x.name)));
+const additionalCpus = JSON.parse(fs.readFileSync(path.join(root,'catalogue/desktop-cpus.json'),'utf8'))
+  .filter(x=>!cpuNames.has(norm(x.name)) && x.productSegment==='desktop' &&
+    x.researchStatus==='researched' && x.socket && x.coreCount && x.specificationSources?.length);
+const desktopCpus = dedupe([...worklistCpus,...additionalCpus]);
 
 const gpuSource = readJson("desktop-gpu-missing-clock-worklist-upload.json");
 const desktopGpus = dedupe((gpuSource.records || []).filter(record =>
@@ -163,6 +168,8 @@ db.note = "PartPilot local catalogue. CPU and desktop GPU specifications are imp
 db.researchCatalogue = {
   generatedAt: new Date().toISOString(),
   cpuSourceRecords: allCpuRecords.length,
+  additionalCpuSource: "catalogue/desktop-cpus.json",
+  additionalCpuCount: additionalCpus.length,
   researchedDesktopCpus: desktopCpus.length,
   researchedDesktopGpus: desktopGpus.length,
   cpuSourceFiles: sourceFiles.filter(p => p.endsWith(".json") && p.includes("cpu")),
