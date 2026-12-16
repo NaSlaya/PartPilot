@@ -7,8 +7,10 @@
     "start": "expo start",
     "android": "expo start --android",
     "web": "expo start --web",
+    "catalogue:refresh": "node scripts/build-desktop-catalogue.mjs && node scripts/generate-html.mjs",
+    "catalogue:check": "node scripts/generate-html.mjs --check && node --test tests/desktop-catalogue.test.cjs",
     "typecheck": "tsc --noEmit",
-    "test:compatibility": "node --test tests/compatibility-client.test.cjs tests/hardware-normalizer.test.cjs tests/hardware-engine-safety.test.cjs tests/upgrade-bridge.test.cjs tests/price-ranking.test.cjs tests/retailer-offer.test.cjs"
+    "test:compatibility": "node --test tests/compatibility-client.test.cjs tests/hardware-normalizer.test.cjs tests/hardware-engine-safety.test.cjs tests/upgrade-bridge.test.cjs tests/price-ranking.test.cjs tests/retailer-offer.test.cjs tests/market.test.cjs tests/desktop-catalogue.test.cjs"
   },
   "dependencies": {
     "@react-native-google-signin/google-signin": "^17.0.0",

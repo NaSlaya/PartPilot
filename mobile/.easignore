@@ -6,6 +6,7 @@ credentials.json
 *.keystore
 *.log
 .DS_Store
+.catalogue-cache/
 
 # Historical editor backups and local installer/check scripts
 *.backup

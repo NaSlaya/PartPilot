@@ -10,3 +10,4 @@ credentials.json
 *.keystore
 *.log
 .DS_Store
+.catalogue-cache/

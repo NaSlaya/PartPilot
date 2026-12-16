@@ -202,6 +202,18 @@ function runAudit() {
       item.desktopEligibility === "desktop_integrated"
   );
 
+  const extra = JSON.parse(fs.readFileSync(path.join(root,'catalogue/desktop-cpus.json'),'utf8'));
+  const worklistNames = new Set(allCpuRecords.filter(x=>x.id && x.name &&
+    x.productSegment==='desktop' && x.researchStatus==='researched').map(x=>normaliseName(x.name)));
+  const supplement = extra.filter(x=>!worklistNames.has(normaliseName(x.name)));
+  if(catalogue.additionalCpuSource!=='catalogue/desktop-cpus.json' ||
+      catalogue.additionalCpuCount!==supplement.length) fail('Supplemental desktop CPU totals do not match.');
+  for(const x of supplement){
+    const row=researchedCpus.find(r=>r.id===x.id && normaliseName(r.name)===normaliseName(x.name));
+    if(!row || !row.socket || row.socket!==x.socket || row.cores!==x.coreCount ||
+       !row.specificationSources?.length) fail('Missing CPU data for '+x.name);
+  }
+
   if (researchedCpus.length < MIN_RESEARCHED_DESKTOP_CPUS) {
     fail(
       `Imported desktop CPU count is too low: ${researchedCpus.length}; expected at least ${MIN_RESEARCHED_DESKTOP_CPUS}.`

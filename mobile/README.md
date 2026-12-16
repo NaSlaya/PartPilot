@@ -2,6 +2,10 @@
 
 This folder contains the Expo React Native shell and the embedded PartPilot mobile prototype.
 
+## Desktop catalogue
+
+The app includes an offline parts directory. My PC and Prices share the same search. The research button retrieves stored details. Only a smaller set of parts with a supported rating can enter the upgrade comparison. See [sources, scope and refresh instructions](catalogue/README.md).
+
 ## Install and check the mobile project
 
 From the repository root:
@@ -10,6 +14,8 @@ From the repository root:
 cd mobile
 npm ci
 npm run typecheck
+npm run test:compatibility
+npm run catalogue:check
 ```
 
 Start the Expo development server:
