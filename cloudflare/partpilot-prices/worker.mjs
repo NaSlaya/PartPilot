@@ -235,6 +235,16 @@ async function amazonProductPage(asin,q,category,checkedAt,fetcher){
  return parseAmazonProduct(html,url,q,category,checkedAt,core,retailerDiscovery);
  }finally{clearTimeout(timer);}
 }
+function amazonCatalogueQuery(q){
+ const clean=String(q).trim();
+ const cpu=clean.match(/\b\d{4,5}(?:x3d|xt|x|g|ge|kf|ks|k|f)\b/i);
+ const gpu=clean.match(/\b(?:RTX|GTX|RX|ARC)\s*-?\s*\d{3,4}(?:\s+(?:Ti\s+Super|Ti|Super|XTX|XT|GRE))?\b/i);
+ const model=cpu?.[0]||gpu?.[0];
+ return model&&model.toLowerCase()!==clean.toLowerCase()?model:null;
+}
+function canonicalAmazonOffers(raw,asinFor){
+ return raw.map(p=>{const id=asinFor(p.url);return id?{...p,url:"https://www.amazon.com.au/dp/"+id,marketplace:"Amazon Australia",asin:id}:p;});
+}
 export async function search(params,fetcher=(url,options)=>globalThis.fetch(url,options)){
   const q=(params.get("q")||"").trim().slice(0,160);
   if(!q)return {error:"Enter a component model."};
@@ -259,6 +269,19 @@ export async function search(params,fetcher=(url,options)=>globalThis.fetch(url,
       catch(e){const reason=/^HTTP \d{3}$/.test(e?.message)?e.message:e?.name==="AbortError"?"timeout":"source_error";sources.push({name,status:"unavailable",count:0,reason});}
     }));
   }
+  const modelQuery=amazonCatalogueQuery(q);
+  if((!marketplace||marketplace==="amazon")&&modelQuery&&!raw.some(p=>amazonAsin(p.url)&&core.matches(q,p.title,category)&&core.price(p.price)!==null)){
+    const name="Lianex Amazon exact model fallback";
+    try{
+      const u=new URL("https://api.lianex.ai/api/public/search");
+      u.search=new URLSearchParams({q:modelQuery,marketplace:"amazon",currency:"AUD",limit:"50",sort:"best_match",fields:"title,price,currency,condition,image,url,marketplace,provider,availability,updated_at,id,permalink"}).toString();
+      for(const k of ["fresher_than","condition"])if(params.get(k))u.searchParams.set(k,params.get(k));
+      const data=await readJson(u,fetcher);
+      if(!Array.isArray(data.products))throw Error("Invalid Lianex response");
+      const offers=data.products.filter(x=>amazonAsin(x.url)&&core.matches(q,x.title,category)&&core.price(x.price)!==null&&String(x.currency).toUpperCase()==="AUD").map(x=>({...x,source:"Cached marketplace",sourceDetail:"Lianex",liveCheckoutVerified:false,shippingIsPostcodeSpecific:false}));
+      raw.push(...offers);sources.push({name,status:"ok",count:offers.length,kind:"cached"});
+    }catch(e){sources.push({name,status:"unavailable",count:0,kind:"cached",reason:String(e?.message||"source_error").slice(0,80)});}
+  }
   const discovery=await retailerDiscovery.discover(q,category,marketplace,checkedAt,fetcher,core);
   raw.push(...discovery.products);sources.push(...discovery.sources);
   if((!marketplace||marketplace==="amazon")&&!raw.some(x=>x.priceObservation==="live_listing")&&sources.some(x=>x.name==="Amazon AU live listing"&&x.status==="ok")){
@@ -268,10 +291,15 @@ export async function search(params,fetcher=(url,options)=>globalThis.fetch(url,
     raw.push(...offers);if(ids.length)sources.push({name:"Amazon AU product page verification",status:failures&&!offers.length?"unavailable":"ok",count:offers.length,kind:"product_page"});
   }
 
-  const products=core.rank(raw,q,{category,sort,condition,inStock,includeUnavailable:false});
+  const products=core.rank(canonicalAmazonOffers(raw,amazonAsin),q,{category,sort,condition,inStock,includeUnavailable:false});
   const freshness={"24h":86400000,"7d":604800000,"30d":2592000000}[params.get("fresher_than")];
   const filtered=freshness?products.filter(p=>{const n=Date.parse(p.updated_at);return Number.isFinite(n)&&n<=Date.parse(checkedAt)&&Date.parse(checkedAt)-n<=freshness;}):products;
-  return {products:filtered,count:filtered.length,match:filtered.length?"all_terms":"miss",checkedAt,sources:sources.sort((a,b)=>a.name.localeCompare(b.name)),shippingIsPostcodeSpecific:false,liveCheckoutVerified:false,hasMore:false,searchLinks:discovery.links,sourceLimit:"Amazon AU current listing prices where accessible, cached marketplace listings, storefront suggestions and up to 15 discovered product pages. Search links do not imply verified price or stock."};
+  if(!marketplace||marketplace==="amazon"){
+    for(const [name,domain] of [["New Lows","newlows.com.au"],["AIPriceHistory","pricehistoryai.com/au"],["CamelCamelCamel","au.camelcamelcamel.com"],["OzPerks","ozperks.com.au/amazon"],["PriceRadar","priceradar.watch/en/stores/au/amazon"]]){
+      discovery.links.push({title:"Check "+name+" for "+q,url:"https://www.google.com/search?q="+encodeURIComponent("site:"+domain+" "+q),retailer:name,price:null,availability:"unknown",kind:"external_price_history"});
+    }
+  }
+  return {products:filtered,count:filtered.length,match:filtered.length?"all_terms":"miss",checkedAt,sources:sources.sort((a,b)=>a.name.localeCompare(b.name)),shippingIsPostcodeSpecific:false,liveCheckoutVerified:false,hasMore:false,searchLinks:discovery.links,sourceLimit:"Amazon AU current listing prices where accessible, Lianex cached marketplace listings (including exact-model fallback), storefront suggestions and up to 15 discovered product pages. Search links do not imply verified price or stock."};
 }
 export default {async fetch(request,env,ctx){
   const u=new URL(request.url);
@@ -281,7 +309,7 @@ export default {async fetch(request,env,ctx){
   if(u.pathname!=="/prices")return json({error:"Not found"},404);
   const q=(u.searchParams.get("q")||"").trim();
   if(!q||q.length>160)return json({error:"Enter a product name of 1–160 characters."},400);
-  const cacheUrl=new URL(u.origin+"/prices");cacheUrl.searchParams.set("_v","retailers6-amazon-live");
+  const cacheUrl=new URL(u.origin+"/prices");cacheUrl.searchParams.set("_v","retailers7-amazon-catalogue");
   for(const k of ["q","category","marketplace","sort","condition","in_stock","fresher_than"])if(u.searchParams.has(k))cacheUrl.searchParams.set(k,u.searchParams.get(k));
   cacheUrl.searchParams.sort();
   const key=new Request(cacheUrl.href);
