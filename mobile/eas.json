@@ -19,6 +19,13 @@
       "env": {
         "EXPO_PUBLIC_ADMOB_LIVE": "0"
       }
+    },
+    "play": {
+      "extends": "production",
+      "distribution": "store",
+      "android": {
+        "buildType": "app-bundle"
+      }
     }
   }
 }

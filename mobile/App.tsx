@@ -54,7 +54,7 @@ export default function App() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
-  const ads = usePartFinderAds(account?.accountNumber == null ? undefined : String(account.accountNumber), currentTab === "advanced" && !browserUrl);
+  const ads = usePartFinderAds(bootVisible || account?.accountNumber == null ? undefined : String(account.accountNumber), currentTab === "advanced" && !browserUrl);
   const sendAds = () => mainRef.current?.injectJavaScript(
     `window.partFinderAds?.(${JSON.stringify(ads.state)});true;`
   );
@@ -311,7 +311,7 @@ export default function App() {
       <StatusBar barStyle="light-content" />
 
       {account && ads.state.ready && !bootVisible && !browserUrl &&
-        (currentTab === "prices" || currentTab === "upgrade") && <PriceBanner />}
+        (currentTab === "prices" || currentTab === "upgrade") && <PriceBanner onStatus={ads.onBanner} />}
       <WebView
         ref={mainRef}
         source={{ html: partPilotHtml, baseUrl: "https://partpilot.invalid/" }}

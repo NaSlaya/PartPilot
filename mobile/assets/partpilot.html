@@ -917,7 +917,15 @@ root.PartPilotPriceSearch=createPriceSearch([["Scorptec","scorptec.com.au"],["Ce
 <section id="settings" class="panel">
 <div class="card">
 <div class="eyebrow">App preferences</div>
-<h2>Settings</h2><button id="privacyOptions" class="soft" hidden>Ad privacy options</button>
+<h2>Settings</h2>
+<details class="optional">
+  <summary>Advertising</summary>
+  <p id="adMode" class="muted"></p>
+  <p id="bannerStatus" class="muted" role="status"></p>
+  <p id="videoStatus" class="muted"></p>
+  <button type="button" id="retrySetup" class="soft" hidden>Check again</button>
+</details>
+<button id="privacyOptions" class="soft" hidden>Ad privacy options</button>
 <h3>PartFinder account</h3>
 <div id="partPilotSignedOut">
 <p class="muted">Sign in with Google to access your PartFinder account.</p>
@@ -1916,6 +1924,14 @@ function loadMorePrices(){if(currentPartPilotSearch)fetchPricePage(currentPartPi
     $('earn').disabled=!alternative||!ads.ready||ads.busy;
     $('privacyOptions').hidden=!native||!ads.privacy;
     $('retryAds').hidden=!native||ads.ready||!ads.message?.startsWith('Ads are unavailable');
+    $('retrySetup').hidden=$('retryAds').hidden;
+    $('adMode').textContent=ads.live ? 'AdMob · production' : 'AdMob · test mode';
+    $('bannerStatus').textContent=!ads.ready ? (ads.message || 'Checking availability…') :
+      ads.banner==='loaded' ? 'Last banner loaded successfully.' :
+      ads.banner==='unavailable' ? 'No banner was available for the last request.' :
+      'Visit Prices or Upgrade to request a banner.';
+    $('videoStatus').textContent=unlocked ? 'FPS estimates unlocked until '+new Date(ads.until).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}) :
+      ads.ready && ads.message ? ads.message : 'Watch an optional video in Advanced for one hour of FPS estimates.';
     $('adNote').textContent=!native?'FPS estimates unlock with a rewarded video in the Android app. Part comparisons are free here.':
       !alternative?'Choose a build and replacement first.':ads.message||'Optional video. Close early to keep using the free comparison.';
     if(unlocked){
@@ -1926,7 +1942,7 @@ function loadMorePrices(){if(currentPartPilotSearch)fetchPricePage(currentPartPi
   }
   window.partFinderAds=s=>{ads=s;gate();};
   $('earn').onclick=()=>{if(!$('earn').disabled){$('earn').disabled=true;post('fpsReward');}};
-  $('retryAds').onclick=()=>post('retryAds');
+  $('retrySetup').onclick=$('retryAds').onclick=()=>post('retryAds');
   $('privacyOptions').onclick=()=>post('privacyOptions');
   document.addEventListener('visibilitychange',gate);
   $('runFPS').onclick=()=>{

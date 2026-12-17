@@ -11,7 +11,7 @@ const js = ts.transpileModule(src,{fileName:"ads.tsx",compilerOptions:{
 }}).outputText;
 
 // Mock only the boundaries of the native ad hook. No network or ad impressions.
-async function setup(allowed=true) {
+async function setup(allowed=true, release=false) {
   const refs=[],effects=[],listeners=new Map(),store=new Map();
   let state, cursor=0, active=true, shows=0, loads=0;
   const React={
@@ -33,7 +33,7 @@ async function setup(allowed=true) {
     RewardedAdEventType:{LOADED:"load",EARNED_REWARD:"earned"},
     AdEventType:{CLOSED:"close",ERROR:"error"},
     RewardedAd:{createForAdRequest:id=>{
-      assert.equal(id,"test-reward");
+      assert.equal(id,release?"ca-app-pub-4883238234482248/4543924124":"test-reward");
       return {addAdEventListener:(name,fn)=>{listeners.set(name,fn);return ()=>listeners.delete(name)},
         load:()=>loads++,show:async()=>{shows++}};
     }}
@@ -42,10 +42,10 @@ async function setup(allowed=true) {
     "react-native-google-mobile-ads":mockAds,
     "expo-secure-store":{getItemAsync:async k=>store.get(k),setItemAsync:async(k,v)=>store.set(k,v)}};
   const api={};
-  vm.runInNewContext(js,{exports:api,require:n=>mocks[n],__DEV__:false,process:{env:{EXPO_PUBLIC_ADMOB_LIVE:"0"}},setTimeout,clearTimeout});
+  vm.runInNewContext(js,{exports:api,require:n=>mocks[n],__DEV__:false,process:{env:{EXPO_PUBLIC_ADMOB_LIVE:release?"1":"0"}},setTimeout,clearTimeout});
   function render(){cursor=0;return api.usePartFinderAds("104",active)}
   render();await new Promise(resolve=>setImmediate(resolve));
-  return {start:()=>render().reward(),event:name=>listeners.get(name)?.(),
+  return {banner:status=>render().onBanner(status),start:()=>render().reward(),event:name=>listeners.get(name)?.(),
     leave:()=>{active=false;render()},read:()=>({state,shows,loads,store})};
 }
 test("leaving a video early keeps access locked and allows a retry",async()=>{
@@ -75,4 +75,21 @@ test("release uses publisher units and preview overrides production",()=>{
   const units=src.match(/ca-app-pub-\d+\/\d+/g);
   assert.equal(new Set(units).size,2);
   for(const unit of units)assert.equal(unit.split("/")[0],id.split("~")[0]);
+});
+
+test("production selects the publisher unit and tracks the last banner result",async()=>{
+  const h=await setup(true,true);
+  assert.equal(h.read().state.live,true);
+  h.banner("unavailable");assert.equal(h.read().state.banner,"unavailable");
+  h.banner("loaded");assert.equal(h.read().state.banner,"loaded");
+  h.start();assert.equal(h.read().loads,1);h.event("error");
+  const blocked=await setup(false,true);
+  blocked.banner("loaded");assert.equal(blocked.read().state.banner,"idle");
+});
+test("Play release builds an app bundle and standalone production stays APK",()=>{
+  const builds=JSON.parse(read("eas.json")).build;
+  assert.equal(builds.production.android.buildType,"apk");
+  assert.equal(builds.play.android.buildType,"app-bundle");
+  assert.equal(builds.play.distribution,"store");
+  assert.equal(builds.play.extends,"production");
 });
