@@ -9,6 +9,7 @@ test("exact hardware variant matching",()=>{
   assert.equal(c.matches("Ryzen 7 7800X3D","AMD Ryzen 7 7800X3D Gaming PC"),false);
   assert.equal(c.matches("Samsung 990 PRO 2 TB","Samsung 990 PRO 1TB"),false);
   assert.equal(c.matches("Samsung 990 PRO 2 TB","Samsung 990 PRO 2TB SSD"),true);
+  assert.equal(c.matches("Samsung 990 PRO 2TB","Samsung 990 PRO 1TB 2TB 4TB SSD"),false);
   assert.equal(c.matches("RTX 5070","RTX 5070 water block"),false);
 });
 test("safe AUD prices, URLs, condition and stock filters",()=>{

@@ -743,6 +743,8 @@ function createPriceSearch(stores,trackers){
     if(qg.some(x=>!tg.includes(x))||qc.some(x=>!tc.includes(x)))return false;
     if(qg.length&&tg.some(x=>!qg.includes(x)))return false;
     if(qc.length&&tc.some(x=>!qc.includes(x)))return false;
+    const storage=category==="storage"||/\b(?:ssd|nvme|hdd|990 pro|980 pro|970 evo)\b/.test(q)||/\b\d+tb\b/.test(q);
+    if(storage){const caps=s=>new Set([...s.matchAll(/\b(\d+(?:\.\d+)?)(tb|gb)\b/g)].map(m=>Number(m[1])*(m[2]==="tb"?1000:1)));const qc=caps(q),tc=caps(t);if(qc.size===1&&tc.size>1&&[...tc].some(n=>!qc.has(n)))return false;}
     const needed=q.split(" ").filter(x=>!stop.has(x));
     if(!needed.length)return q.split(" ").every(x=>t.split(" ").includes(x));
     const ts=new Set(t.split(" "));
