@@ -1474,7 +1474,7 @@ async function researchSpecifications() {
 
 
 function savePC(){const data={};Object.keys(FIELD_TYPES).forEach(k=>data[k]=document.getElementById(k).value);const status=document.getElementById('saveStatus');try{const serialised=JSON.stringify(data);localStorage.setItem('partpilot-pc',serialised);const postcode=document.getElementById('postcode')?.value.trim()||'';if(postcode)localStorage.setItem('partpilot-postcode',postcode);if(localStorage.getItem('partpilot-pc')!==serialised)throw new Error('Storage verification failed');status.textContent='Saved on this device';}catch(e){status.textContent='Save failed: '+(e&&e.message?e.message:'browser storage is unavailable');}updateCompatibility();}
-(function(){try{const d=JSON.parse(localStorage.getItem('partpilot-pc')||'{}');Object.keys(d).forEach(k=>{if(document.getElementById(k))document.getElementById(k).value=d[k]||'';});const z=localStorage.getItem('partpilot-postcode');if(z&&document.getElementById('postcode'))document.getElementById('postcode').value=z;}catch(e){}setupAutocomplete();updateCompatibility();setupPriceAutocomplete();initAds();})();
+(function(){try{const d=JSON.parse(localStorage.getItem('partpilot-pc')||'{}');Object.keys(d).forEach(k=>{if(document.getElementById(k))document.getElementById(k).value=d[k]||'';});const z=localStorage.getItem('partpilot-postcode');if(z&&document.getElementById('postcode'))document.getElementById('postcode').value=z;}catch(e){}setupAutocomplete();updateCompatibility();setupPriceAutocomplete();if(typeof initAds==='function')initAds();})();
 
 function setupPriceAutocomplete(){
   const input=document.getElementById('product');
