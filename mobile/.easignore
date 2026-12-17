@@ -20,3 +20,13 @@ update-upgrade-recommendations.py
 partpilot-update.js
 partpilot-upgrade-functions.js
 scripts/*.before-*
+
+# Private local configuration
+.env
+.env.*
+!.env.example
+*.p12
+*.p8
+*.pem
+*.key
+*service-account*.json
