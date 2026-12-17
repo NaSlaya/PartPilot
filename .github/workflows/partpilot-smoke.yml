@@ -1,0 +1,39 @@
+name: PartPilot browser and price smoke
+on:
+  push:
+    branches: [partpilot-ui-price-overhaul]
+    paths: ['mobile/**','cloudflare/partpilot-prices/**','.github/workflows/partpilot-smoke.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install isolated browser test tool
+        run: npm install --prefix "$RUNNER_TEMP/partpilot-browser" playwright@1.56.1
+      - name: Install Chromium
+        run: "$RUNNER_TEMP/partpilot-browser/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Exercise the actual mobile HTML
+        run: PARTPILOT_PLAYWRIGHT="$RUNNER_TEMP/partpilot-browser/node_modules/playwright" node mobile/tests/browser-smoke.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: partpilot-price-mobile
+          path: partpilot-price-mobile.png
+          if-no-files-found: ignore
+  live-price-probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check real price sources without secrets
+        run: node cloudflare/partpilot-prices/live-probe.mjs

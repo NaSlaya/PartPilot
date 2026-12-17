@@ -11,7 +11,7 @@ test("partial source failure still returns precise valid offers",async()=>{
  const fetcher=async url=>{
   const u=new URL(url);
   if(u.hostname==="partpilot-api.wrightmax119.workers.dev")return new Response(JSON.stringify({products:[{title:"RTX 5070",price:1099,currency:"AUD",url:"https://scorptec.com.au/a"},{title:"RTX 5070 Ti",price:1,currency:"AUD",url:"https://scorptec.com.au/b"}]}));
-  if(u.hostname==="mwave.com.au")return new Response(JSON.stringify({resources:{results:{products:[{title:"ASUS RTX 5070",price:"999.00",url:"/products/a",available:true}]}}}));
+  if(u.hostname==="www.mwave.com.au")return new Response(JSON.stringify({resources:{results:{products:[{title:"ASUS RTX 5070",price:"999.00",url:"/products/a",available:true}]}}}));
   return new Response("unavailable",{status:503});
  };
  const result=await search(new URLSearchParams({q:"RTX 5070",sort:"price"}),fetcher);

@@ -2,6 +2,8 @@ const test=require("node:test"),assert=require("node:assert/strict"),fs=require(
 require("../assets/price-search.js");const c=globalThis.PartPilotPriceSearch;
 test("exact hardware variant matching",()=>{
   assert.equal(c.matches("RTX 5070","ASUS GeForce RTX 5070 12GB"),true);
+  assert.equal(c.matches("RTX5070Ti","ASUS GeForce RTX 5070 Ti 16GB"),true);
+  assert.equal(c.matches("RTX 5070","ASUS GeForce RTX5070Ti 16GB"),false);
   assert.equal(c.matches("RTX 5070","ASUS GeForce RTX 5070 Ti 16GB"),false);
   assert.equal(c.matches("RX 9070 XT","Sapphire RX 9070 16GB"),false);
   assert.equal(c.matches("Ryzen 7 7800X3D","AMD Ryzen 7 7800X3D Gaming PC"),false);

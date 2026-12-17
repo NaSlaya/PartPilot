@@ -728,7 +728,7 @@ window.PARTPILOT_HARDWARE_DB = {
 /* PartPilot exact-term search and source directory. Shared by WebView and price Worker. */
 (function(root){
 function createPriceSearch(stores,trackers){
-  const normalise=s=>String(s??"").toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g,"").replace(/(\d)\s*(tb|gb|mb|mhz|w|hz)\b/g,"$1$2").replace(/\b(rtx|gtx|rx|arc)\s*[-]?\s*(\d{3,4})/g,"$1 $2").replace(/[^a-z0-9]+/g," ").trim();
+  const normalise=s=>String(s??"").toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g,"").replace(/(\d)\s*(tb|gb|mb|mhz|w|hz)\b/g,"$1$2").replace(/\b(rtx|gtx|rx|arc)\s*[-]?\s*(\d{3,4})\s*(ti\s*super|ti|super|xtx|xt|gre|m)?\b/g,(_,brand,num,suffix)=>brand+" "+num+(suffix?" "+suffix.replace(/\s+/g," "):"")).replace(/[^a-z0-9]+/g," ").trim();
   const gpu=s=>[...normalise(s).matchAll(/\b(rtx|gtx|rx|arc)\s+(\d{3,4})(?:\s+(ti super|ti|super|xtx|xt|gre|m))?\b/g)].map(m=>m[1]+m[2]+(m[3]||"").replace(/ /g,""));
   const cpu=s=>[...normalise(s).matchAll(/\b(\d{4,5}(?:x3d|xt|x|g|ge|f|kf|k|ks|t|hx|hs|h|u|p))\b/g)].map(m=>m[1]);
   const stop=new Set(["the","and","for","with","processor","cpu","gpu","graphics","card","cards","desktop","memory","ram","ssd","drive"]);
@@ -761,10 +761,10 @@ function createPriceSearch(stores,trackers){
   function condition(p){const c=normalise(p.condition),t=normalise(p.title||p.name);
     if(/\b(refurbished|renewed|reconditioned|refurb|open box|ex demo|ex display)\b/.test(c+" "+t))return "refurbished";
     if(/\b(used|pre owned|second hand|secondhand)\b/.test(c+" "+t))return "used";
-    if(/\b(new|brand new)\b/.test(c))return "new";
+    if(/\b(new|brand new)\b/.test(c)||/\bbrand new\b/.test(t))return "new";
     return "unknown";
   }
-  function stock(p){const s=normalise(p.availability||p.stockStatus||"");if(p.in_stock===false||/out of stock|sold out|unavailable/.test(s))return "out_of_stock";if(/pre\s?order|back\s?order/.test(s))return "preorder";if(p.in_stock===true||/^(in stock|available|instock)$/.test(s))return "in_stock";return "unknown";}
+  function stock(p){const s=normalise(p.availability||p.stockStatus||"");if(/pre\s?order|back\s?order/.test(s))return "preorder";if(p.in_stock===false||/out of stock|sold out|unavailable/.test(s))return "out_of_stock";if(p.in_stock===true||/^(in stock|available|instock)$/.test(s))return "in_stock";return "unknown";}
   function clean(raw,query,category="all"){
     if(!raw||typeof raw!=="object")return null;
     const title=String(raw.title||raw.name||"").trim();
@@ -1721,7 +1721,7 @@ function money(value,currency='AUD'){
 }
 let currentPartPilotSearch=null,currentPartPilotOffset=0,priceSearchId=0,activePriceController=null;
 function renderPriceProduct(p,postcode){
-  const safeLink=window.PartPilotPriceSearch.safeUrl(p.url);
+  const safeLink=window.PartPilotPriceRanking?.safeProductUrl(p)&&window.PartPilotPriceSearch.safeUrl(p.url);
   const priceText=money(p.price)||'Price unavailable';
   const stock={in_stock:'In stock',out_of_stock:'Out of stock',preorder:'Preorder / backorder',unknown:'Stock unknown'}[p.availability]||'Stock unknown';
   const condition={new:'New',used:'Used',refurbished:'Refurbished / open box',unknown:'Condition unknown'}[p.condition]||'Condition unknown';
@@ -1771,14 +1771,14 @@ async function fetchPricePage(offset,append){
     out.innerHTML=state.results.map(p=>renderPriceProduct(p,state.postcode)).join('');
     const lowest=state.results.reduce((a,b)=>!a||b.price<a.price?b:a,null);
     status.textContent=state.results.length?state.results.length+' matching offer(s) · lowest listed item price '+money(lowest.price)+'. Shipping and checkout price not verified.': 'No matching offers found in the responding sources. Try a model number or open the wider store searches below.';
-    if(legacy)status.textContent+=' Using the cached catalogue fallback.';
+    if(legacy)status.textContent+=' Using the cached catalogue fallback.';if(!state.results.length)document.getElementById('priceStoreDirectory').open=true;
     renderSourceStatus(data);
     currentPartPilotOffset=(Number(data.offset)||offset)+products.length;
     more.hidden=!(legacy&&data.hasMore&&products.length);
   }catch(error){
     if(requestId!==priceSearchId||controller.signal.aborted)return;
     status.textContent='Price sources are unavailable right now. You can still open the store searches below.';
-    if(!append)out.innerHTML='<div class="empty-state">No price was verified. Try again or check the retailer directly.</div>';
+    if(!append){out.innerHTML='<div class="empty-state">No price was verified. Try again or check the retailer directly.</div>';document.getElementById('priceStoreDirectory').open=true;}
     more.hidden=true;
   }finally{
     if(requestId===priceSearchId){btn.textContent='Compare prices';more.disabled=false;}

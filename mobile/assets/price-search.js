@@ -1,7 +1,7 @@
 /* PartPilot exact-term search and source directory. Shared by WebView and price Worker. */
 (function(root){
 function createPriceSearch(stores,trackers){
-  const normalise=s=>String(s??"").toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g,"").replace(/(\d)\s*(tb|gb|mb|mhz|w|hz)\b/g,"$1$2").replace(/\b(rtx|gtx|rx|arc)\s*[-]?\s*(\d{3,4})/g,"$1 $2").replace(/[^a-z0-9]+/g," ").trim();
+  const normalise=s=>String(s??"").toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g,"").replace(/(\d)\s*(tb|gb|mb|mhz|w|hz)\b/g,"$1$2").replace(/\b(rtx|gtx|rx|arc)\s*[-]?\s*(\d{3,4})\s*(ti\s*super|ti|super|xtx|xt|gre|m)?\b/g,(_,brand,num,suffix)=>brand+" "+num+(suffix?" "+suffix.replace(/\s+/g," "):"")).replace(/[^a-z0-9]+/g," ").trim();
   const gpu=s=>[...normalise(s).matchAll(/\b(rtx|gtx|rx|arc)\s+(\d{3,4})(?:\s+(ti super|ti|super|xtx|xt|gre|m))?\b/g)].map(m=>m[1]+m[2]+(m[3]||"").replace(/ /g,""));
   const cpu=s=>[...normalise(s).matchAll(/\b(\d{4,5}(?:x3d|xt|x|g|ge|f|kf|k|ks|t|hx|hs|h|u|p))\b/g)].map(m=>m[1]);
   const stop=new Set(["the","and","for","with","processor","cpu","gpu","graphics","card","cards","desktop","memory","ram","ssd","drive"]);
@@ -34,10 +34,10 @@ function createPriceSearch(stores,trackers){
   function condition(p){const c=normalise(p.condition),t=normalise(p.title||p.name);
     if(/\b(refurbished|renewed|reconditioned|refurb|open box|ex demo|ex display)\b/.test(c+" "+t))return "refurbished";
     if(/\b(used|pre owned|second hand|secondhand)\b/.test(c+" "+t))return "used";
-    if(/\b(new|brand new)\b/.test(c))return "new";
+    if(/\b(new|brand new)\b/.test(c)||/\bbrand new\b/.test(t))return "new";
     return "unknown";
   }
-  function stock(p){const s=normalise(p.availability||p.stockStatus||"");if(p.in_stock===false||/out of stock|sold out|unavailable/.test(s))return "out_of_stock";if(/pre\s?order|back\s?order/.test(s))return "preorder";if(p.in_stock===true||/^(in stock|available|instock)$/.test(s))return "in_stock";return "unknown";}
+  function stock(p){const s=normalise(p.availability||p.stockStatus||"");if(/pre\s?order|back\s?order/.test(s))return "preorder";if(p.in_stock===false||/out of stock|sold out|unavailable/.test(s))return "out_of_stock";if(p.in_stock===true||/^(in stock|available|instock)$/.test(s))return "in_stock";return "unknown";}
   function clean(raw,query,category="all"){
     if(!raw||typeof raw!=="object")return null;
     const title=String(raw.title||raw.name||"").trim();

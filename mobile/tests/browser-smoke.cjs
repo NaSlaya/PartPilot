@@ -1,0 +1,38 @@
+const assert=require("node:assert/strict"),http=require("node:http"),fs=require("node:fs"),path=require("node:path");
+const {chromium}=require(process.env.PARTPILOT_PLAYWRIGHT||"playwright");
+const html=fs.readFileSync(path.join(__dirname,"../assets/partpilot.html"));
+(async()=>{
+ const server=http.createServer((req,res)=>{res.setHeader("Content-Type","text/html; charset=utf-8");res.end(html);});
+ await new Promise(resolve=>server.listen(0,"127.0.0.1",resolve));
+ let browser;
+ try{
+  browser=await chromium.launch({headless:true});
+  const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFactor:1,isMobile:true,hasTouch:true});
+  const errors=[];page.on("pageerror",e=>errors.push(e.message));
+  await page.route("https://partpilot-prices.wrightmax119.workers.dev/prices?**",route=>route.fulfill({json:{products:[
+   {title:"ASUS GeForce RTX 5070",price:899,currency:"AUD",url:"https://scorptec.com.au/a",condition:"new",availability:"in_stock",marketplace:"Scorptec",updated_at:new Date().toISOString()},
+   {title:"ASUS GeForce RTX 5070 Ti",price:99,currency:"AUD",url:"https://scorptec.com.au/b",condition:"new",availability:"in_stock"}
+  ],sources:[{name:"Scorptec fixture",status:"ok",count:2}],shippingIsPostcodeSpecific:false}}));
+  await page.goto("http://127.0.0.1:"+server.address().port);
+  await page.getByRole("button",{name:"Prices",exact:true}).click();
+  assert.equal(await page.locator(".hero").isVisible(),false);
+  await page.locator("#product").fill("RTX 5070");
+  await page.locator("#priceSearchButton").click();
+  await page.locator("#priceResults .price-card").first().waitFor();
+  assert.equal(await page.locator("#priceResults .price-card").count(),1);
+  assert.match(await page.locator("#priceResult").innerText(),/899/);
+  assert.equal(await page.locator("#retailerSearchLinks a").count(),48);
+  assert.equal(await page.locator("#priceResults a").getAttribute("href"),"https://scorptec.com.au/a");
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1),"mobile layout must not overflow");
+  await page.screenshot({path:"partpilot-price-mobile.png",fullPage:true});
+  await page.getByRole("button",{name:"My PC",exact:true}).click();
+  await page.locator("#cpu").fill("Ryzen 7 7800X3D");
+  await page.getByRole("button",{name:"Save components on this device"}).click();
+  assert.match(await page.locator("#saveStatus").innerText(),/Saved/);
+  await page.reload();
+  await page.getByRole("button",{name:"My PC",exact:true}).click();
+  assert.equal(await page.locator("#cpu").inputValue(),"Ryzen 7 7800X3D");
+  assert.deepEqual(errors,[]);
+  console.log("Browser checks passed: mobile navigation, search, wrong-model exclusion, links, layout, PC persistence.");
+ }finally{await browser?.close();await new Promise(resolve=>server.close(resolve));}
+})().catch(e=>{console.error(e);process.exitCode=1;});

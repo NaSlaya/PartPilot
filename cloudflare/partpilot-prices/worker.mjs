@@ -5,7 +5,7 @@ const LEGACY="https://partpilot-api.wrightmax119.workers.dev/prices";
 const cors={"Access-Control-Allow-Origin":"*","Access-Control-Allow-Methods":"GET,OPTIONS","Access-Control-Allow-Headers":"Content-Type,Accept"};
 const json=(body,status=200,extra={})=>new Response(JSON.stringify(body),{status,headers:{...cors,"Content-Type":"application/json; charset=utf-8",...extra}});
 async function readJson(url,fetcher){
-  const response=await fetcher(url,{headers:{Accept:"application/json"},signal:AbortSignal.timeout(6500),redirect:"error"});
+  const response=await fetcher(url,{headers:{Accept:"application/json","Accept-Language":"en-AU,en;q=0.9"},signal:AbortSignal.timeout(6500),redirect:"error"});
   if(!response.ok)throw new Error("HTTP "+response.status);
   return response.json();
 }
@@ -16,7 +16,7 @@ export function shopifyOffers(data,store,checkedAt){
     const price=core.price(p.price);
     const max=core.price(p.price_max);
     if(price===null||(max!==null&&max!==price)||typeof p.url!=="string")return [];
-    let url;try{url=new URL(p.url,"https://"+store[1]).href;}catch{return [];}
+    let url;try{url=new URL(p.url,"https://"+(["mwave.com.au","pclan.com.au","jlicomputers.com.au"].includes(store[1])?"www.":"")+store[1]).href;}catch{return [];}
     const hostname=new URL(url).hostname;
     if(!(hostname===store[1]||hostname.endsWith("."+store[1]))||!core.safeUrl(url))return [];
     // Predictive search only supplies an indicative storefront price, not a checkout quote.
@@ -24,7 +24,8 @@ export function shopifyOffers(data,store,checkedAt){
   });
 }
 async function storefront(store,q,fetcher,checkedAt){
-  const u=new URL("https://"+store[1]+"/search/suggest.json");
+  const host=["mwave.com.au","pclan.com.au","jlicomputers.com.au"].includes(store[1])?"www."+store[1]:store[1];
+  const u=new URL("https://"+host+"/search/suggest.json");
   u.searchParams.set("q",q);u.searchParams.set("resources[type]","product");u.searchParams.set("resources[limit]","10");
   u.searchParams.set("resources[options][unavailable_products]","last");
   return shopifyOffers(await readJson(u,fetcher),store,checkedAt);
