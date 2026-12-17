@@ -5,9 +5,12 @@ const LEGACY="https://partpilot-api.wrightmax119.workers.dev/prices";
 const cors={"Access-Control-Allow-Origin":"*","Access-Control-Allow-Methods":"GET,OPTIONS","Access-Control-Allow-Headers":"Content-Type,Accept"};
 const json=(body,status=200,extra={})=>new Response(JSON.stringify(body),{status,headers:{...cors,"Content-Type":"application/json; charset=utf-8",...extra}});
 async function readJson(url,fetcher){
-  const response=await fetcher(url,{headers:{Accept:"application/json","Accept-Language":"en-AU,en;q=0.9"},signal:AbortSignal.timeout(6500),redirect:"error"});
-  if(!response.ok)throw new Error("HTTP "+response.status);
-  return response.json();
+  const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),6500);
+  try{
+    const response=await fetcher(String(url),{headers:{Accept:"application/json","Accept-Language":"en-AU,en;q=0.9"},signal:controller.signal,redirect:"manual"});
+    if(!response.ok){await response.body?.cancel().catch(()=>{});throw new Error("HTTP "+response.status);}
+    return await response.json();
+  }finally{clearTimeout(timer);}
 }
 export function shopifyOffers(data,store,checkedAt){
   const products=data?.resources?.results?.products;
@@ -30,7 +33,7 @@ async function storefront(store,q,fetcher,checkedAt){
   u.searchParams.set("resources[options][unavailable_products]","last");
   return shopifyOffers(await readJson(u,fetcher),store,checkedAt);
 }
-export async function search(params,fetcher=fetch){
+export async function search(params,fetcher=(url,options)=>globalThis.fetch(url,options)){
   const q=(params.get("q")||"").trim().slice(0,160);
   if(!q)return {error:"Enter a component model."};
   const category=params.get("category")||"all",marketplace=params.get("marketplace")||"",sort=params.get("sort")||"best_match";
@@ -49,7 +52,7 @@ export async function search(params,fetcher=fetch){
   for(let i=0;i<jobs.length;i+=5){
     await Promise.all(jobs.slice(i,i+5).map(async ([name,run])=>{
       try{const products=await run();raw.push(...products);sources.push({name,status:"ok",count:products.length});}
-      catch{sources.push({name,status:"unavailable",count:0});}
+      catch(e){const reason=/^HTTP \d{3}$/.test(e?.message)?e.message:e?.name==="AbortError"?"timeout":"source_error";sources.push({name,status:"unavailable",count:0,reason});}
     }));
   }
   const products=core.rank(raw,q,{category,sort,condition,inStock,includeUnavailable:false});
