@@ -2,7 +2,7 @@
   "expo": {
     "name": "PartPilot",
     "slug": "partpilot",
-    "version": "1.0.0",
+    "version": "2.0.1",
     "orientation": "portrait",
     "userInterfaceStyle": "dark",
     "assetBundlePatterns": [
@@ -12,7 +12,8 @@
       "package": "com.partpilot.app",
       "adaptiveIcon": {
         "backgroundColor": "#090d16"
-      }
+      },
+      "versionCode": 21
     },
     "extra": {
       "eas": {

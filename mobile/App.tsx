@@ -7,6 +7,7 @@ import WebView from "react-native-webview/lib/WebView.android";
 import { GoogleSignin } from "@react-native-google-signin/google-signin";
 import * as SecureStore from "expo-secure-store";
 import { partPilotHtml } from "./partpilotHtml";
+import { fetchPriceData, priceReplyScript } from "./src/api/price-bridge";
 import { createUpgradeCheckRequestFromWebViewMessage } from "./src/api/upgrade-bridge";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 
@@ -30,6 +31,8 @@ async function json(response: Response): Promise<any> {
 
 export default function App() {
   const mainRef = useRef<any>(null);
+  const activePriceRequest = useRef<{ id: string; controller: AbortController } | null>(null);
+  useEffect(() => () => activePriceRequest.current?.controller.abort(), []);
   const browserRef = useRef<any>(null);
 
   const [browserUrl, setBrowserUrl] = useState<string | null>(null);
@@ -270,9 +273,37 @@ export default function App() {
             setBrowserCanGoBack(false);
           }
         }}
-        onMessage={(event) => {
+        onMessage={async (event) => {
           try {
             const message = JSON.parse(event.nativeEvent.data);
+            if (message?.type === "priceRequest" || message?.type === "priceCancel") {
+              const origin = event.nativeEvent.url;
+              if (origin && !/^(https:\/\/partpilot\.invalid\/?|about:blank)$/.test(origin)) return;
+              const id = message.id;
+              if (typeof id !== "string" || !/^[a-z0-9-]{1,80}$/i.test(id)) return;
+              if (message.type === "priceCancel") {
+                if (activePriceRequest.current?.id === id) activePriceRequest.current.controller.abort();
+                return;
+              }
+              activePriceRequest.current?.controller.abort();
+              const controller = new AbortController();
+              activePriceRequest.current = { id, controller };
+              const timeout = setTimeout(() => controller.abort(), message.source === "live" ? 23000 : 14000);
+              try {
+                const data = await fetchPriceData(message, controller.signal);
+                if (activePriceRequest.current?.id === id) {
+                  mainRef.current?.injectJavaScript(priceReplyScript({id, data}));
+                }
+              } catch (error) {
+                if (activePriceRequest.current?.id === id) {
+                  mainRef.current?.injectJavaScript(priceReplyScript({id, error: controller.signal.aborted ? "Price request timed out or was cancelled." : error instanceof Error ? error.message : "Native network request failed."}));
+                }
+              } finally {
+                clearTimeout(timeout);
+                if (activePriceRequest.current?.id === id) activePriceRequest.current = null;
+              }
+              return;
+            }
             if (message?.type === "prepareUpgradeCheck") {
               try {
                 const request = createUpgradeCheckRequestFromWebViewMessage(message);
