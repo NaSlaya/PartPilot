@@ -34,6 +34,7 @@ export default function App() {
   const mainRef = useRef<any>(null);
   const activePriceRequest = useRef<{ id: string; controller: AbortController } | null>(null);
   useEffect(() => () => activePriceRequest.current?.controller.abort(), []);
+  const checkoutPending = useRef(false);
   const browserRef = useRef<any>(null);
 
   const [browserUrl, setBrowserUrl] = useState<string | null>(null);
@@ -207,6 +208,55 @@ export default function App() {
     }
   };
 
+  const startCheckout = async (amountCents: number) => {
+    if (checkoutPending.current) return;
+    const reply = (message: string) => mainRef.current?.injectJavaScript(
+      `window.partFinderCheckoutResult?.(${JSON.stringify(message)});true;`
+    );
+    if (!Number.isInteger(amountCents) || amountCents % 100 || amountCents < 100 || amountCents > 100000) {
+      reply("Choose a whole dollar amount from $1 to $1000.");
+      return;
+    }
+    checkoutPending.current = true;
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 20000);
+    try {
+      const token = account && await SecureStore.getItemAsync(KEY);
+      if (!token) {
+        setAccount(null);
+        reply("Sign in to continue.");
+        return;
+      }
+      const response = await fetch(`${API}/donate`, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+        body: JSON.stringify({ amountCents }),
+        signal: controller.signal,
+      });
+      if (await SecureStore.getItemAsync(KEY) !== token) return;
+      if (response.status === 401) {
+        await SecureStore.deleteItemAsync(KEY);
+        setAccount(null);
+        reply("Your session expired. Sign in again to continue.");
+        return;
+      }
+      const data = await json(response);
+      if (!response.ok || typeof data.checkoutUrl !== "string" ||
+          !/^https:\/\/checkout\.stripe\.com\//i.test(data.checkoutUrl)) {
+        reply("Could not open Stripe checkout. Please try again.");
+        return;
+      }
+      setBrowserCanGoBack(false);
+      setBrowserUrl(data.checkoutUrl);
+      reply("Checkout opened. Check your receipt before donating again.");
+    } catch {
+      reply("Could not connect to checkout. Check your connection and try again.");
+    } finally {
+      clearTimeout(timer);
+      checkoutPending.current = false;
+    }
+  };
+
   const handleMainNavigation = (request: { url: string }) => {
     const url = request.url;
     if (
@@ -275,6 +325,11 @@ export default function App() {
         onMessage={async (event) => {
           try {
             const message = JSON.parse(event.nativeEvent.data);
+            if (message?.type === "donate") {
+              if (!/^https:\/\/partpilot\.invalid\/?$/.test(event.nativeEvent.url)) return;
+              await startCheckout(message.amountCents);
+              return;
+            }
             if (message?.type === "priceRequest" || message?.type === "priceCancel") {
               const origin = event.nativeEvent.url;
               if (origin && !/^(https:\/\/partpilot\.invalid\/?|about:blank)$/.test(origin)) return;
@@ -515,7 +570,7 @@ export default function App() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#0c1114",
+    backgroundColor: "#10171a",
   },
   webview: {
     flex: 1,

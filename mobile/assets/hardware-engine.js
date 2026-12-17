@@ -29,7 +29,6 @@
   }
   function analyse(build, requested) {
     build=build||{}; requested=(requested||["CPU","GPU"]).map(x=>String(x).toLowerCase());
-    build.capturecard=build.capturecard||build.captureCard||"";
     const knownCpu=findHardware(build.cpu,DB.cpus||[]);
     build.cpuSocket=knownCpu?.socket||"";
     const knownBoard=findHardware(build.motherboard,DB.motherboards||[]);
@@ -43,13 +42,6 @@
       {key:"cooler",label:"CPU cooler",list:DB.coolers||[],getCandidates:(cur,build)=>build.cpuSocket?(DB.coolers||[]).filter(x=>(x.sockets||[]).includes(build.cpuSocket)):[],compat:"Shortlisted only when the CPU socket is known. Verify the included mounting kit, CPU heat output, case height and radiator clearance."},
       {key:"case",label:"Case",list:DB.cases||[],getCandidates:(cur,build)=>build.boardFormFactor?(DB.cases||[]).filter(x=>(x.formFactors||[]).includes(build.boardFormFactor)):[],compat:"Shortlisted only when the motherboard form factor is known. Confirm GPU length, cooler height, motherboard form factor and radiator support."},
       {key:"fans",label:"Case fans",list:DB.fans||[],getCandidates:()=>DB.fans||[],compat:"Check fan diameter, thickness, headers, case mounts, radiator position and noise preference."},
-      {key:"monitor",label:"Monitor",list:DB.monitors||[],getCandidates:(cur)=> (DB.monitors||[]).filter(x=>x.refresh>cur.refresh||({"1080p":1,"1440p":2,"4K":3}[x.resolution]||0)>({"1080p":1,"1440p":2,"4K":3}[cur.resolution]||0)),compat:"Choose resolution and refresh rate your GPU can drive in the games and apps you use."},
-      {key:"networking",label:"Networking",list:DB.networking||[],getCandidates:()=>DB.networking||[],compat:"Check available PCIe or USB ports, Wi-Fi router standard, antenna placement and operating-system support."},
-      {key:"peripherals",label:"Peripherals",list:DB.peripherals||[],getCandidates:(cur)=> (DB.peripherals||[]).filter(x=>x.kind===cur.kind),compat:"Compare connection type, size, layout, software support and personal fit."},
-      {key:"audio",label:"Audio",list:DB.audio||[],getCandidates:(cur)=> (DB.audio||[]).filter(x=>x.kind===cur.kind),compat:"Check USB, 3.5mm, optical or Bluetooth connection, motherboard audio support and available ports."},
-      {key:"webcam",label:"Webcam",list:DB.webcams||[],getCandidates:(cur)=> (DB.webcams||[]).filter(x=>x.score>cur.score),compat:"Check USB port type, cable length, software support and the resolution/frame rate required by your apps."},
-      {key:"ups",label:"UPS / battery backup",list:DB.ups||[],getCandidates:(cur)=> (DB.ups||[]).filter(x=>x.va>cur.va),compat:"Size the UPS using the actual PC and monitor load in watts, not VA alone. Check output waveform and runtime."},
-      {key:"capturecard",label:"Capture card",list:DB.captureCards||[],getCandidates:(cur)=> (DB.captureCards||[]).filter(x=>(x.connection===cur.connection||(String(cur.connection).startsWith("USB")&&String(x.connection).startsWith("USB")))&&x.score>cur.score),compat:"Check PCIe slot or USB bandwidth, passthrough resolution, HDR/VRR support and capture software compatibility."}
     ];
     for(const def of defs){
       if(!requested.includes(def.key)) continue;
