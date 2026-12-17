@@ -2,7 +2,7 @@
   "expo": {
     "name": "PartFinder",
     "slug": "partpilot",
-    "version": "2.2.2",
+    "version": "2.2.3",
     "orientation": "portrait",
     "userInterfaceStyle": "dark",
     "assetBundlePatterns": [
@@ -14,7 +14,7 @@
         "backgroundColor": "#0c1114",
         "foregroundImage": "./assets/partfinder-adaptive.png"
       },
-      "versionCode": 25
+      "versionCode": 27
     },
     "extra": {
       "eas": {
@@ -39,8 +39,9 @@
         "expo-build-properties",
         {
           "android": {
-            "enableMinifyInReleaseBuilds": false,
-            "enableShrinkResourcesInReleaseBuilds": false
+            "enableMinifyInReleaseBuilds": true,
+            "enableShrinkResourcesInReleaseBuilds": true,
+            "extraProguardRules": "-keep class androidx.work.impl.WorkDatabase { *; }\n-keep class androidx.work.impl.WorkDatabase_Impl { *; }\n-keep class androidx.room.** { *; }\n-keep class androidx.work.impl.model.** { *; }\n-keep class * extends androidx.room.RoomDatabase { *; }\n"
           }
         }
       ]
