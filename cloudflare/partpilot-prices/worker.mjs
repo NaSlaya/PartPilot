@@ -266,7 +266,49 @@ async function apiguruSearch(q,category,checkedAt,fetcher){
   return apiguruOffers(data,q,category,checkedAt,core,amazonAsin);
  }finally{clearTimeout(timer);}
 }
-export async function search(params,fetcher=(url,options)=>globalThis.fetch(url,options)){
+function canopyOffers(data,q,category,checkedAt,core,asinFor){
+ const results=(data?.data??data)?.amazonProductSearchResults?.productResults?.results;
+ if(!Array.isArray(results)||data?.errors?.length)throw Error("Invalid Canopy response");
+ return results.flatMap(p=>{
+  const title=String(p?.title||"").trim(),id=asinFor(p?.url);
+  if(!id||id!==String(p?.asin||"").toUpperCase()||!core.matches(q,title,category)||String(p?.price?.currency||"").toUpperCase()!=="AUD")return [];
+  const price=core.price(p.price.value);if(price===null)return [];
+  return [{title,price,currency:"AUD",url:"https://www.amazon.com.au/dp/"+id,marketplace:"Amazon Australia",asin:id,condition:"unknown",availability:"unknown",updated_at:checkedAt,source:"Retailer storefront",sourceDetail:"Canopy Amazon AU search",priceObservation:"live_listing",liveCheckoutVerified:false,shippingIsPostcodeSpecific:false}];
+ });
+}
+async function canopySearch(q,checkedAt,fetcher,key){
+ const u=new URL("https://rest.canopyapi.co/api/amazon/search");
+ u.search=new URLSearchParams({searchTerm:q,domain:"AU",page:"1",limit:"40"}).toString();
+ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),7000);
+ try{
+  const r=await fetcher(u.href,{headers:{Accept:"application/json","API-KEY":key},signal:controller.signal,redirect:"manual"});
+  if(!r.ok){await r.body?.cancel().catch(()=>{});throw Error([402,429].includes(r.status)?"Free provider quota exhausted":r.status===401?"Canopy API key rejected":"HTTP "+r.status);}
+  return canopyOffers(await r.json(),q,"all",checkedAt,core,amazonAsin);
+ }finally{clearTimeout(timer);}
+}
+function providerCacheKey(provider,q){
+ return "https://partpilot-prices.wrightmax119.workers.dev/__internal_provider_cache/v1/"+provider+"?q="+encodeURIComponent(q.trim().replace(/\s+/g," ").toLowerCase());
+}
+async function cachedProviderLookup(provider,q,cache,allowNetwork,load){
+ const key=providerCacheKey(provider,q);
+ const cooldown=providerCacheKey(provider,"__quota_cooldown__");
+ try{
+  const hit=await cache?.match(key);
+  if(hit){const body=await hit.json();if(Array.isArray(body.products))return {products:body.products.map(p=>({...p,source:"Cached marketplace",priceObservation:"cached_listing"})),cached:true};}
+ }catch{}
+ if(!allowNetwork)return {products:[],skipped:true};
+ try{if(await cache?.match(cooldown))throw Error("Free provider quota exhausted");}
+ catch(e){if(e?.message==="Free provider quota exhausted")throw e;}
+ try{
+  const products=await load();
+  try{await cache?.put(key,new Response(JSON.stringify({products}),{headers:{"Content-Type":"application/json","Cache-Control":"public, max-age="+(products.length?1800:120)}}));}catch{}
+  return {products,cached:false};
+ }catch(e){
+  if(e?.message==="Free provider quota exhausted"){try{await cache?.put(cooldown,new Response("quota",{headers:{"Cache-Control":"public, max-age=900"}}));}catch{}}
+  throw e;
+ }
+}
+export async function search(params,fetcher=(url,options)=>globalThis.fetch(url,options),env={},providerCache=null){
   const q=(params.get("q")||"").trim().slice(0,160);
   if(!q)return {error:"Enter a component model."};
   const category=params.get("category")||"all",marketplace=params.get("marketplace")||"",sort=params.get("sort")||"best_match";
@@ -290,11 +332,23 @@ export async function search(params,fetcher=(url,options)=>globalThis.fetch(url,
       catch(e){const reason=/^HTTP \d{3}$/.test(e?.message)?e.message:e?.name==="AbortError"?"timeout":"source_error";sources.push({name,status:"unavailable",count:0,reason});}
     }));
   }
-  // Free, keyless provider: only use for an explicit Amazon search when the direct source has no matching fresh listing. Never use a paid endpoint.
-  if(marketplace==="amazon"&&!raw.some(p=>p.priceObservation==="live_listing"&&core.matches(q,p.title,category))){
-    const name="Apiguru Amazon AU (limited free lookup)";
-    try{const offers=await apiguruSearch(q,category,checkedAt,fetcher);raw.push(...offers);sources.push({name,status:"ok",count:offers.length,kind:"live_provider"});}
-    catch(e){sources.push({name,status:"unavailable",count:0,reason:String(e?.message||"source_error").slice(0,80),kind:"live_provider"});}
+  // Share provider responses across sort/condition/category filters, not across different queries.
+  // Only explicit Amazon searches consume the providers' limited free allowances.
+  if(!marketplace||marketplace==="amazon"){
+    const usable=()=>raw.some(p=>amazonAsin(p.url)&&["live_listing","cached_listing"].includes(p.priceObservation)&&core.matches(q,p.title,category)&&core.price(p.price)!==null);
+    for(const [id,name,enabled,load] of [
+      ["apiguru","Apiguru Amazon AU",true,()=>apiguruSearch(q,"all",checkedAt,fetcher)],
+      ["canopy","Canopy Amazon AU",Boolean(env.CANOPY_API_KEY),()=>canopySearch(q,checkedAt,fetcher,env.CANOPY_API_KEY)]
+    ]){
+      if(usable())break;
+      if(!enabled){if(marketplace==="amazon")sources.push({name,status:"not_configured",count:0,reason:"API key required",kind:"live_provider"});continue;}
+      try{
+        const result=await cachedProviderLookup(id,q,providerCache,marketplace==="amazon",load);
+        if(result.skipped)continue;
+        const offers=result.products.filter(p=>core.matches(q,p.title,category));
+        raw.push(...offers);sources.push({name:name+(result.cached?" (cached)":" (limited free lookup)"),status:"ok",count:offers.length,kind:result.cached?"cached":"live_provider"});
+      }catch(e){sources.push({name,status:"unavailable",count:0,reason:String(e?.message||"source_error").slice(0,80),kind:"live_provider"});}
+    }
   }
   const modelQuery=amazonCatalogueQuery(q);
   if((!marketplace||marketplace==="amazon")&&modelQuery&&!raw.some(p=>amazonAsin(p.url)&&core.matches(q,p.title,category)&&core.price(p.price)!==null)){
@@ -326,23 +380,23 @@ export async function search(params,fetcher=(url,options)=>globalThis.fetch(url,
       discovery.links.push({title:"Check "+name+" for "+q,url:"https://www.google.com/search?q="+encodeURIComponent("site:"+domain+" "+q),retailer:name,price:null,availability:"unknown",kind:"external_price_history"});
     }
   }
-  return {products:filtered,count:filtered.length,match:filtered.length?"all_terms":"miss",checkedAt,sources:sources.sort((a,b)=>a.name.localeCompare(b.name)),shippingIsPostcodeSpecific:false,liveCheckoutVerified:false,hasMore:false,searchLinks:discovery.links,sourceLimit:"Amazon AU listing prices where accessible (including quota-limited Apiguru lookups), Lianex cached marketplace listings (including exact-model fallback), storefront suggestions and up to 15 discovered product pages. Search links do not imply verified price or stock."};
+  return {products:filtered,count:filtered.length,match:filtered.length?"all_terms":"miss",checkedAt,sources:sources.sort((a,b)=>a.name.localeCompare(b.name)),shippingIsPostcodeSpecific:false,liveCheckoutVerified:false,hasMore:false,searchLinks:discovery.links,sourceLimit:"Amazon AU listing prices where accessible (including quota-limited Apiguru and optional Canopy lookups), Lianex cached marketplace listings (including exact-model fallback), storefront suggestions and up to 15 discovered product pages. Search links do not imply verified price or stock."};
 }
 export default {async fetch(request,env,ctx){
   const u=new URL(request.url);
   if(request.method==="OPTIONS")return new Response(null,{status:204,headers:cors});
   if(request.method!=="GET")return json({error:"Method not allowed"},405);
-  if(u.pathname==="/health")return json({ok:true,service:"PartPilot price comparison"});
+  if(u.pathname==="/health")return json({ok:true,service:"PartPilot price comparison",canopyConfigured:Boolean(env.CANOPY_API_KEY)});
   if(u.pathname!=="/prices")return json({error:"Not found"},404);
   const q=(u.searchParams.get("q")||"").trim();
   if(!q||q.length>160)return json({error:"Enter a product name of 1–160 characters."},400);
-  const cacheUrl=new URL(u.origin+"/prices");cacheUrl.searchParams.set("_v","retailers8-apiguru");
+  const cacheUrl=new URL(u.origin+"/prices");cacheUrl.searchParams.set("_v","retailers9-canopy");
   for(const k of ["q","category","marketplace","sort","condition","in_stock","fresher_than"])if(u.searchParams.has(k))cacheUrl.searchParams.set(k,u.searchParams.get(k));
   cacheUrl.searchParams.sort();
   const key=new Request(cacheUrl.href);
   const cache=typeof caches!=="undefined"?caches.default:null;
   try{const hit=await cache?.match(key);if(hit)return hit;}catch{}
-  const result=await search(cacheUrl.searchParams);
+  const result=await search(cacheUrl.searchParams,undefined,env,cache);
   if(result.error)return json(result,400);
   if(result.sources.every(s=>s.status!=="ok"))return json(result,502);
   const complete=result.sources.every(s=>s.status==="ok")&&result.products.length>0;
