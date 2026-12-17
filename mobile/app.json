@@ -2,7 +2,7 @@
   "expo": {
     "name": "PartFinder",
     "slug": "partpilot",
-    "version": "2.2.1",
+    "version": "2.2.2",
     "orientation": "portrait",
     "userInterfaceStyle": "dark",
     "assetBundlePatterns": [
@@ -14,7 +14,7 @@
         "backgroundColor": "#0c1114",
         "foregroundImage": "./assets/partfinder-adaptive.png"
       },
-      "versionCode": 22
+      "versionCode": 25
     },
     "extra": {
       "eas": {
@@ -33,6 +33,15 @@
         {
           "androidAppId": "ca-app-pub-4883238234482248~7937896733",
           "delayAppMeasurementInit": true
+        }
+      ],
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "enableMinifyInReleaseBuilds": false,
+            "enableShrinkResourcesInReleaseBuilds": false
+          }
         }
       ]
     ],
