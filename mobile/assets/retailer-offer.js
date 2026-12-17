@@ -11,7 +11,7 @@
       ? Math.round(value * 100) / 100 : null;
   }
 
-  const TRUSTED_HOSTS = ["scorptec.com.au", "centrecom.com.au", "pccasegear.com", "mwave.com.au", "umart.com.au", "jw.com.au", "computeralliance.com.au", "ple.com.au", "msy.com.au", "pcbyte.com.au", "amazon.com.au", "ebay.com.au", "aliexpress.com", "jbhifi.com.au", "lianex.ai"];
+  const TRUSTED_HOSTS = ["scorptec.com.au", "centrecom.com.au", "pccasegear.com", "mwave.com.au", "umart.com.au", "jw.com.au", "computeralliance.com.au", "ple.com.au", "msy.com.au", "pcbyte.com.au", "amazon.com.au", "ebay.com.au", "aliexpress.com", "jbhifi.com.au", "lianex.ai","cplonline.com.au","bpctech.com.au","techfast.com.au","skycomp.com.au","ijk.com.au","techbuy.com.au","megabuy.com.au","auspcmarket.com.au","devicedeal.com.au","budgetpc.com.au","pclan.com.au","dcomponline.com.au","auscompcomputers.com","photechcomputers.com.au","onlinecomputer.com.au","i-tech.com.au","thermaltake.com.au","mikepc.com.au","htech.com.au","meowcomputer.com.au","jlicomputers.com.au","kogan.com","officeworks.com.au","harveynorman.com.au","thegoodguys.com.au","pcpartsaustralia.com"];
   const MAX_AGE_MS = 24 * 60 * 60 * 1000;
 
   function safeHttps(url) {

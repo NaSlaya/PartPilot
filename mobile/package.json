@@ -8,7 +8,7 @@
     "android": "expo start --android",
     "web": "expo start --web",
     "typecheck": "tsc --noEmit",
-    "test:compatibility": "node --test tests/compatibility-client.test.cjs tests/hardware-normalizer.test.cjs tests/hardware-engine-safety.test.cjs tests/upgrade-bridge.test.cjs tests/price-ranking.test.cjs tests/retailer-offer.test.cjs"
+    "test:compatibility": "node --test tests/compatibility-client.test.cjs tests/hardware-normalizer.test.cjs tests/hardware-engine-safety.test.cjs tests/upgrade-bridge.test.cjs tests/price-ranking.test.cjs tests/retailer-offer.test.cjs tests/price-search.test.cjs ../cloudflare/partpilot-prices/worker.test.mjs"
   },
   "dependencies": {
     "@react-native-google-signin/google-signin": "^17.0.0",
