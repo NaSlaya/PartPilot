@@ -267,10 +267,13 @@ async function apiguruSearch(q,category,checkedAt,fetcher){
  }finally{clearTimeout(timer);}
 }
 function canopyOffers(data,q,category,checkedAt,core,asinFor){
- const results=(data?.data??data)?.amazonProductSearchResults?.productResults?.results;
+ const payload=data?.data??data;
+ const results=payload?.amazonProductSearchResults?.productResults?.results??payload?.searchResults;
  if(!Array.isArray(results)||data?.errors?.length)throw Error("Invalid Canopy response");
  return results.flatMap(p=>{
-  const title=String(p?.title||"").trim(),id=asinFor(p?.url);
+  const title=String(p?.title||"").trim(),id=String(p?.asin||"").toUpperCase();
+  const suppliedUrl=p?.url??p?.link;
+  if(!/^[A-Z0-9]{10}$/.test(id)||(suppliedUrl&&asinFor(suppliedUrl)!==id))return [];
   if(!id||id!==String(p?.asin||"").toUpperCase()||!core.matches(q,title,category)||String(p?.price?.currency||"").toUpperCase()!=="AUD")return [];
   const price=core.price(p.price.value);if(price===null)return [];
   return [{title,price,currency:"AUD",url:"https://www.amazon.com.au/dp/"+id,marketplace:"Amazon Australia",asin:id,condition:"unknown",availability:"unknown",updated_at:checkedAt,source:"Retailer storefront",sourceDetail:"Canopy Amazon AU search",priceObservation:"live_listing",liveCheckoutVerified:false,shippingIsPostcodeSpecific:false}];
@@ -278,8 +281,8 @@ function canopyOffers(data,q,category,checkedAt,core,asinFor){
 }
 async function canopySearch(q,checkedAt,fetcher,key){
  const u=new URL("https://rest.canopyapi.co/api/amazon/search");
- u.search=new URLSearchParams({searchTerm:q,domain:"AU",page:"1",limit:"40"}).toString();
- const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),7000);
+ u.search=new URLSearchParams({searchTerm:q,domain:"AU",page:"1"}).toString();
+ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),13000);
  try{
   const r=await fetcher(u.href,{headers:{Accept:"application/json","API-KEY":key},signal:controller.signal,redirect:"manual"});
   if(!r.ok){await r.body?.cancel().catch(()=>{});throw Error([402,429].includes(r.status)?"Free provider quota exhausted":r.status===401?"Canopy API key rejected":"HTTP "+r.status);}
@@ -337,8 +340,8 @@ export async function search(params,fetcher=(url,options)=>globalThis.fetch(url,
   if(!marketplace||marketplace==="amazon"){
     const usable=()=>raw.some(p=>amazonAsin(p.url)&&["live_listing","cached_listing"].includes(p.priceObservation)&&core.matches(q,p.title,category)&&core.price(p.price)!==null);
     for(const [id,name,enabled,load] of [
-      ["apiguru","Apiguru Amazon AU",true,()=>apiguruSearch(q,"all",checkedAt,fetcher)],
-      ["canopy","Canopy Amazon AU",Boolean(env.CANOPY_API_KEY),()=>canopySearch(q,checkedAt,fetcher,env.CANOPY_API_KEY)]
+      ["canopy","Canopy Amazon AU",Boolean(env.CANOPY_API_KEY),()=>canopySearch(q,checkedAt,fetcher,env.CANOPY_API_KEY)],
+      ["apiguru","Apiguru Amazon AU",true,()=>apiguruSearch(q,"all",checkedAt,fetcher)]
     ]){
       if(usable())break;
       if(!enabled){if(marketplace==="amazon")sources.push({name,status:"not_configured",count:0,reason:"API key required",kind:"live_provider"});continue;}
@@ -390,7 +393,7 @@ export default {async fetch(request,env,ctx){
   if(u.pathname!=="/prices")return json({error:"Not found"},404);
   const q=(u.searchParams.get("q")||"").trim();
   if(!q||q.length>160)return json({error:"Enter a product name of 1–160 characters."},400);
-  const cacheUrl=new URL(u.origin+"/prices");cacheUrl.searchParams.set("_v","retailers9-canopy");
+  const cacheUrl=new URL(u.origin+"/prices");cacheUrl.searchParams.set("_v","retailers10-canopy");
   for(const k of ["q","category","marketplace","sort","condition","in_stock","fresher_than"])if(u.searchParams.has(k))cacheUrl.searchParams.set(k,u.searchParams.get(k));
   cacheUrl.searchParams.sort();
   const key=new Request(cacheUrl.href);
