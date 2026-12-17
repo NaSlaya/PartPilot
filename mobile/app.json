@@ -1,8 +1,8 @@
 {
   "expo": {
-    "name": "PartPilot",
+    "name": "PartFinder",
     "slug": "partpilot",
-    "version": "2.0.1",
+    "version": "2.1.0",
     "orientation": "portrait",
     "userInterfaceStyle": "dark",
     "assetBundlePatterns": [
@@ -11,9 +11,10 @@
     "android": {
       "package": "com.partpilot.app",
       "adaptiveIcon": {
-        "backgroundColor": "#090d16"
+        "backgroundColor": "#0c1114",
+        "foregroundImage": "./assets/partfinder-adaptive.png"
       },
-      "versionCode": 21
+      "versionCode": 22
     },
     "extra": {
       "eas": {
@@ -27,6 +28,12 @@
       "expo-status-bar",
       "expo-secure-store",
       "@react-native-google-signin/google-signin"
-    ]
+    ],
+    "icon": "./assets/partfinder-icon.png",
+    "splash": {
+      "backgroundColor": "#0c1114",
+      "image": "./assets/partfinder-icon.png",
+      "resizeMode": "contain"
+    }
   }
 }

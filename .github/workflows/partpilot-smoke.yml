@@ -1,7 +1,7 @@
-name: PartPilot browser and price smoke
+name: PartFinder browser and price smoke
 on:
   push:
-    branches: [partpilot-ui-price-overhaul]
+    branches: [partpilot-ui-price-overhaul, partfinder-redesign]
     paths: ['mobile/**','cloudflare/partpilot-prices/**','.github/workflows/partpilot-smoke.yml']
   workflow_dispatch:
 permissions:
@@ -26,7 +26,9 @@ jobs:
         if: always()
         with:
           name: partpilot-price-mobile
-          path: partpilot-price-mobile.png
+          path: |
+            partpilot-price-mobile.png
+            partfinder-home.png
           if-no-files-found: ignore
   live-price-probe:
     runs-on: ubuntu-24.04

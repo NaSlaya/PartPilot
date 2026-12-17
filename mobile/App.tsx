@@ -7,6 +7,7 @@ import WebView from "react-native-webview/lib/WebView.android";
 import { GoogleSignin } from "@react-native-google-signin/google-signin";
 import * as SecureStore from "expo-secure-store";
 import { partPilotHtml } from "./partpilotHtml";
+import { FinderLoading } from "./src/ui/FinderLoading";
 import { fetchPriceData, priceReplyScript } from "./src/api/price-bridge";
 import { createUpgradeCheckRequestFromWebViewMessage } from "./src/api/upgrade-bridge";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
@@ -39,6 +40,9 @@ export default function App() {
   const [browserCanGoBack, setBrowserCanGoBack] = useState(false);
   const [currentTab, setCurrentTab] = useState("home");
 
+  const [webReady,setWebReady]=useState(false);
+  const [bootVisible,setBootVisible]=useState(true);
+  useEffect(()=>{const timeout=setTimeout(()=>setWebReady(true),10000);return()=>clearTimeout(timeout);},[]);
   const [authReady, setAuthReady] = useState(false);
   const [account, setAccount] = useState<Account | null>(null);
   const [pendingToken, setPendingToken] = useState<string | null>(null);
@@ -256,13 +260,8 @@ export default function App() {
         originWhitelist={["*"]}
         javaScriptEnabled
         domStorageEnabled
-        startInLoadingState
-        renderLoading={() => (
-          <View style={styles.loading}>
-            <ActivityIndicator size="large" color="#69a7ff" />
-          </View>
-        )}
         onLoadEnd={() => {
+          setWebReady(true);
           if (authReady) updateWebAccount(account);
         }}
         onShouldStartLoadWithRequest={handleMainNavigation}
@@ -338,6 +337,8 @@ export default function App() {
         setSupportMultipleWindows
       />
 
+      {bootVisible && <FinderLoading ready={webReady} onDone={()=>setBootVisible(false)} />}
+
       <Modal
         visible={browserUrl !== null}
         animationType="slide"
@@ -380,7 +381,7 @@ export default function App() {
               startInLoadingState
               renderLoading={() => (
                 <View style={styles.loading}>
-                  <ActivityIndicator size="large" color="#69a7ff" />
+                  <ActivityIndicator size="large" color="#9df8da" />
                 </View>
               )}
               onShouldStartLoadWithRequest={handleBrowserNavigation}
@@ -401,7 +402,7 @@ export default function App() {
       </Modal>
 
       <Modal
-        visible={!authReady || !account}
+        visible={!bootVisible && (!authReady || !account)}
         animationType="fade"
         transparent
         onRequestClose={() => {}}
@@ -412,22 +413,22 @@ export default function App() {
             style={styles.authKeyboard}
           >
             <View style={styles.authCard}>
-              <Text style={styles.authBrand}>PARTPILOT</Text>
+              <Text style={styles.authBrand}>PARTFINDER</Text>
 
               <Text style={styles.authTitle}>
                 {!authReady ? "Loading account" :
-                  pendingToken ? "Choose your username" : "Welcome to PartPilot"}
+                  pendingToken ? "Choose your username" : "Welcome to PartFinder"}
               </Text>
 
               <Text style={styles.authDescription}>
                 {!authReady ? "Checking your saved account..." :
                   pendingToken
                     ? "Choose a unique username for your account."
-                    : "Sign in with Google to access PartPilot."}
+                    : "Sign in with Google to access PartFinder."}
               </Text>
 
               {!authReady && (
-                <ActivityIndicator size="large" color="#69a7ff" />
+                <ActivityIndicator size="large" color="#9df8da" />
               )}
 
               {authReady && !pendingToken && (
@@ -437,7 +438,7 @@ export default function App() {
                   disabled={busy}
                 >
                   {busy
-                    ? <ActivityIndicator color="#fff" />
+                    ? <ActivityIndicator color="#10231e" />
                     : <Text style={styles.googleButtonText}>Continue with Google</Text>}
                 </Pressable>
               )}
@@ -455,7 +456,7 @@ export default function App() {
                       setError("");
                     }}
                     placeholder="Choose a username"
-                    placeholderTextColor="#8290a5"
+                    placeholderTextColor="#91a5a5"
                     autoCapitalize="none"
                     autoCorrect={false}
                     maxLength={20}
@@ -495,8 +496,8 @@ export default function App() {
                     disabled={busy || available !== true}
                   >
                     {busy
-                      ? <ActivityIndicator color="#fff" />
-                      : <Text style={styles.googleButtonText}>Create PartPilot account</Text>}
+                      ? <ActivityIndicator color="#10231e" />
+                      : <Text style={styles.googleButtonText}>Create PartFinder account</Text>}
                   </Pressable>
                 </>
               )}
@@ -514,21 +515,21 @@ export default function App() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#090d16",
+    backgroundColor: "#0c1114",
   },
   webview: {
     flex: 1,
-    backgroundColor: "#090d16",
+    backgroundColor: "#0c1114",
   },
   loading: {
     ...StyleSheet.absoluteFill,
-    backgroundColor: "#090d16",
+    backgroundColor: "#0c1114",
     alignItems: "center",
     justifyContent: "center",
   },
   browserContainer: {
     flex: 1,
-    backgroundColor: "#090d16",
+    backgroundColor: "#0c1114",
   },
   browserHeader: {
     minHeight: 56,
@@ -536,16 +537,16 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "space-between",
     paddingHorizontal: 12,
-    backgroundColor: "#111b2b",
+    backgroundColor: "#151c20",
     borderBottomWidth: 1,
-    borderBottomColor: "#26364d",
+    borderBottomColor: "#303d41",
   },
   browserButton: {
     paddingVertical: 10,
     paddingHorizontal: 8,
   },
   browserButtonText: {
-    color: "#69a7ff",
+    color: "#9df8da",
     fontSize: 15,
     fontWeight: "600",
   },
@@ -559,7 +560,7 @@ const styles = StyleSheet.create({
   },
   authOverlay: {
     flex: 1,
-    backgroundColor: "rgba(5,9,17,0.96)",
+    backgroundColor: "rgba(12,17,20,0.97)",
     justifyContent: "center",
     alignItems: "center",
     padding: 22,
@@ -571,14 +572,14 @@ const styles = StyleSheet.create({
   },
   authCard: {
     width: "100%",
-    backgroundColor: "#111b2b",
-    borderColor: "#26364d",
+    backgroundColor: "#151c20",
+    borderColor: "#303d41",
     borderWidth: 1,
     borderRadius: 20,
     padding: 25,
   },
   authBrand: {
-    color: "#69a7ff",
+    color: "#9df8da",
     fontSize: 13,
     fontWeight: "800",
     letterSpacing: 3,
@@ -593,7 +594,7 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   authDescription: {
-    color: "#aab7ca",
+    color: "#a4b5b5",
     fontSize: 14,
     lineHeight: 21,
     textAlign: "center",
@@ -601,7 +602,7 @@ const styles = StyleSheet.create({
   },
   googleButton: {
     minHeight: 52,
-    backgroundColor: "#2878e5",
+    backgroundColor: "#9df8da",
     borderRadius: 12,
     alignItems: "center",
     justifyContent: "center",
@@ -609,7 +610,7 @@ const styles = StyleSheet.create({
     marginTop: 10,
   },
   googleButtonText: {
-    color: "#ffffff",
+    color: "#10231e",
     fontSize: 15,
     fontWeight: "700",
   },
@@ -625,15 +626,15 @@ const styles = StyleSheet.create({
   usernameInput: {
     minHeight: 50,
     borderWidth: 1,
-    borderColor: "#354967",
+    borderColor: "#405155",
     borderRadius: 10,
     paddingHorizontal: 14,
     color: "#ffffff",
-    backgroundColor: "#0b1422",
+    backgroundColor: "#0e171a",
     fontSize: 16,
   },
   usernameRules: {
-    color: "#8999af",
+    color: "#a4b5b5",
     fontSize: 12,
     lineHeight: 18,
     marginTop: 8,
@@ -642,14 +643,14 @@ const styles = StyleSheet.create({
   checkButton: {
     minHeight: 46,
     borderWidth: 1,
-    borderColor: "#69a7ff",
+    borderColor: "#9df8da",
     borderRadius: 10,
     alignItems: "center",
     justifyContent: "center",
     paddingHorizontal: 10,
   },
   checkButtonText: {
-    color: "#8cbdff",
+    color: "#9df8da",
     fontSize: 14,
     fontWeight: "700",
   },
@@ -669,6 +670,6 @@ const styles = StyleSheet.create({
     lineHeight: 19,
   },
   neutralText: {
-    color: "#aab7ca",
+    color: "#a4b5b5",
   },
 });
