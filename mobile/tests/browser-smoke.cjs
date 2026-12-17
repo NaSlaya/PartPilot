@@ -33,6 +33,31 @@ const html=fs.readFileSync(path.join(__dirname,"../assets/partpilot.html"));
   await page.getByRole("button",{name:"My PC",exact:true}).click();
   assert.equal(await page.locator("#cpu").inputValue(),"Ryzen 7 7800X3D");
   assert.deepEqual(errors,[]);
+  // Exercise the APK's bundled HTML with an Android-style bridge and prohibit direct fetch.
+  const native=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+  const embedded=JSON.parse(fs.readFileSync(path.join(__dirname,"../partpilotHtml.ts"),"utf8").replace(/^export const partPilotHtml = /,"").replace(/;\s*$/,""));
+  const nativeErrors=[];native.on("pageerror",e=>nativeErrors.push(e.message));
+  let requests=[];
+  await native.route("https://partpilot.invalid/",r=>r.fulfill({contentType:"text/html",body:embedded}));
+  await native.exposeFunction("testNativePriceMessage",async raw=>{
+    const m=JSON.parse(raw);if(m.type!=="priceRequest")return;requests.push(m.source);
+    const url=new URL(m.source==="live"?"https://partpilot-prices.wrightmax119.workers.dev/prices":"https://partpilot-api.wrightmax119.workers.dev/prices");url.search=m.query;
+    let data,error;
+    try{const response=await fetch(url,{signal:AbortSignal.timeout(25000)});if(!response.ok)throw Error("HTTP "+response.status);data=await response.json();}catch(e){error=e.message;}
+    await native.evaluate(reply=>window.partPilotPriceReply(reply),{id:m.id,data,error});
+  });
+  await native.addInitScript(()=>{window.ReactNativeWebView={postMessage:msg=>window.testNativePriceMessage(msg)};window.fetch=()=>Promise.reject(Error("Direct WebView network disabled for Android bridge test"));});
+  await native.goto("https://partpilot.invalid/");
+  await native.getByRole("button",{name:"Prices",exact:true}).click();
+  await native.locator("#product").fill("RTX 5070");
+  await native.locator("#priceSearchButton").click();
+  try{await native.locator("#priceResults .price-card").first().waitFor({timeout:45000});}catch(e){console.error("Native bridge live test:",await native.locator("#priceResult").innerText(),nativeErrors,requests);throw e;}
+  assert.ok(requests.includes("live"));
+  assert.ok(await native.locator("#priceResults .price-card").count()>0);
+  assert.deepEqual(nativeErrors,[]);
+  console.log("Android-style native bridge + real deployed API: "+await native.locator("#priceResult").innerText());
+  await native.screenshot({path:"partpilot-price-mobile.png",fullPage:true});
+  await native.close();
   console.log("Browser checks passed: mobile navigation, search, wrong-model exclusion, links, layout, PC persistence.");
  }finally{await browser?.close();await new Promise(resolve=>server.close(resolve));}
 })().catch(e=>{console.error(e);process.exitCode=1;});

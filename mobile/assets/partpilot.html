@@ -1722,6 +1722,25 @@ function money(value,currency='AUD'){
   return n===null?null:new Intl.NumberFormat('en-AU',{style:'currency',currency:'AUD'}).format(n);
 }
 let currentPartPilotSearch=null,currentPartPilotOffset=0,priceSearchId=0,activePriceController=null;
+const nativePricePending=new Map();let nativePriceSerial=0;
+window.partPilotPriceReply=function(reply){
+  const pending=nativePricePending.get(reply?.id);if(!pending)return;
+  if(reply.error)pending.reject(new Error(String(reply.error)));else if(!Array.isArray(reply.data?.products))pending.reject(new Error('Invalid price response'));else pending.resolve(reply.data);
+};
+function nativePriceRequest(source,query,signal,timeout){
+  return new Promise((resolve,reject)=>{
+    const id='price-'+Date.now()+'-'+(++nativePriceSerial);
+    let timer;
+    const cleanup=()=>{clearTimeout(timer);nativePricePending.delete(id);signal.removeEventListener('abort',cancel);};
+    const fail=error=>{cleanup();reject(error);};
+    const cancel=()=>{try{window.ReactNativeWebView.postMessage(JSON.stringify({type:'priceCancel',id}));}catch{}fail(new Error('Price request cancelled or timed out'));};
+    if(signal.aborted){reject(new Error('Price request cancelled'));return;}
+    nativePricePending.set(id,{resolve:data=>{cleanup();resolve(data);},reject:fail});
+    signal.addEventListener('abort',cancel,{once:true});
+    timer=setTimeout(cancel,timeout);
+    try{window.ReactNativeWebView.postMessage(JSON.stringify({type:'priceRequest',id,source,query:query.toString()}));}catch(error){fail(error);}
+  });
+}
 function renderPriceProduct(p,postcode){
   const safeLink=window.PartPilotPriceRanking?.safeProductUrl(p)&&window.PartPilotPriceSearch.safeUrl(p.url);
   const priceText=money(p.price)||'Price unavailable';
@@ -1753,6 +1772,7 @@ async function fetchPricePage(offset,append){
   if(state.condition)params.set('condition',state.condition);
   if(state.inStock)params.set('in_stock','1');
   async function request(url,query,timeout){
+    if(window.ReactNativeWebView?.postMessage)return nativePriceRequest(url===PRICE_API?'live':'cached',query,controller.signal,timeout);
     const timeoutController=new AbortController();
     const cancel=()=>timeoutController.abort();
     if(controller.signal.aborted)cancel();
@@ -1763,9 +1783,9 @@ async function fetchPricePage(offset,append){
   }
   try{
     let data,legacy=false;
-    if(!append){try{data=await request(PRICE_API,params,18000);}catch(e){if(controller.signal.aborted)return;legacy=true;}}
+    if(!append){try{data=await request(PRICE_API,params,25000);if(!Array.isArray(data.products))throw new Error('Invalid live price response');if(!data.products.length&&data.sources?.some(s=>s.status!=='ok'))legacy=true;}catch(e){if(controller.signal.aborted)return;legacy=true;}}
     else legacy=true;
-    if(legacy){const backup=new URLSearchParams(params);backup.set('limit','50');backup.set('offset',String(offset));data=await request(API_BASE+'/prices',backup,10000);}
+    if(legacy){status.textContent='Checking backup price catalogue…';const backup=new URLSearchParams(params);backup.set('limit','50');backup.set('offset',String(offset));data=await request(API_BASE+'/prices',backup,16000);}
     if(requestId!==priceSearchId||controller.signal.aborted)return;
     const products=Array.isArray(data.products)?data.products:[];
     state.results=window.PartPilotPriceSearch.rank([...(append?state.results:[]),...products],state.q,{category:state.category,sort:state.sort,condition:state.condition,inStock:state.inStock});
@@ -1779,7 +1799,7 @@ async function fetchPricePage(offset,append){
     more.hidden=!(legacy&&data.hasMore&&products.length);
   }catch(error){
     if(requestId!==priceSearchId||controller.signal.aborted)return;
-    status.textContent='Price sources are unavailable right now. You can still open the store searches below.';
+    status.textContent='Price search could not connect: '+String(error?.message||'network error')+'. Tap Compare prices to retry, or open the store searches below.';
     if(!append){out.innerHTML='<div class="empty-state">No price was verified. Try again or check the retailer directly.</div>';document.getElementById('priceStoreDirectory').open=true;}
     more.hidden=true;
   }finally{

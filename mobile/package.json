@@ -1,6 +1,6 @@
 {
   "name": "partpilot",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "private": true,
   "main": "node_modules/expo/AppEntry.js",
   "scripts": {
@@ -8,7 +8,7 @@
     "android": "expo start --android",
     "web": "expo start --web",
     "typecheck": "tsc --noEmit",
-    "test:compatibility": "node --test tests/compatibility-client.test.cjs tests/hardware-normalizer.test.cjs tests/hardware-engine-safety.test.cjs tests/upgrade-bridge.test.cjs tests/price-ranking.test.cjs tests/retailer-offer.test.cjs tests/price-search.test.cjs ../cloudflare/partpilot-prices/worker.test.mjs"
+    "test:compatibility": "node --test tests/compatibility-client.test.cjs tests/hardware-normalizer.test.cjs tests/hardware-engine-safety.test.cjs tests/upgrade-bridge.test.cjs tests/price-ranking.test.cjs tests/retailer-offer.test.cjs tests/price-search.test.cjs ../cloudflare/partpilot-prices/worker.test.mjs tests/price-bridge.test.cjs"
   },
   "dependencies": {
     "@react-native-google-signin/google-signin": "^17.0.0",
