@@ -49,7 +49,7 @@ export function FinderLoading({ready,onDone}:{ready:boolean;onDone:()=>void}) {
   </Animated.View>;
 }
 const styles=StyleSheet.create({
- cover:{...StyleSheet.absoluteFillObject,zIndex:999,backgroundColor:"#0c1114",alignItems:"center",justifyContent:"center",overflow:"hidden"},
+ cover:{position:"absolute",top:0,right:0,bottom:0,left:0,zIndex:999,backgroundColor:"#0c1114",alignItems:"center",justifyContent:"center",overflow:"hidden"},
  stage:{width:252,height:180,marginBottom:21},
  base:{position:"absolute",left:13,right:13,bottom:22,height:1,backgroundColor:"#2c4540"},
  monitor:{position:"absolute",left:26,top:28,width:139,height:89,borderWidth:2,borderColor:"#b3c9c5",borderRadius:9,padding:6,backgroundColor:"#162325"},
