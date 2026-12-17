@@ -245,6 +245,27 @@ function amazonCatalogueQuery(q){
 function canonicalAmazonOffers(raw,asinFor){
  return raw.map(p=>{const id=asinFor(p.url);return id?{...p,url:"https://www.amazon.com.au/dp/"+id,marketplace:"Amazon Australia",asin:id}:p;});
 }
+function apiguruOffers(data,q,category,checkedAt,core,asinFor){
+ if(data?.success!==true||!Array.isArray(data.products))throw Error("Invalid Apiguru response");
+ return data.products.flatMap(p=>{
+  const title=String(p.product_title||"").trim(),id=asinFor(p.product_url);
+  if(!id||id!==String(p.asin||"").toUpperCase()||!core.matches(q,title,category)||String(p.currency||"").toUpperCase()!=="AUD")return [];
+  const price=core.price(p.product_price);if(price===null)return [];
+  const stock=String(p.product_stock_message||"").toLowerCase();
+  if(/out of stock|currently unavailable|not available/.test(stock))return [];
+  return [{title,price,currency:"AUD",url:"https://www.amazon.com.au/dp/"+id,marketplace:"Amazon Australia",asin:id,condition:"unknown",availability:/in stock/.test(stock)?"in_stock":"unknown",updated_at:checkedAt,source:"Retailer storefront",sourceDetail:"Apiguru Amazon AU search",priceObservation:"live_listing",liveCheckoutVerified:false,shippingIsPostcodeSpecific:false}];
+ });
+}
+async function apiguruSearch(q,category,checkedAt,fetcher){
+ const url="https://agent.apiguru.app/agent/v1/search/"+encodeURIComponent(q)+"/AU";
+ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),8500);
+ try{
+  const response=await fetcher(url,{headers:{Accept:"application/json"},signal:controller.signal,redirect:"manual"});
+  if(!response.ok){await response.body?.cancel().catch(()=>{});throw Error([402,429].includes(response.status)?"Free provider quota exhausted":"HTTP "+response.status);}
+  const data=await response.json();
+  return apiguruOffers(data,q,category,checkedAt,core,amazonAsin);
+ }finally{clearTimeout(timer);}
+}
 export async function search(params,fetcher=(url,options)=>globalThis.fetch(url,options)){
   const q=(params.get("q")||"").trim().slice(0,160);
   if(!q)return {error:"Enter a component model."};
@@ -268,6 +289,12 @@ export async function search(params,fetcher=(url,options)=>globalThis.fetch(url,
       try{const products=await run();raw.push(...products);sources.push({name,status:"ok",count:products.length});}
       catch(e){const reason=/^HTTP \d{3}$/.test(e?.message)?e.message:e?.name==="AbortError"?"timeout":"source_error";sources.push({name,status:"unavailable",count:0,reason});}
     }));
+  }
+  // Free, keyless provider: only use for an explicit Amazon search when the direct source has no matching fresh listing. Never use a paid endpoint.
+  if(marketplace==="amazon"&&!raw.some(p=>p.priceObservation==="live_listing"&&core.matches(q,p.title,category))){
+    const name="Apiguru Amazon AU (limited free lookup)";
+    try{const offers=await apiguruSearch(q,category,checkedAt,fetcher);raw.push(...offers);sources.push({name,status:"ok",count:offers.length,kind:"live_provider"});}
+    catch(e){sources.push({name,status:"unavailable",count:0,reason:String(e?.message||"source_error").slice(0,80),kind:"live_provider"});}
   }
   const modelQuery=amazonCatalogueQuery(q);
   if((!marketplace||marketplace==="amazon")&&modelQuery&&!raw.some(p=>amazonAsin(p.url)&&core.matches(q,p.title,category)&&core.price(p.price)!==null)){
@@ -299,7 +326,7 @@ export async function search(params,fetcher=(url,options)=>globalThis.fetch(url,
       discovery.links.push({title:"Check "+name+" for "+q,url:"https://www.google.com/search?q="+encodeURIComponent("site:"+domain+" "+q),retailer:name,price:null,availability:"unknown",kind:"external_price_history"});
     }
   }
-  return {products:filtered,count:filtered.length,match:filtered.length?"all_terms":"miss",checkedAt,sources:sources.sort((a,b)=>a.name.localeCompare(b.name)),shippingIsPostcodeSpecific:false,liveCheckoutVerified:false,hasMore:false,searchLinks:discovery.links,sourceLimit:"Amazon AU current listing prices where accessible, Lianex cached marketplace listings (including exact-model fallback), storefront suggestions and up to 15 discovered product pages. Search links do not imply verified price or stock."};
+  return {products:filtered,count:filtered.length,match:filtered.length?"all_terms":"miss",checkedAt,sources:sources.sort((a,b)=>a.name.localeCompare(b.name)),shippingIsPostcodeSpecific:false,liveCheckoutVerified:false,hasMore:false,searchLinks:discovery.links,sourceLimit:"Amazon AU listing prices where accessible (including quota-limited Apiguru lookups), Lianex cached marketplace listings (including exact-model fallback), storefront suggestions and up to 15 discovered product pages. Search links do not imply verified price or stock."};
 }
 export default {async fetch(request,env,ctx){
   const u=new URL(request.url);
@@ -309,7 +336,7 @@ export default {async fetch(request,env,ctx){
   if(u.pathname!=="/prices")return json({error:"Not found"},404);
   const q=(u.searchParams.get("q")||"").trim();
   if(!q||q.length>160)return json({error:"Enter a product name of 1–160 characters."},400);
-  const cacheUrl=new URL(u.origin+"/prices");cacheUrl.searchParams.set("_v","retailers7-amazon-catalogue");
+  const cacheUrl=new URL(u.origin+"/prices");cacheUrl.searchParams.set("_v","retailers8-apiguru");
   for(const k of ["q","category","marketplace","sort","condition","in_stock","fresher_than"])if(u.searchParams.has(k))cacheUrl.searchParams.set(k,u.searchParams.get(k));
   cacheUrl.searchParams.sort();
   const key=new Request(cacheUrl.href);
