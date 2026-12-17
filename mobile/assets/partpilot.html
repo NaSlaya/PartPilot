@@ -120,6 +120,43 @@ nav button{min-width:0;flex:1 1 0}
 summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 #planResult:empty,#upgradeSelectionPanel:empty{display:none}
 .optional{border-top:1px solid var(--line);margin-top:16px}
+html {scroll-padding-top:85px}
+body{font-size:16px}
+.topActions,.labtitle,.barlabel{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.topActions{gap:4px}
+.topActions button,.soft{border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:9px 14px;min-height:44px;color:var(--accent);font:600 14px system-ui;cursor:pointer}
+.topActions button{padding:8px 10px;min-width:44px;display:flex;align-items:center;justify-content:center;gap:7px}
+.topActions .nav-icon{display:grid;place-items:center}
+.topActions svg{height:20px;width:20px;fill:none;stroke:currentColor;stroke-linejoin:round;stroke-linecap:round;stroke-width:1.7}
+.topActions button.active,.soft:hover,.topActions button:hover{background:#244038}
+.topActions [data-tab=settings] .nav-label{display:none}
+.labtitle{margin:8px 0 20px;flex-wrap:wrap}
+.labtitle h2,.labtitle h3,.labtitle p{margin:0}
+.card,.grid>*,.fields>*,#advanced select{min-width:0;max-width:100%}
+#advanced .card h3{margin:0 0 10px;font-size:20px}
+#advanced p,.optional p,.disclose,#supporters{font-size:15px;line-height:1.55}
+#advanced .grid,#donate .grid{align-items:start}
+#advanced .fps{margin-top:16px}
+#advanced .fps button{width:fit-content;max-width:100%;white-space:normal}
+#advanced #visual{padding:16px 0 5px}
+#visual strong{font-size:22px;color:var(--accent);letter-spacing:-.5px}
+.barlabel{margin:10px 0 4px;font-size:14px}
+.track{height:8px;background:#303e41;border-radius:12px;overflow:hidden}
+.track i{display:block;height:100%;border-radius:12px;background:#91a7b2}
+.track:last-child i{background:var(--accent)}
+#supporters>div{display:grid;grid-template-columns:32px minmax(0,1fr) auto;gap:8px;border-top:1px solid var(--line);padding:14px 0;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#supporters>div span:first-child{color:var(--muted)}
+#supporters>div:first-child{color:var(--accent);font-weight:bold}
+#supporters>div span:last-child{font-weight:650}
+.disclose{color:var(--muted);margin:18px 0}
+button:disabled{opacity:.55;cursor:default}
+button:focus-visible,a:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239df8da' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")!important;background-size:20px!important;background-position:right 10px center!important;background-repeat:no-repeat!important;padding-right:35px!important;text-overflow:ellipsis}
+nav button .nav-label{font-size:11px}
+nav button{min-height:60px}
+@media(max-width:375px){nav button .nav-label{font-size:10px}.topActions button[data-tab=donate] .nav-label{display:none}}
+@media(max-width:540px){#advanced .fields{grid-template-columns:1fr}.labtitle{margin-top:0}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 </style>
 
 
@@ -755,7 +792,7 @@ root.PartPilotPriceSearch=createPriceSearch([["Scorptec","scorptec.com.au"],["Ce
 </script>
 </head>
 <body data-tab="home">
-<header><div class="brand"><div class="logo"><svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><rect x="7" y="10" width="24" height="18" rx="3" stroke="#e6f2f1" stroke-width="2.5"/><path d="M15 34h10m-5-6v6" stroke="#e6f2f1" stroke-width="2.5" stroke-linecap="round"/><rect x="34" y="10" width="7" height="24" rx="2" stroke="#a9bdbd" stroke-width="2"/><circle cx="37.5" cy="15" r="1" fill="#9df8da"/><circle cx="27" cy="24" r="9" fill="#142926" stroke="#9df8da" stroke-width="3"/><path d="m33.7 30.7 8 8" stroke="#9df8da" stroke-width="4" stroke-linecap="round"/></svg></div><div>Part<span>Finder</span></div></div><div class="tag">AU / AUD</div></header>
+<header><div class="brand"><div class="logo"><svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><rect x="7" y="10" width="24" height="18" rx="3" stroke="#e6f2f1" stroke-width="2.5"/><path d="M15 34h10m-5-6v6" stroke="#e6f2f1" stroke-width="2.5" stroke-linecap="round"/><rect x="34" y="10" width="7" height="24" rx="2" stroke="#a9bdbd" stroke-width="2"/><circle cx="37.5" cy="15" r="1" fill="#9df8da"/><circle cx="27" cy="24" r="9" fill="#142926" stroke="#9df8da" stroke-width="3"/><path d="m33.7 30.7 8 8" stroke="#9df8da" stroke-width="4" stroke-linecap="round"/></svg></div><div>Part<span>Finder</span></div></div><div class="topActions"><button aria-label="Donate" data-tab="donate"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 5.7a5 5 0 0 0-7.1 0L12 7.4l-1.7-1.7a5 5 0 0 0-7.1 7.1L12 21l8.8-8.2a5 5 0 0 0 0-7.1z"/></svg></span><span class="nav-label">Donate</span></button><button aria-label="Settings" data-tab="settings"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/><circle cx="12" cy="12" r="8"/></svg></span><span class="nav-label">Settings</span></button></div></header>
 <main>
 <section class="hero"><div class="pf-hero-copy"><div class="pf-kicker"><span></span> PC parts, Australia</div><h1>Find your<br>next upgrade.</h1><p>Compare prices, check your build and find the right parts for your PC.</p><form class="pf-quick-search" id="quickSearchForm"><label for="quickSearch" class="pf-sr-only">Search PC parts</label><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg><input id="quickSearch" type="search" maxlength="160" enterkeyhint="search" placeholder="Search a part or model"><button type="submit" aria-label="Find parts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button></form><div class="pf-examples"><button type="button" data-quick="RTX 5070">RTX 5070</button><button type="button" data-quick="Ryzen 7 9800X3D">9800X3D</button><button type="button" data-quick="Samsung 990 PRO 2TB">990 PRO</button></div></div><div class="pf-hero-art"><svg viewBox="0 0 240 160" fill="none" role="img" aria-label="A magnifying glass examining a desktop PC"><defs><pattern id="pf-grid" width="16" height="16" patternUnits="userSpaceOnUse"><path d="M16 0H0v16" stroke="#89b7ac" stroke-opacity=".12"/></pattern></defs><rect x="12" y="6" width="216" height="148" rx="18" fill="url(#pf-grid)"/><path d="M24 136h192" stroke="#50756b"/><rect x="30" y="35" width="119" height="74" rx="7" fill="#101a1b" stroke="#9bb4b2" stroke-width="2"/><rect x="37" y="42" width="105" height="58" rx="3" fill="#263e3b"/><path d="M52 85h14l10-20 15 25 11-15h26" stroke="#9df8da" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M89 110v16m-21 1h42" stroke="#a7c5bf" stroke-width="3" stroke-linecap="round"/><rect x="161" y="29" width="39" height="100" rx="7" fill="#172524" stroke="#819b98" stroke-width="2"/><circle cx="180.5" cy="50" r="10" stroke="#45675e"/><circle cx="180.5" cy="50" r="3" fill="#9df8da"/><circle cx="180.5" cy="82" r="10" stroke="#45675e"/><path d="M174 115h13" stroke="#9df8da" stroke-linecap="round" stroke-width="2"/><g class="pf-hero-lens"><path d="M158 106l26 26" stroke="#9df8da" stroke-width="11" stroke-linecap="round"/><circle cx="135" cy="82" r="34" fill="#142925" fill-opacity=".7" stroke="#9df8da" stroke-width="4"/><circle cx="135" cy="82" r="27" stroke="#c6ffe9" stroke-opacity=".25"/><path d="M111 78a25 25 0 0 1 18-20" stroke="#e6fff5" stroke-opacity=".75" stroke-width="2.5" stroke-linecap="round"/></g></svg></div></section>
 <nav aria-label="Main navigation">
@@ -763,9 +800,9 @@ root.PartPilotPriceSearch=createPriceSearch([["Scorptec","scorptec.com.au"],["Ce
 <button data-tab="pc"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8m-4-4v4"/></svg></span><span class="nav-label">My PC</span></button>
 <button data-tab="upgrade"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17 10 11l4 4 6-10m-6 0h6v6"/></svg></span><span class="nav-label">Upgrade</span></button>
 <button data-tab="prices"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12 12 20 3 11V3h8l9 9z"/><circle cx="7.5" cy="7.5" r="1"/></svg></span><span class="nav-label">Prices</span></button>
-<button data-tab="donate"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 5.7a5 5 0 0 0-7.1 0L12 7.4l-1.7-1.7a5 5 0 0 0-7.1 7.1L12 21l8.8-8.2a5 5 0 0 0 0-7.1z"/></svg></span><span class="nav-label">Donate</span></button>
-<button data-tab="settings"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/><circle cx="12" cy="12" r="8"/></svg></span><span class="nav-label">Settings</span></button>
-</nav>
+
+
+<button data-tab="advanced"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18a10 10 0 1 1 18 0H3Zm9-4 5-6"/><circle cx="12" cy="14" r="1.5"/></svg></span><span class="nav-label">Advanced</span></button></nav>
 
 
 
@@ -795,7 +832,7 @@ root.PartPilotPriceSearch=createPriceSearch([["Scorptec","scorptec.com.au"],["Ce
 <button class="btn" onclick="savePC()">Save my PC</button> <span id="saveStatus" class="small"></span>
 </div></section>
 <section id="upgrade" class="panel">
-<div class="grid"><div class="card"><div class="eyebrow">Upgrade planner</div><h2>Plan an upgrade</h2><p class="muted">Select the parts you want to improve.</p>
+<div class="grid"><div class="card"><div class="eyebrow">Upgrade planner</div><h2>Plan an upgrade</h2><p class="muted">Pick the parts you want to improve. For a CPU or graphics card comparison, try Advanced.</p>
 <div class="checks"><label><input type="checkbox" value="CPU"> Processor (CPU)</label><label><input type="checkbox" value="GPU"> Graphics card (GPU)</label><label><input type="checkbox" value="Motherboard"> Motherboard</label><label><input type="checkbox" value="RAM"> RAM / memory</label><label><input type="checkbox" value="Storage"> Storage</label><label><input type="checkbox" value="PSU"> Power supply</label><label><input type="checkbox" value="Cooler"> CPU cooler</label><label><input type="checkbox" value="Case"> PC case</label><label><input type="checkbox" value="Fans"> Case fans</label></div>
 <label for="budget">Budget (AUD)</label><input id="budget" type="number" min="0" placeholder="e.g. 1000">
 <label for="mode">Your priority</label><select id="mode"><option>Best value / performance per dollar</option><option>Lowest total price</option><option>Maximum performance</option></select>
@@ -816,15 +853,71 @@ root.PartPilotPriceSearch=createPriceSearch([["Scorptec","scorptec.com.au"],["Ce
 </div>
 <label for="priceCondition">Condition</label><select id="priceCondition"><option value="">Any / unknown condition</option><option value="new">Confirmed new</option><option value="used">Used</option><option value="refurbished">Refurbished / open box</option></select><label class="pp-inline-check"><input type="checkbox" id="priceInStock"> Show confirmed in-stock listings only</label></details><div class="pf-search-progress" id="pfSearchProgress" hidden aria-hidden="true"><svg viewBox="0 0 52 42" fill="none"><rect x="3" y="8" width="33" height="23" rx="4" stroke="#a4b5b5" stroke-width="1.8"/><path d="M15 36h10m-5-5v5" stroke="#a4b5b5" stroke-width="1.8" stroke-linecap="round"/><g class="pf-mini-lens"><circle cx="31" cy="19" r="10" stroke="#9df8da" stroke-width="2.8" fill="#142321"/><path d="m38 26 9 9" stroke="#9df8da" stroke-width="4" stroke-linecap="round"/></g></svg><div><strong>Finding matching parts</strong><span>Checking available price sources…</span></div></div><p id="priceResult" class="pp-price-summary" role="status" aria-live="polite"></p><details id="priceSourceStatus" class="pp-source-status" hidden></details><div id="priceResults" class="price-results"></div><button class="btn secondary" id="loadMorePricesButton" onclick="loadMorePrices()" hidden>Load more listings</button>
 <details id="priceStoreDirectory" class="pp-search-filter" hidden><summary>Browse more stores and comparison sites</summary><p class="muted">These are external searches, not verified prices returned in the app.</p><div id="retailerSearchLinks" class="retailer-links"></div></details>
-<div class="notice">Prices are in AUD. Check shipping, condition, stock and your final total with the seller.</div></div></section>
+<div class="notice">PartFinder may earn a commission from qualifying purchases. Prices are in AUD. Check shipping, condition, stock and your final total with the seller.</div></div></section>
 
 
-<section id="donate" class="panel"><div class="card"><div class="eyebrow">Support PartFinder</div><h2>Support development</h2><p class="muted">PartFinder is independently built. Your support helps keep the app running and funds future improvements.</p><div class="donation-options"><button type="button" class="btn secondary donation-choice" onclick="selectDonation(1)">$1</button><button type="button" class="btn secondary donation-choice" onclick="selectDonation(5)">$5</button><button type="button" class="btn secondary donation-choice" onclick="selectDonation(10)">$10</button><button type="button" class="btn secondary donation-choice" onclick="selectDonation(20)">$20</button><button type="button" class="btn secondary donation-choice" onclick="selectDonation(50)">$50</button><button type="button" class="btn secondary donation-choice" onclick="selectDonation(100)">$100</button><button type="button" class="btn secondary donation-choice" onclick="selectDonation(500)">$500</button><button type="button" class="btn secondary donation-choice" onclick="selectDonation(1000)">$1000</button></div><label for="customDonation">Custom amount (AUD)</label><input id="customDonation" type="number" min="1" max="1000" step="1" placeholder="Enter $1 to $1000" oninput="selectCustomDonation()"><p id="donateStatus" role="status" class="small">Select a donation amount.</p><button class="btn" id="donateButton" onclick="processDonation()">Continue to secure payment</button><div class="notice">Your payment is processed securely through Stripe.</div></div></section>
+<section id="advanced" class="panel">
+  <div class="labtitle"><div><h2>Advanced</h2><p class="muted">Test a swap without changing your saved PC.</p></div>
+    <button id="labDemo" class="soft">Try an example</button>
+  </div>
+  <div class="grid">
+    <div class="card">
+      <h3>Gaming setup</h3>
+      <p id="labSource" class="muted"></p>
+      <label for="labCPU">Processor</label><select id="labCPU"></select>
+      <label for="labGPU">Graphics card</label><select id="labGPU"></select>
+      <label for="workload">How do you play?</label>
+      <select id="workload"><option value="1">1080p · balanced</option><option value="1.45">1080p · competitive, low settings</option><option value="0.76">1440p · high settings</option><option value="0.5">4K · high settings</option></select>
+      <button class="btn secondary" id="usePC">Use My PC</button>
+    </div>
+    <div class="card">
+      <h3>Possible bottleneck</h3>
+      <p id="verdict" role="status">Choose both parts to see which may limit performance.</p>
+      <div id="compare" hidden>
+        <label for="swapType">Part to replace</label>
+        <select id="swapType"><option value="gpu">Graphics card</option><option value="cpu">Processor</option></select>
+        <label for="swapModel">Compare with</label><select id="swapModel"></select>
+        <div id="visual" aria-live="polite"></div>
+        <p id="caveat" class="muted"></p>
+        <button class="btn" id="swapPrice">Check Australian prices</button>
+      </div>
+      <details class="optional"><summary>How estimates work</summary>
+        <p>These are rough comparisons, not measured benchmarks. We compare the processor score with the graphics score adjusted for your settings. The lower score limits the build index. Scores within 12% count as balanced.</p>
+        <p>Graphics weights are 1 for balanced, 1.45 for competitive, 0.76 for 1440p and 0.5 for 4K. Our suggestion is the smallest score step that reaches balance, or the fastest listed alternative. Price and fit still need checking.</p>
+      </details>
+    </div>
+  </div>
+  <div class="card fps">
+    <h3>Game FPS estimate</h3>
+    <p class="muted">Use your own in-game readings to estimate the impact of this swap.</p>
+    <div id="rewardGate">
+      <button id="earn" class="btn" disabled>Watch one ad for 1 hour of FPS estimates</button>
+      <p class="small" id="adNote" role="status"></p>
+      <button class="soft" id="retryAds" hidden>Retry ads</button>
+    </div>
+    <div id="fpsForm" hidden>
+      <p id="expiry" class="small"></p>
+      <p>Test the same scene twice, with VSync, frame generation and frame caps off. For the second run, lower only the render scale to 50%.</p>
+      <div class="fields">
+        <div><label for="fpsNow">Average FPS at normal settings</label><input id="fpsNow" type="number" min="1" max="2000" placeholder="e.g. 90"></div>
+        <div><label for="gpuLoad">Average GPU use (%) on first run</label><input id="gpuLoad" type="number" min="1" max="100" placeholder="e.g. 98"></div>
+        <div><label for="fpsLow">Average FPS at 50% scale</label><input id="fpsLow" type="number" min="1" max="2000" placeholder="e.g. 145"></div>
+      </div>
+      <button class="btn" id="runFPS">Estimate FPS after swap</button>
+      <p id="fpsOutput" role="status"></p>
+      <details class="optional"><summary>What can affect my result?</summary>
+      <p>The second run approximates your CPU ceiling. Average FPS divided by GPU utilisation approximates the GPU ceiling. We scale only the swapped part by its catalogue score ratio and compare the lower ceilings. This assumes similar scaling across games. Drivers, memory, thermal limits and game engines can change the outcome.</p></details>
+    </div>
+  </div>
+</section>
+<section id="donate" class="panel"><div class="grid"><div class="card"><div class="eyebrow">Support PartFinder</div><h2>Support development</h2><p class="muted">PartFinder is independently built. Your support helps keep the app running and funds future improvements.</p><div class="donation-options"><button type="button" class="btn secondary donation-choice" onclick="selectDonation(1)">$1</button><button type="button" class="btn secondary donation-choice" onclick="selectDonation(5)">$5</button><button type="button" class="btn secondary donation-choice" onclick="selectDonation(10)">$10</button><button type="button" class="btn secondary donation-choice" onclick="selectDonation(20)">$20</button><button type="button" class="btn secondary donation-choice" onclick="selectDonation(50)">$50</button><button type="button" class="btn secondary donation-choice" onclick="selectDonation(100)">$100</button><button type="button" class="btn secondary donation-choice" onclick="selectDonation(500)">$500</button><button type="button" class="btn secondary donation-choice" onclick="selectDonation(1000)">$1000</button></div><label for="customDonation">Custom amount (AUD)</label><input id="customDonation" type="number" min="1" max="1000" step="1" placeholder="Enter $1 to $1000" oninput="selectCustomDonation()"><p id="donateStatus" role="status" class="small">Select a donation amount.</p><button class="btn" id="donateButton" onclick="processDonation()">Continue to secure payment</button><div class="notice">Stripe processes payments. Your username and total may appear on the public leaderboard.</div></div>
+<div class="card" id="boardCard"><div class="labtitle"><h2>Top supporters</h2><button class="soft" id="refreshBoard">Refresh</button></div>
+<p class="muted">Top 10 by total donations · AUD</p><div id="supporters" role="status"></div></div></div></section>
 
 <section id="settings" class="panel">
 <div class="card">
 <div class="eyebrow">App preferences</div>
-<h2>Settings</h2>
+<h2>Settings</h2><button id="privacyOptions" class="soft" hidden>Ad privacy options</button>
 <h3>PartFinder account</h3>
 <div id="partPilotSignedOut">
 <p class="muted">Sign in with Google to access your PartFinder account.</p>
@@ -901,10 +994,11 @@ const PARTS = [
 })();
 const FIELD_TYPES={cpu:'cpu',gpu:'gpu',motherboard:'motherboard',ram:'ram',cooler:'cooler',storage:'storage',psu:'psu',case:'case',fans:'fans'};
 const API_BASE='https://partpilot-api.wrightmax119.workers.dev';
-function showTab(id){if(!document.getElementById(id)?.classList.contains('panel'))return;document.body.dataset.tab=id;document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id===id));document.querySelectorAll('nav button').forEach(b=>{const active=b.dataset.tab===id;b.classList.toggle('active',active);if(active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});window.scrollTo(0,0);if(window.ReactNativeWebView){window.ReactNativeWebView.postMessage(JSON.stringify({type:"tab",tab:id}));}}
+function showTab(id){if(!document.getElementById(id)?.classList.contains('panel'))return;document.body.dataset.tab=id;document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id===id));document.querySelectorAll('nav button').forEach(b=>{const active=b.dataset.tab===id;b.classList.toggle('active',active);if(active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});window.scrollTo(0,0);window.onPartTab?.(id);if(window.ReactNativeWebView){window.ReactNativeWebView.postMessage(JSON.stringify({type:"tab",tab:id}));}}
 document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
 function escapeHTML(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-function setupAutocomplete(){Object.entries(FIELD_TYPES).forEach(([id,type])=>{const input=document.getElementById(id);if(!input)return;const wrap=document.createElement('div');wrap.className='autocomplete';input.parentNode.insertBefore(wrap,input);wrap.appendChild(input);const menu=document.createElement('div');menu.className='suggestions';menu.hidden=true;wrap.appendChild(menu);function close(){menu.hidden=true;menu.innerHTML='';}function render(){const q=input.value.trim().toLowerCase();if(q.length<1){close();return;}const matches=PARTS.filter(p=>p.type===type&&p.name.toLowerCase().includes(q)&&((type!=='cpu'&&type!=='gpu')||(p.productSegment==='desktop'&&p.researchStatus==='researched'))).slice(0,8);if(!matches.length){close();return;}menu.innerHTML=matches.map((p,i)=>`<button type="button" class="suggestion" data-index="${i}">${escapeHTML(p.name)}<small>${[p.socket,p.ram||p.interface||p.wifi||p.resolution,p.connection||p.kind,p.capacity?p.capacity+'GB':null,p.speed?p.speed+'MT/s':null,p.watts?p.watts+'W':null,p.va?p.va+'VA':null,p.passthrough].filter(Boolean).join(' · ')||'Component suggestion'}</small></button>`).join('');menu.hidden=false;menu.querySelectorAll('button').forEach((b,i)=>b.addEventListener('pointerdown',e=>{e.preventDefault();input.value=matches[i].name;close();updateCompatibility();}));}input.addEventListener('input',()=>{render();updateCompatibility();});input.addEventListener('focus',render);input.addEventListener('blur',()=>setTimeout(close,150));input.addEventListener('keydown',e=>{if(e.key==='Escape')close();if(e.key==='Enter'&&!menu.hidden){const first=menu.querySelector('button');if(first){e.preventDefault();first.dispatchEvent(new Event('pointerdown'));}}});});}
+function setupAutocomplete(){Object.entries(FIELD_TYPES).forEach(([id,type])=>{const input=document.getElementById(id);if(!input)return;const wrap=document.createElement('div');wrap.className='autocomplete';input.parentNode.insertBefore(wrap,input);wrap.appendChild(input);const menu=document.createElement('div');menu.className='suggestions';menu.hidden=true;wrap.appendChild(menu);function close(){menu.hidden=true;menu.innerHTML='';}function render(){const q=input.value.trim().toLowerCase();if(q.length<1){close();return;}const models=type==='cpu'?window.PartPilotEngine.database.cpus:type==='gpu'?window.PartPilotEngine.database.gpus:[];
+const matches=PARTS.filter(p=>p.type===type&&p.name.toLowerCase().includes(q)&&((type!=='cpu'&&type!=='gpu')||(p.productSegment==='desktop'&&p.researchStatus==='researched'))).concat(models.filter(m=>m.name.toLowerCase().includes(q)).map(m=>({name:m.name,kind:'Performance guide only'}))).filter((x,i,a)=>a.findIndex(y=>y.name===x.name)===i).slice(0,8);if(!matches.length){close();return;}menu.innerHTML=matches.map((p,i)=>`<button type="button" class="suggestion" data-index="${i}">${escapeHTML(p.name)}<small>${[p.socket,p.ram||p.interface||p.wifi||p.resolution,p.connection||p.kind,p.capacity?p.capacity+'GB':null,p.speed?p.speed+'MT/s':null,p.watts?p.watts+'W':null,p.va?p.va+'VA':null,p.passthrough].filter(Boolean).join(' · ')||'Component suggestion'}</small></button>`).join('');menu.hidden=false;menu.querySelectorAll('button').forEach((b,i)=>b.addEventListener('pointerdown',e=>{e.preventDefault();input.value=matches[i].name;close();updateCompatibility();}));}input.addEventListener('input',()=>{render();updateCompatibility();});input.addEventListener('focus',render);input.addEventListener('blur',()=>setTimeout(close,150));input.addEventListener('keydown',e=>{if(e.key==='Escape')close();if(e.key==='Enter'&&!menu.hidden){const first=menu.querySelector('button');if(first){e.preventDefault();first.dispatchEvent(new Event('pointerdown'));}}});});}
 function findPart(id){const value=(document.getElementById(id)?.value||'').trim().toLowerCase();if(!value)return null;return PARTS.find(p=>p.type===id&&p.name.toLowerCase()===value&&((id!=='cpu'&&id!=='gpu')||(p.productSegment==='desktop'&&p.researchStatus==='researched')))||null;}
 function parseRam(text){const s=(text||'').toLowerCase();if(/ddr5/.test(s))return 'DDR5';if(/ddr4/.test(s))return 'DDR4';return null;}
 function updateCompatibility(){
@@ -1061,7 +1155,7 @@ function renderLocalRecommendations(result, selected, budget, mode, missing) {
 
 
   if (!groups.length) {
-    return '<p class="muted">No upgrade options could be identified from the entered hardware.</p>';
+    return '<p class="muted">No verified suggestions for these parts. Check your model in My PC or compare processor and graphics performance in Advanced.</p><button class="btn secondary" onclick="compareMyParts()">Compare parts</button>';
   }
 
   let html = '<div class="upgrade-recommendations">';
@@ -1375,7 +1469,7 @@ async function researchSpecifications() {
 
 
 function savePC(){const data={};Object.keys(FIELD_TYPES).forEach(k=>data[k]=document.getElementById(k).value);const status=document.getElementById('saveStatus');try{const serialised=JSON.stringify(data);localStorage.setItem('partpilot-pc',serialised);const postcode=document.getElementById('postcode')?.value.trim()||'';if(postcode)localStorage.setItem('partpilot-postcode',postcode);if(localStorage.getItem('partpilot-pc')!==serialised)throw new Error('Storage verification failed');status.textContent='Saved on this device';}catch(e){status.textContent='Save failed: '+(e&&e.message?e.message:'browser storage is unavailable');}updateCompatibility();}
-(function(){try{const d=JSON.parse(localStorage.getItem('partpilot-pc')||'{}');Object.keys(d).forEach(k=>{if(document.getElementById(k))document.getElementById(k).value=d[k]||'';});const z=localStorage.getItem('partpilot-postcode');if(z&&document.getElementById('postcode'))document.getElementById('postcode').value=z;}catch(e){}setupAutocomplete();updateCompatibility();setupPriceAutocomplete();if(typeof initAds==='function')initAds();})();
+(function(){try{const d=JSON.parse(localStorage.getItem('partpilot-pc')||'{}');Object.keys(d).forEach(k=>{if(Object.hasOwn(FIELD_TYPES,k)&&document.getElementById(k))document.getElementById(k).value=d[k]||'';});const z=localStorage.getItem('partpilot-postcode');if(z&&document.getElementById('postcode'))document.getElementById('postcode').value=z;}catch(e){}setupAutocomplete();updateCompatibility();setupPriceAutocomplete();if(typeof initAds==='function')initAds();})();
 
 function setupPriceAutocomplete(){
   const input=document.getElementById('product');
@@ -1530,7 +1624,7 @@ async function makePlan() {
 
   document.getElementById("upgradeResults").hidden = false;
   if (!chosen.length) {
-    output.textContent = "Choose at least one component to upgrade.";
+    output.textContent = "Choose a part above to get started.";
     return;
   }
 
@@ -1581,6 +1675,7 @@ const PARTPILOT_RETAILERS=window.PartPilotPriceSearch.stores;
 const PARTPILOT_PRICE_TRACKERS=window.PartPilotPriceSearch.trackers;
 const PRICE_API='https://partpilot-prices.wrightmax119.workers.dev/prices';
 function retailerSearchUrl(domain,query){
+  if(domain==='mwave.com.au')return 'https://www.mwave.com.au/search?q='+encodeURIComponent(query);
   if(domain==='staticice.com.au')return 'https://www.staticice.com.au/cgi-bin/search.cgi?q='+encodeURIComponent(query);
   return 'https://www.google.com/search?q='+encodeURIComponent('site:'+domain+' '+query);
 }
@@ -1706,5 +1801,157 @@ function loadMorePrices(){if(currentPartPilotSearch)fetchPricePage(currentPartPi
  form.addEventListener('submit',e=>{e.preventDefault();run(quick.value);});
  document.querySelectorAll('[data-quick]').forEach(b=>b.addEventListener('click',()=>{quick.value=b.dataset.quick;run(b.dataset.quick);}));
 })();
+</script>
+<script>
+(function(){
+  const $ = id => document.getElementById(id);
+  const {cpus, gpus} = window.PartPilotEngine.database;
+  const native = Boolean(window.ReactNativeWebView?.postMessage);
+  const post = type => window.ReactNativeWebView.postMessage(JSON.stringify({type}));
+  const fmt = new Intl.NumberFormat('en-AU',{style:'currency',currency:'AUD'});
+  let refreshId=0;
+  window.refreshDonors = async () => {
+    if (!$('donate').classList.contains('active')) return;
+    const id=++refreshId, root=$('supporters');
+    root.textContent='Checking confirmed donations…';
+    const controller=new AbortController(), timeout=setTimeout(()=>controller.abort(),10000);
+    try {
+      const res=await fetch(API_BASE+'/donations/leaderboard',{signal:controller.signal,cache:'no-store'});
+      const data=await res.json();
+      if(id!==refreshId)return;
+      if(!res.ok||!data.ok||!Array.isArray(data.donors)) throw Error();
+      const donors=data.donors.filter(d=>typeof d?.username==='string'&&Number.isSafeInteger(d.totalCents)&&d.totalCents>0).slice(0,10);
+      root.replaceChildren();
+      if(!donors.length)root.textContent='No donations yet. Confirmed donations appear here.';
+      donors.forEach((donor,i)=>{
+        const row=document.createElement('div');
+        for(const value of [String(i+1).padStart(2,'0'),donor.username,fmt.format(donor.totalCents/100)]){
+          const cell=document.createElement('span');cell.textContent=value;row.append(cell);
+        }
+        root.append(row);
+      });
+    } catch {if(id===refreshId)root.textContent='Unable to load supporters. Tap refresh to try again.';}
+    finally{clearTimeout(timeout);}
+  };
+  $('refreshBoard').onclick=window.refreshDonors;
+  const normalize = s=>s.toLowerCase().replace(/\b(amd|nvidia|intel|geforce|radeon|core)\b/g,'').replace(/\b\d+\s?gb\b/g,'').replace(/[^a-z0-9]/g,'');
+  function match(list,name){
+    const q=normalize(name);
+    return list.find(x=>normalize(x.name)===q)||list.find(x=>q.length>=4&&normalize(x.name).endsWith(q)&&list.filter(y=>normalize(y.name).endsWith(q)).length===1);
+  }
+  const shortName=x=>x.name.replace(/^(AMD Radeon |NVIDIA GeForce |AMD |Intel Core )/,'');
+  const populate=(el,list,placeholder)=>{
+    el.replaceChildren(new Option(placeholder,''));
+    for(const x of list)el.add(new Option(shortName(x),x.name));
+  };
+  populate($('labCPU'),cpus,'Select a processor');
+  populate($('labGPU'),gpus,'Select a graphics card');
+  let current, alternative, loaded=false, savedSignature='', ads={until:0}, expiryTimer;
+  const signature=()=>JSON.stringify([$('cpu').value,$('gpu').value]);
+  const resetFPS=()=>{for(const id of ['fpsNow','gpuLoad','fpsLow','fpsOutput']){if(id==='fpsOutput')$(id).textContent='';else $(id).value='';}};
+  function loadPC(demo=false){
+    savedSignature=signature();loaded=true;
+    $('labCPU').value=demo?'AMD Ryzen 5 5600':match(cpus,$('cpu').value)?.name||'';
+    $('labGPU').value=demo?'NVIDIA GeForce RTX 3060':match(gpus,$('gpu').value)?.name||'';
+    $('labSource').textContent=demo?'Example build · changes stay here.':
+      $('labCPU').value&&$('labGPU').value?'Using the parts in My PC.':'Choose any missing model below. Only listed models can be compared.';
+    update(true);
+  }
+  $('labDemo').onclick=()=>loadPC(true);
+  $('usePC').onclick=()=>loadPC();
+  function index(cpu,gpu,weight) {
+    const c=cpu.score,g=gpu.score*weight;
+    return {score:Math.min(c,g),limit:c*1.12<g?'CPU':g*1.12<c?'GPU':'Balanced'};
+  }
+  function update(reset){
+    const cpu=cpus.find(x=>x.name===$('labCPU').value),gpu=gpus.find(x=>x.name===$('labGPU').value);
+    const w=Number($('workload').value);
+    if(reset) resetFPS();
+    current=alternative=null;
+    $('compare').hidden=true;
+    if(!cpu||!gpu){$('verdict').textContent='Choose both parts to see which may limit performance.';gate();return;}
+    const before=index(cpu,gpu,w);
+    $('verdict').textContent=before.limit==='CPU'?'Your processor may limit frame rates in this scenario.':before.limit==='GPU'?'Your graphics card may limit frame rates at these settings.':'This pairing looks balanced. A single swap may do very little.';
+    $('compare').hidden=false;
+    if(reset)$('swapType').value=cpu.score<gpu.score*w?'cpu':'gpu';
+    const isCPU=$('swapType').value==='cpu', part=isCPU?cpu:gpu;
+    const options=(isCPU?cpus:gpus).filter(x=>x.score>part.score&&(!isCPU||x.socket===cpu.socket)).sort((a,b)=>a.score-b.score);
+    const target=isCPU?gpu.score*w:cpu.score/w;
+    const suggestion=options.find(x=>x.score*1.12>=target)||options[options.length-1];
+    current={cpu,gpu,w,before,part,isCPU,options};
+    $('swapModel').replaceChildren();
+    for(const x of options)$('swapModel').add(new Option(shortName(x)+(x===suggestion&&part.score<target?' · suggested':''),x.name));
+    $('swapModel').disabled=!suggestion;
+    if(suggestion)$('swapModel').value=suggestion.name;
+    else $('swapModel').add(new Option('No higher tier listed',''));
+    draw();
+  }
+  function draw(){
+    $('fpsOutput').textContent='';
+    const {cpu,gpu,w,before,part,isCPU,options}=current;
+    alternative=options.find(x=>x.name===$('swapModel').value);
+    $('swapPrice').hidden=!alternative;
+    $('visual').replaceChildren();
+    $('caveat').textContent='';
+    gate();
+    if(!alternative){$('caveat').textContent='No faster option in this catalogue. Try changing the other part.';return;}
+    const after=index(isCPU?alternative:cpu,isCPU?gpu:alternative,w);
+    const delta=Math.round(100*(after.score/before.score-1));
+    const bar=(name,v)=>'<div class="barlabel"><span>'+name+' · '+v.limit+'</span><b>'+Math.round(v.score)+'</b></div><div class="track"><i style="width:'+100*v.score/after.score+'%"></i></div>';
+    $('visual').innerHTML='<strong>Build index +'+delta+'%</strong>'+bar('Now',before)+bar('After',after);
+    const diff=(alternative.tdp||0)-(part.tdp||0);
+    $('caveat').textContent='This index compares relative performance. '+(isCPU?'Same socket only. Check BIOS, board support and cooling.':'Check your power supply, cables and case clearance.')+
+      (alternative.tdp&&part.tdp?' Rated power change '+(diff>0?'+':'')+diff+' W.':'');
+  }
+  for(const id of ['labCPU','labGPU','workload'])$(id).onchange=()=>{$('labSource').textContent='Custom comparison · your saved parts are unchanged.';update(true);};
+  $('swapType').onchange=()=>update(false);
+  $('swapModel').onchange=draw;
+  $('swapPrice').onclick=()=>{if(alternative){showTab('prices');$('product').value=alternative.name;$('searchCategory').value=current.isCPU?'cpu':'gpu';priceSearch();}};
+  function gate(){
+    clearTimeout(expiryTimer);
+    const unlocked=native&&ads.until>Date.now();
+    $('fpsForm').hidden=!unlocked;
+    $('rewardGate').hidden=unlocked;
+    $('earn').hidden=!native;
+    $('earn').disabled=!alternative||!ads.ready||ads.busy;
+    $('privacyOptions').hidden=!native||!ads.privacy;
+    $('retryAds').hidden=!native||ads.ready||!ads.message?.startsWith('Ads are unavailable');
+    $('adNote').textContent=!native?'FPS estimates unlock with a rewarded video in the Android app. Part comparisons are free here.':
+      !alternative?'Choose a build and replacement first.':ads.message||'Optional video. Close early to keep using the free comparison.';
+    if(unlocked){
+      $('expiry').textContent='Unlocked until '+new Date(ads.until).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+      expiryTimer=setTimeout(gate,Math.min(3600001,Math.max(1,ads.until-Date.now()+1)));
+    }else $('fpsOutput').textContent='';
+    $('runFPS').disabled=!alternative;
+  }
+  window.partFinderAds=s=>{ads=s;gate();};
+  $('earn').onclick=()=>{if(!$('earn').disabled){$('earn').disabled=true;post('fpsReward');}};
+  $('retryAds').onclick=()=>post('retryAds');
+  $('privacyOptions').onclick=()=>post('privacyOptions');
+  document.addEventListener('visibilitychange',gate);
+  $('runFPS').onclick=()=>{
+    if(!native||ads.until<=Date.now()||!alternative){gate();return;}
+    const out=$('fpsOutput'), now=Number($('fpsNow').value), low=Number($('fpsLow').value), load=Number($('gpuLoad').value);
+    if(!(now>=1&&low>=now&&low<=2000&&load>=1&&load<=100)){out.textContent='Enter both readings from 1 to 2000 FPS and GPU use from 1 to 100%. Recheck if lower resolution was slower.';return;}
+    const gpuCap=now*100/load,ratio=alternative.score/current.part.score;
+    const before=Math.min(low,gpuCap);
+    const after=current.isCPU?Math.min(low*ratio,gpuCap):Math.min(low,gpuCap*ratio);
+    const estimate=Math.round(now*after/before);
+    out.textContent='Measured '+now+' FPS · estimated after swap '+estimate+' FPS ('+ (1000/estimate).toFixed(1)+' ms per frame). Rough projection only.';
+  };
+  for(const id of ['fpsNow','fpsLow','gpuLoad'])$(id).oninput=()=>{$('fpsOutput').textContent='';};
+  window.compareMyParts=()=>{
+    loadPC();
+    showTab('advanced');
+  };
+  window.onPartTab=id=>{
+    document.querySelectorAll('.topActions [data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===id));
+    if(id==='advanced'&&(!loaded||savedSignature!==signature()))loadPC();
+    if(id==='donate')window.refreshDonors();
+  };
+  document.querySelectorAll('.topActions [data-tab]').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+  gate();
+})();
+
 </script>
 </body></html>

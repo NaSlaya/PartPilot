@@ -1,3 +1,4 @@
+import { PriceBanner, usePartFinderAds } from "./src/ui/PartFinderAds";
 import React, { useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator, BackHandler, KeyboardAvoidingView, Modal,
@@ -53,7 +54,14 @@ export default function App() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
+  const ads = usePartFinderAds(account?.accountNumber == null ? undefined : String(account.accountNumber), currentTab === "advanced" && !browserUrl);
+  const sendAds = () => mainRef.current?.injectJavaScript(
+    `window.partFinderAds?.(${JSON.stringify(ads.state)});true;`
+  );
+  useEffect(() => { if (webReady) sendAds(); }, [ads.state, webReady]);
+
   const closeBrowser = () => {
+    mainRef.current?.injectJavaScript("window.refreshDonors?.();true;");
     setBrowserUrl(null);
     setBrowserCanGoBack(false);
   };
@@ -260,8 +268,7 @@ export default function App() {
   const handleMainNavigation = (request: { url: string }) => {
     const url = request.url;
     if (
-      url.startsWith("https://partpilot.invalid") ||
-      url.startsWith("http://partpilot.invalid") ||
+      /^https:\/\/partpilot\.invalid\/?$/.test(url) ||
       url === "about:blank"
     ) return true;
 
@@ -303,6 +310,8 @@ export default function App() {
     <SafeAreaView style={styles.container} edges={["top", "bottom"]}>
       <StatusBar barStyle="light-content" />
 
+      {account && ads.state.ready && !bootVisible && !browserUrl &&
+        (currentTab === "prices" || currentTab === "upgrade") && <PriceBanner />}
       <WebView
         ref={mainRef}
         source={{ html: partPilotHtml, baseUrl: "https://partpilot.invalid/" }}
@@ -312,6 +321,7 @@ export default function App() {
         domStorageEnabled
         onLoadEnd={() => {
           setWebReady(true);
+          sendAds();
           if (authReady) updateWebAccount(account);
         }}
         onShouldStartLoadWithRequest={handleMainNavigation}
@@ -325,6 +335,13 @@ export default function App() {
         onMessage={async (event) => {
           try {
             const message = JSON.parse(event.nativeEvent.data);
+            if (["fpsReward","privacyOptions","retryAds"].includes(message?.type)) {
+              if (!account || !/^https:\/\/partpilot\.invalid\/?$/.test(event.nativeEvent.url)) return;
+              if (message.type === "fpsReward" && currentTab === "advanced") ads.reward();
+              if (message.type === "privacyOptions" && ads.state.privacy) void ads.configure(true);
+              if (message.type === "retryAds" && !ads.state.ready) void ads.configure();
+              return;
+            }
             if (message?.type === "donate") {
               if (!/^https:\/\/partpilot\.invalid\/?$/.test(event.nativeEvent.url)) return;
               await startCheckout(message.amountCents);

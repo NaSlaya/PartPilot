@@ -9,6 +9,15 @@
       "autoIncrement": true,
       "android": {
         "buildType": "apk"
+      },
+      "env": {
+        "EXPO_PUBLIC_ADMOB_LIVE": "1"
+      }
+    },
+    "preview": {
+      "extends": "production",
+      "env": {
+        "EXPO_PUBLIC_ADMOB_LIVE": "0"
       }
     }
   }
