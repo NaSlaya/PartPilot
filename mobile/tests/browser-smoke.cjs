@@ -9,7 +9,7 @@ const html=fs.readFileSync(path.join(__dirname,"../assets/partpilot.html"));
   browser=await chromium.launch({headless:true});
   const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFactor:1,isMobile:true,hasTouch:true});
   const errors=[];page.on("pageerror",e=>errors.push(e.message));
-  await page.route("https://partpilot-prices.wrightmax119.workers.dev/prices?**",route=>route.fulfill({json:{products:[
+  await page.route(url=>url.hostname==="partpilot-prices.wrightmax119.workers.dev"&&url.pathname==="/prices",route=>route.fulfill({headers:{"Access-Control-Allow-Origin":"*"},json:{products:[
    {title:"ASUS GeForce RTX 5070",price:899,currency:"AUD",url:"https://scorptec.com.au/a",condition:"new",availability:"in_stock",marketplace:"Scorptec",updated_at:new Date().toISOString()},
    {title:"ASUS GeForce RTX 5070 Ti",price:99,currency:"AUD",url:"https://scorptec.com.au/b",condition:"new",availability:"in_stock"}
   ],sources:[{name:"Scorptec fixture",status:"ok",count:2}],shippingIsPostcodeSpecific:false}}));
@@ -18,7 +18,7 @@ const html=fs.readFileSync(path.join(__dirname,"../assets/partpilot.html"));
   assert.equal(await page.locator(".hero").isVisible(),false);
   await page.locator("#product").fill("RTX 5070");
   await page.locator("#priceSearchButton").click();
-  await page.locator("#priceResults .price-card").first().waitFor();
+  try{await page.locator("#priceResults .price-card").first().waitFor({timeout:12000});}catch(e){console.error("Search status:",await page.locator("#priceResult").innerText(),"Errors:",errors);throw e;}
   assert.equal(await page.locator("#priceResults .price-card").count(),1);
   assert.match(await page.locator("#priceResult").innerText(),/899/);
   assert.equal(await page.locator("#retailerSearchLinks a").count(),48);
