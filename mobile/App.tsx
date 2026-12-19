@@ -1,7 +1,7 @@
 import { PriceBanner, usePartFinderAds } from "./src/ui/PartFinderAds";
 import React, { useEffect, useRef, useState } from "react";
 import {
-  ActivityIndicator, BackHandler, KeyboardAvoidingView, Modal,
+  ActivityIndicator, Alert, Linking, BackHandler, KeyboardAvoidingView, Modal,
   Platform, Pressable, StatusBar, StyleSheet, Text, TextInput, View
 } from "react-native";
 import WebView from "react-native-webview/lib/WebView.android";
@@ -12,6 +12,18 @@ import { FinderLoading } from "./src/ui/FinderLoading";
 import { fetchPriceData, priceReplyScript } from "./src/api/price-bridge";
 import { createUpgradeCheckRequestFromWebViewMessage } from "./src/api/upgrade-bridge";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
+
+const openPolicy = (path: "privacy" | "delete-account") => {
+  const url = "https://partfinderau.pages.dev/" + path;
+  void Linking.openURL(url).catch(() => Alert.alert("Open in your browser", url));
+};
+
+const appHtml = partPilotHtml.replace(
+  "<h3>PartFinder account</h3>",
+  `<h3>PartFinder account</h3>
+   <button class="soft" onclick="window.ReactNativeWebView.postMessage(JSON.stringify({type:'privacy'}))">Privacy policy</button>
+   <button class="soft" onclick="window.ReactNativeWebView.postMessage(JSON.stringify({type:'delete-account'}))">Request account deletion</button>`
+);
 
 const API = "https://partpilot-api.wrightmax119.workers.dev";
 const KEY = "partpilot_session";
@@ -314,7 +326,7 @@ export default function App() {
         (currentTab === "prices" || currentTab === "upgrade") && <PriceBanner onStatus={ads.onBanner} />}
       <WebView
         ref={mainRef}
-        source={{ html: partPilotHtml, baseUrl: "https://partpilot.invalid/" }}
+        source={{ html: appHtml, baseUrl: "https://partpilot.invalid/" }}
         style={styles.webview}
         originWhitelist={["*"]}
         javaScriptEnabled
@@ -335,6 +347,10 @@ export default function App() {
         onMessage={async (event) => {
           try {
             const message = JSON.parse(event.nativeEvent.data);
+            if (message?.type === "privacy" || message?.type === "delete-account") {
+              if (event.nativeEvent.url.replace(/\/$/, "") === "https://partpilot.invalid") openPolicy(message.type);
+              return;
+            }
             if (["fpsReward","privacyOptions","retryAds"].includes(message?.type)) {
               if (!account || !/^https:\/\/partpilot\.invalid\/?$/.test(event.nativeEvent.url)) return;
               if (message.type === "fpsReward" && currentTab === "advanced") ads.reward();
@@ -499,6 +515,10 @@ export default function App() {
                     : "Sign in with Google to access PartFinder."}
               </Text>
 
+              <Pressable accessibilityRole="link" onPress={() => openPolicy("privacy")}
+                style={{minHeight: 44, justifyContent: "center"}}>
+                <Text style={{color: "#9df8da", textAlign: "center", textDecorationLine: "underline"}}>Privacy policy</Text>
+              </Pressable>
               {!authReady && (
                 <ActivityIndicator size="large" color="#9df8da" />
               )}
